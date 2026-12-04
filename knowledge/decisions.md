@@ -1,0 +1,26 @@
+# Decisiones técnicas
+
+Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decisiones no se borran: se marcan como *sustituidas*.
+
+## D-001 · 2026-12-04 · Memoria del laboratorio en archivos Markdown dentro del repo
+- **Motivo:** cualquier agente o persona puede continuar sin depender de conversaciones previas; Git da historial y reversibilidad.
+- **Alternativas:** base de datos, Notion, memoria del propio asistente → descartadas por no ser portables ni versionables.
+- **Estado:** vigente.
+
+## D-002 · 2026-12-04 · Roles de agentes como "sombreros"; solo SCOUT y PROOF como subagentes reales
+- **Motivo:** cada subagente arranca sin contexto y consume tokens. Solo compensa cuando aísla investigación larga (SCOUT) o aporta una revisión independiente (PROOF).
+- **Alternativas:** seis subagentes → más coste y riesgo de trabajo duplicado.
+- **Estado:** vigente. Revisar al terminar la Fase 1.
+
+## D-003 · 2026-12-04 · Nombre del repositorio: `gy` (provisional)
+- **Contexto:** el fundador creó `gy` como repositorio nuevo. Existe además `Creative-engineerong-lab` (vacío, con errata).
+- **Recomendación:** renombrar `gy` a `creative-engineering-lab` (nombre descriptivo, coherente con la documentación) y archivar o borrar el otro. GitHub redirige el nombre antiguo.
+- **Estado:** pendiente de decisión del fundador.
+
+## D-004 · 2026-12-04 · Stack inicial: HTML/CSS/JS puro → Vite → React + R3F
+- **Motivo:** aprender fundamentos antes que abstracciones; Vite es ligero y rápido en el equipo actual. Next.js solo si un proyecto necesita SSR/SEO real.
+- **Estado:** vigente.
+
+## D-005 · 2026-12-04 · Trabajo en rama `bootstrap/v1`
+- **Motivo:** el fundador revisa antes de integrar en `main` y publicar.
+- **Estado:** vigente.

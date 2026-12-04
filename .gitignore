@@ -1,0 +1,29 @@
+# Dependencias y builds
+node_modules/
+dist/
+build/
+.vite/
+.next/
+
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code (configuración local personal)
+.claude/settings.local.json
+
+# Blender: copias de seguridad automáticas
+*.blend1
+*.blend2
+
+# Logs
+*.log
+npm-debug.log*
