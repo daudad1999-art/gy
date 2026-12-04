@@ -7,4 +7,4 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **docs:** sistema de memoria (`CLAUDE.md`, `AGENTS.md`, `STATE.md`, `ROADMAP.md`, `CHANGELOG.md`, `knowledge/*`).
 - **docs:** roadmap de 90 días, especificación de PROJECT 001 — ART SPACE, Sesión 001.
 - **chore:** subagentes SCOUT y PROOF; reglas de calidad y seguridad.
-- **chore:** primer commit en la rama `bootstrap/v1` (sin push).
+- **chore:** primer commit en la rama `bootstrap/v1` y push a GitHub.

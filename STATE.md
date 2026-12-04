@@ -3,7 +3,7 @@
 **Última actualización:** 2026-12-04 · **Fase:** Bootstrap V1 · **Rama:** `bootstrap/v1`
 
 ## Siguiente acción
-➡️ Push de `bootstrap/v1` a GitHub (requiere `gh auth login` del fundador y su aprobación). Después, **Sesión 001 — Git y GitHub** (`00-academy/sessions/001-git-y-github.md`): el primer commit ya está hecho, así que el ejercicio empieza revisándolo con `git log` / `git show` y hace el commit de `progress.md`.
+➡️ **Sesión 001 — Git y GitHub** (`00-academy/sessions/001-git-y-github.md`): el primer commit ya está hecho, así que el ejercicio empieza revisándolo con `git log` / `git show` y hace el commit de `progress.md`.
 
 ## Hecho (comprobado)
 - Repositorio público `daudad1999-art/gy` clonado en `C:\Users\User\Projects\gy` (estaba vacío).
@@ -14,8 +14,10 @@
 
 ## Pendiente
 - [x] Primer commit en `bootstrap/v1` (hecho por Claude a petición del fundador).
+- [x] Push de `bootstrap/v1` a GitHub (2026-12-04, autenticación con Git Credential Manager).
+- [ ] `origin/main` tiene un commit propio (`3f479d1 Initial commit`, solo `README.md`) creado en GitHub. Al fusionar `bootstrap/v1` en `main` habrá un **conflicto en README.md** → ejercicio de la Sesión 002.
+- [ ] `gh auth login` sigue sin completarse (no es imprescindible: Git ya tiene credenciales).
 - [ ] Identidad de Git: configurada **solo en este repo** con el email privado de GitHub (`242527554+daudad1999-art@users.noreply.github.com`). El fundador puede configurarla globalmente en la Sesión 001.
-- [ ] `gh auth login` — lo hace el fundador (credenciales).
 - [ ] Decidir nombre definitivo del repositorio (`gy` vs `creative-engineering-lab`) — ver `knowledge/decisions.md` D-003.
 - [ ] Instalar Node.js LTS y VS Code (antes de la Sesión 003).
 - [ ] SCOUT: verificar recursos ambiguos de la watchlist (Image Blaster, Motion2Mix, Lyra 2.0, Oil Motion, Site Clone, Awesome Design.md, Impeccable, Blueprint).
