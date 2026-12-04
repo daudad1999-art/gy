@@ -21,6 +21,12 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Motivo:** aprender fundamentos antes que abstracciones; Vite es ligero y rápido en el equipo actual. Next.js solo si un proyecto necesita SSR/SEO real.
 - **Estado:** vigente.
 
+## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
+- **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
+- **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).
+- **Motivo:** sirven a los proyectos del portfolio y conectan con la web (vídeo controlado por scroll); las plantillas virales no encajan con la identidad del laboratorio.
+- **Estado:** vigente. Detalle: `06-ai-workflows/higgsfield/TRENDS-2026-12.md`.
+
 ## D-005 · 2026-12-04 · Trabajo en rama `bootstrap/v1`
 - **Motivo:** el fundador revisa antes de integrar en `main` y publicar.
 - **Estado:** vigente.

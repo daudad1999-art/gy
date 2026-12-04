@@ -8,3 +8,4 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **docs:** roadmap de 90 días, especificación de PROJECT 001 — ART SPACE, Sesión 001.
 - **chore:** subagentes SCOUT y PROOF; reglas de calidad y seguridad.
 - **chore:** primer commit en la rama `bootstrap/v1` y push a GitHub.
+- **docs:** análisis de tendencias de Higgsfield y propuesta EXP-001.

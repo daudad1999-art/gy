@@ -20,6 +20,9 @@
 - [ ] Identidad de Git: configurada **solo en este repo** con el email privado de GitHub (`242527554+daudad1999-art@users.noreply.github.com`). El fundador puede configurarla globalmente en la Sesión 001.
 - [ ] Decidir nombre definitivo del repositorio (`gy` vs `creative-engineering-lab`) — ver `knowledge/decisions.md` D-003.
 - [ ] Instalar Node.js LTS y VS Code (antes de la Sesión 003).
+- [x] SCOUT: tendencias de Higgsfield analizadas → `06-ai-workflows/higgsfield/TRENDS-2026-12.md` (2026-12-04).
+- [ ] EXP-001 "plato que se revela con scroll" (Higgsfield, keyframes, borrador 480p): pendiente de que el fundador aporte 2 fotos propias y lo lance desde la web de Higgsfield.
+- [ ] Leer términos de uso comercial de Higgsfield antes de cualquier entrega a cliente.
 - [ ] SCOUT: verificar recursos ambiguos de la watchlist (Image Blaster, Motion2Mix, Lyra 2.0, Oil Motion, Site Clone, Awesome Design.md, Impeccable, Blueprint).
 
 ## Bloqueos y riesgos

@@ -66,7 +66,7 @@ Comprobado el 2026-12-04 con `Get-CimInstance` / `Get-PhysicalDisk`:
 | Claude Code | Desarrollo asistido, agentes, skills, MCP | CORE | Este laboratorio |
 | ChatGPT | Asistente alternativo | WATCHLIST | Evitar duplicar flujos |
 | Runway | Vídeo generativo | EXPERIMENTAL | Revisar derechos de uso comercial del plan |
-| Higgsfield | Imagen/vídeo generativo | EXPERIMENTAL | Conector de solo lectura disponible en Claude |
+| Higgsfield | Plataforma multimodelo de imagen/vídeo (higgsfield.ai) | EXPERIMENTAL | Conector de solo lectura en Claude ✅. Tendencias útiles: referencias, keyframes, dirección cinematográfica, borradores → [análisis](../06-ai-workflows/higgsfield/TRENDS-2026-12.md). Derechos comerciales 🟡 |
 
 ## Investigación creativa
 Awwwards (awwwards.com) · Codrops (tympanus.net/codrops) · Creative Applications Network (creativeapplications.net). Uso: **analizar técnicas** y registrarlas en `07-inspiration/`, nunca copiar diseños.
