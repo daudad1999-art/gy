@@ -44,6 +44,18 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Alternativas:** `npx serve` o Vite cuando se instale Node (Fase 3).
 - **Estado:** vigente hasta la Fase 3.
 
+## D-011 · 2026-12-05 · Nivel Awwwards con web nativa, sin GSAP ni Lenis
+- **Decisión del fundador.** Efectos con JavaScript propio, `IntersectionObserver` y View Transitions API.
+- **Motivo:** sin dependencias, rápido en el equipo de referencia y comprensible línea a línea en la Fase 1. GSAP/Lenis se estudian en la Fase 3.
+- **Sin scroll suavizado artificial ni cursor personalizado:** perjudican accesibilidad y no aportan al concepto.
+- **Estado:** vigente.
+
+## D-012 · 2026-12-05 · Tipografía Fraunces autoalojada (sustituye la parte tipográfica de D-009)
+- **Decisión del fundador:** fuente libre alojada en el repo.
+- **Elección:** Fraunces, licencia SIL OFL 1.1 (uso comercial permitido), subconjunto latino WOFF2 (~148 KB normal + cursiva) descargado de Google Fonts; licencia en `fonts/OFL.txt`.
+- **Motivo:** serif cálida "de estilo antiguo suave" coherente con la luz de tarde; autoalojarla evita enviar datos de los visitantes a Google (RGPD).
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

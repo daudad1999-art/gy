@@ -19,3 +19,8 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **chore:** `tools/serve.ps1` (servidor local) y `.claude/launch.json`.
 - **docs:** decisiones D-009 y D-010; errores E-004 a E-006; tres lecciones nuevas.
 - **fix (VISION):** portada con detalle de Monet en la mitad derecha; datos de portada más legibles; procedencia del museo separada y marcada como inglés.
+
+## 2026-12-05 — ART SPACE · "Luz de tarde" v0.2 (nivel Awwwards)
+- **feat:** idea firma "el día pasa": el scroll mueve la hora de 16:00 a 20:30 (luz, pared, sombras y reloj).
+- **feat:** tipografía Fraunces (OFL) alojada; portada con título en dos líneas y entrada animada; obras que se iluminan al llegar; transición miniatura → visor (View Transitions API); epílogo 20:30; textura de pared.
+- **docs:** decisiones D-011 y D-012; lección sobre interpolar estados con variables CSS.

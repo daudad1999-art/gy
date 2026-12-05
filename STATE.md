@@ -3,7 +3,7 @@
 **Última actualización:** 2026-12-05 · **Fase:** 1 (fundamentos) · **Proyecto activo:** PROJECT 001 — ART SPACE · **Rama:** `bootstrap/v1`
 
 ## Siguiente acción
-➡️ **Revisión del fundador de ART SPACE · modo editorial V0.1** (`08-portfolio/001-art-space/editorial/`, exposición "Luz de tarde"). Después: el fundador estudia el código (orden en su README) y hace la **Sesión 001 — Git y GitHub**. Pendientes de calidad: lector de pantalla (NVDA) y Lighthouse.
+➡️ **Revisión del fundador de ART SPACE · "Luz de tarde" v0.2** (idea firma "el día pasa", Fraunces, transiciones). Antes: v0.1 (`08-portfolio/001-art-space/editorial/`, exposición "Luz de tarde"). Después: el fundador estudia el código (orden en su README) y hace la **Sesión 001 — Git y GitHub**. Pendientes de calidad: lector de pantalla (NVDA) y Lighthouse.
 
 ## Hecho (comprobado)
 - Repositorio público `daudad1999-art/gy` clonado en `C:\Users\User\Projects\gy`; rama `bootstrap/v1` subida a GitHub.

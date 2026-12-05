@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Luz de tarde — ART SPACE</title>
-  <meta name="description" content="Exposición online: ocho obras de dominio público, de 1830 a 1906, sobre cómo los artistas miraron la luz.">
+  <meta name="description" content="Exposición online: ocho obras de dominio público, de 1830 a 1906, sobre cómo los artistas miraron la luz. Mientras la recorres, cae la tarde.">
+  <meta name="theme-color" content="#f3efe7">
+  <!-- Marca que hay JavaScript antes de pintar, para que las animaciones no parpadeen -->
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -12,11 +16,14 @@
 
   <header class="intro">
     <div class="intro__text">
-      <p class="intro__label">ART SPACE · Exposición online</p>
-      <h1 class="intro__title">Luz de tarde</h1>
+      <p class="eyebrow">ART SPACE · Exposición online · 16:00</p>
+      <h1 class="intro__title">
+        <span class="line"><span>Luz de</span></span>
+        <span class="line"><span><em>tarde</em></span></span>
+      </h1>
       <p class="intro__lede">
         Ocho obras, de 1830 a 1906, sobre una misma pregunta: cómo se pinta la luz.
-        Recórrelas en orden o abre cualquiera para verla de cerca.
+        Mientras las recorres, cae la tarde.
       </p>
       <dl class="intro__facts">
         <div><dt>Obras</dt><dd>8</dd></div>
@@ -30,7 +37,7 @@
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg/960px-Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg"
         srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg/960px-Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg 960w,
                 https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg/1920px-Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg 1920w"
-        sizes="(min-width: 60rem) 40vw, 100vw"
+        sizes="(min-width: 60rem) 38vw, 100vw"
         width="3000" height="1778"
         alt=""
         fetchpriority="high">
@@ -48,6 +55,13 @@
     <noscript>
       <p class="notice">Esta exposición necesita JavaScript para mostrar las obras.</p>
     </noscript>
+
+    <section class="epilogue" aria-labelledby="epilogue-title">
+      <p class="eyebrow" id="epilogue-title">Fin del recorrido</p>
+      <p class="epilogue__hour">20:30</p>
+      <p class="epilogue__text">La luz se ha ido. Las obras siguen aquí, esperando otra tarde.</p>
+      <a class="epilogue__back" href="#top" data-back-to-top>Volver a las 16:00</a>
+    </section>
   </main>
 
   <dialog class="viewer" data-viewer aria-labelledby="viewer-title">
@@ -73,11 +87,17 @@
     </div>
   </dialog>
 
+  <!-- Reloj de la sala: decorativo, la hora depende del scroll -->
+  <div class="clock" aria-hidden="true">
+    <span data-clock>16:00</span>
+    <span class="clock__track"><span class="clock__sun"></span></span>
+  </div>
+
   <footer class="footer">
     <p>
       Imágenes: <a href="https://commons.wikimedia.org/">Wikimedia Commons</a> (dominio público / CC0).
       Datos de las obras: <a href="https://api.artic.edu/docs/">API del Art Institute of Chicago</a> (CC0).
-      Textos: Creative Engineering Lab.
+      Tipografía: Fraunces (SIL Open Font License). Textos: Creative Engineering Lab.
     </p>
     <p>Prototipo · Modo editorial de ART SPACE. El modo espacio (3D) está en desarrollo.</p>
   </footer>

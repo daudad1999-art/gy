@@ -1,42 +1,68 @@
 /*
-  ART SPACE · modo editorial
-  Concepto: "cubo blanco con luz de tarde". Pared cálida y neutra, una sola
-  luz que entra desde arriba a la izquierda, y las obras como único color.
+  ART SPACE · modo editorial — "Luz de tarde"
+
+  Idea firma: EL DÍA PASA MIENTRAS RECORRES LA EXPOSICIÓN.
+  app.js traduce el scroll en una hora (16:00 → 20:30) y actualiza unas
+  variables CSS: posición y color de la luz, tono de la pared y dirección de
+  las sombras. Todo lo demás del diseño "escucha" esas variables.
 */
 
-/* 1. Tokens de diseño ------------------------------------------------- */
-:root {
-  /* Color: casi monocromo; el color lo ponen las obras */
-  --wall: #f3efe7;        /* pared */
-  --ink: #1d1b18;         /* texto principal  (contraste 15:1 sobre --wall) */
-  --muted: #5e574d;       /* texto secundario (6.3:1) */
-  --light: #9c4f17;       /* acento "luz de tarde" (5.2:1), uso mínimo */
-  --room: #15130f;        /* sala oscura del visor */
-  --room-ink: #ede7dc;    /* texto en el visor (15:1 sobre --room) */
-  --room-muted: #b3aa9c;  /* (8:1) */
+/* 0. Tipografía alojada (Fraunces, licencia OFL: fonts/OFL.txt) ---------- */
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/fraunces-latin.woff2") format("woff2");
+  font-weight: 300 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/fraunces-italic-latin.woff2") format("woff2");
+  font-weight: 300 600;
+  font-style: italic;
+  font-display: swap;
+}
 
-  /* Tipografía: fuentes del sistema → sin descargas ni licencias */
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+/* 1. Tokens ------------------------------------------------------------ */
+:root {
+  /* Luz: valores de las 16:00. app.js los cambia con el scroll */
+  --wall-rgb: 243 239 231;
+  --light-rgb: 255 232 196;
+  --light-a: 0.38;
+  --sun-x: 8%;
+  --sun-y: -12%;
+  --shadow-x: 8px;
+  --shadow-y: 20px;
+  --shadow-blur: 36px;
+
+  --wall: rgb(var(--wall-rgb));
+  --ink: #1d1b18;         /* 15:1 a las 16:00 · 12:1 a las 20:30 */
+  --muted: #5e574d;       /* 6.3:1 · 5.5:1 */
+  --light: #9c4f17;       /* 5.2:1 · 4.7:1 — acento, uso mínimo */
+  --room: #15130f;
+  --room-ink: #ede7dc;    /* 15:1 */
+  --room-muted: #b3aa9c;  /* 8:1 */
+
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Escala tipográfica fluida (mínimo, preferido, máximo) */
   --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
   --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-  --step-2: clamp(1.6rem, 1.4rem + 1vw, 2.2rem);
-  --step-4: clamp(3rem, 2rem + 5vw, 6.5rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.55rem);
+  --step-2: clamp(1.7rem, 1.4rem + 1.4vw, 2.6rem);
+  --step-display: clamp(4rem, 1.5rem + 9vw, 10.5rem);
 
-  /* Espacio */
   --space-s: 1rem;
   --space-m: 2rem;
   --space-l: clamp(3rem, 2rem + 4vw, 6rem);
-  --space-xl: clamp(5rem, 3rem + 8vw, 11rem);
+  --space-xl: clamp(6rem, 3rem + 10vw, 13rem);
 
-  --page: min(100% - 2.5rem, 78rem);
+  --page: min(100% - 2.5rem, 80rem);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-light: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* 2. Base --------------------------------------------------------------- */
+/* 2. Base ---------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 
 html { color-scheme: light; }
@@ -44,10 +70,10 @@ html { color-scheme: light; }
 body {
   margin: 0;
   color: var(--ink);
-  /* La única "luz" de la sala: entra suave desde arriba a la izquierda */
+  /* La luz de la sala: su posición y color dependen de la hora */
   background:
-    radial-gradient(ellipse 80% 60% at 10% -10%, rgb(255 214 160 / 0.35), transparent 70%)
-    fixed,
+    radial-gradient(ellipse 95% 75% at var(--sun-x) var(--sun-y),
+      rgb(var(--light-rgb) / var(--light-a)), transparent 72%) fixed,
     var(--wall);
   font-family: var(--sans);
   font-size: var(--step-0);
@@ -55,15 +81,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Textura de pared (yeso): ruido muy suave, por debajo del contenido */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 img { display: block; max-width: 100%; height: auto; }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { color: var(--light); }
 
-:focus-visible {
-  outline: 3px solid var(--light);
-  outline-offset: 3px;
-}
+:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }
 
 .visually-hidden {
   position: absolute !important;
@@ -86,7 +120,15 @@ a:hover { color: var(--light); }
 
 main:focus { outline: none; }
 
-/* 3. Introducción --------------------------------------------------------- */
+.eyebrow {
+  margin: 0;
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 3. Portada --------------------------------------------------------------- */
 .intro {
   width: var(--page);
   margin-inline: auto;
@@ -95,57 +137,26 @@ main:focus { outline: none; }
   gap: var(--space-l);
 }
 
-/* Detalle de Monet: un "recorte de luz" que anticipa la exposición */
-.intro__detail { margin: 0; }
-.intro__detail img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: 72% 55%; /* el almiar grande y su sombra larga */
-  box-shadow:
-    0 1px 2px rgb(40 25 10 / 0.12),
-    6px 18px 36px -14px rgb(40 25 10 / 0.45);
-  background: #e6e0d5;
-}
-.intro__detail figcaption {
-  margin-top: 0.75rem;
-  font-size: var(--step--1);
-  color: var(--muted);
-}
-
-@media (min-width: 60rem) {
-  .intro {
-    grid-template-columns: 1.15fr 0.85fr;
-    align-items: end;
-    min-height: min(100vh, 60rem);
-  }
-  .intro__detail { align-self: stretch; display: flex; flex-direction: column; }
-  .intro__detail img { flex: 1; aspect-ratio: auto; min-height: 24rem; }
-}
-
-.intro__label {
-  margin: 0 0 var(--space-m);
-  font-size: var(--step--1);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 .intro__title {
-  margin: 0;
+  margin: var(--space-m) 0 0;
   font-family: var(--serif);
-  font-size: var(--step-4);
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-size: var(--step-display);
+  font-weight: 300;
+  font-optical-sizing: auto;
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  word-spacing: 0.06em; /* compensa el interletraje negativo entre palabras */
 }
+.intro__title .line { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.intro__title .line > span { display: inline-block; }
+.intro__title em { font-style: italic; font-weight: 300; padding-left: 0.35em; }
 
 .intro__lede {
-  max-width: 34ch;
+  max-width: 30ch;
   margin: var(--space-m) 0 0;
   font-family: var(--serif);
   font-size: var(--step-1);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .intro__facts {
@@ -156,20 +167,33 @@ main:focus { outline: none; }
   padding-top: var(--space-s);
   border-top: 1px solid rgb(29 27 24 / 0.2);
 }
-.intro__facts dt {
-  font-size: var(--step--1);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
+.intro__facts dt { font-size: var(--step--1); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.intro__facts dd { margin: 0.2rem 0 0; font-family: var(--serif); font-size: var(--step-1); line-height: 1.2; }
+
+.intro__detail { margin: 0; }
+.intro__detail img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 72% 55%;
+  background: #e6e0d5;
+  box-shadow:
+    0 1px 2px rgb(40 25 10 / 0.12),
+    var(--shadow-x) var(--shadow-y) var(--shadow-blur) -14px rgb(40 25 10 / 0.45);
 }
-.intro__facts dd {
-  margin: 0.2rem 0 0;
-  font-family: var(--serif);
-  font-size: var(--step-1);
-  line-height: 1.2;
+.intro__detail figcaption { margin-top: 0.75rem; font-size: var(--step--1); color: var(--muted); }
+
+@media (min-width: 60rem) {
+  .intro {
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: end;
+    min-height: min(100svh, 62rem);
+  }
+  .intro__detail { align-self: stretch; display: flex; flex-direction: column; }
+  .intro__detail img { flex: 1; aspect-ratio: auto; min-height: 24rem; }
 }
 
-/* 4. Recorrido: una pared por obra, alternando izquierda y derecha ----- */
+/* 4. Recorrido -------------------------------------------------------------- */
 .gallery {
   width: var(--page);
   margin: 0 auto;
@@ -180,7 +204,7 @@ main:focus { outline: none; }
 }
 
 .work {
-  position: relative; /* el botón cubre toda la ficha (ver .work__open) */
+  position: relative;
   display: grid;
   gap: var(--space-s);
   align-items: end;
@@ -188,95 +212,177 @@ main:focus { outline: none; }
 
 .work__frame {
   margin: 0;
-  /* Sombra de cuadro colgado: luz desde arriba a la izquierda */
+  background: #e6e0d5;
+  /* Sombra de cuadro colgado: su dirección y longitud dependen de la hora */
   box-shadow:
     0 1px 2px rgb(40 25 10 / 0.12),
-    6px 18px 36px -14px rgb(40 25 10 / 0.45);
-  background: #e6e0d5; /* mientras carga la imagen */
+    var(--shadow-x) var(--shadow-y) var(--shadow-blur) -14px rgb(40 25 10 / 0.45);
 }
 
-.work__image {
-  width: 100%;
-  aspect-ratio: var(--ratio);
-  object-fit: cover;
-}
+.work__image { width: 100%; aspect-ratio: var(--ratio); object-fit: cover; }
 
 .work__number {
   margin: 0;
-  font-size: var(--step--1);
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  font-style: italic;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .work__title {
-  margin: 0.25rem 0 0;
+  margin: 0.35rem 0 0;
   font-family: var(--serif);
   font-size: var(--step-2);
-  font-weight: 400;
-  line-height: 1.15;
+  font-weight: 350;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
-.work__open {
-  all: unset;
-  cursor: pointer;
-}
-/* Área clicable ampliada: toda la ficha abre la obra */
-.work__open::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
+.work__open { all: unset; cursor: pointer; }
+.work__open::after { content: ""; position: absolute; inset: 0; }
 .work__open:focus-visible { outline: none; }
-.work:has(.work__open:focus-visible) .work__frame {
-  outline: 3px solid var(--light);
-  outline-offset: 6px;
-}
+.work:has(.work__open:focus-visible) .work__frame { outline: 3px solid var(--light); outline-offset: 6px; }
 
-.work__meta {
-  margin: 0.5rem 0 0;
-  color: var(--muted);
-}
+.work__meta { margin: 0.6rem 0 0; color: var(--muted); }
 
 .work__cta {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-top: var(--space-s);
   font-size: var(--step--1);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--light);
 }
+.work__cta::before { content: ""; width: 1.75rem; height: 1px; background: currentColor; transition: width 0.5s var(--ease-out); }
+.work:hover .work__cta::before { width: 3rem; }
 
-/* Escritorio: la obra ocupa la pared, el texto queda al lado como una cartela */
 @media (min-width: 48rem) {
-  .work {
-    grid-template-columns: repeat(12, 1fr);
-    gap: var(--space-m);
-  }
+  .work { grid-template-columns: repeat(12, 1fr); gap: var(--space-m); }
   .work__frame { grid-column: 1 / span 8; grid-row: 1; }
   .work__caption { grid-column: 9 / -1; grid-row: 1; }
-
   .work:nth-child(even) .work__frame { grid-column: 5 / -1; }
   .work:nth-child(even) .work__caption { grid-column: 1 / span 4; text-align: right; }
-
-  /* Obras verticales: más estrechas, como en una sala real */
+  .work:nth-child(even) .work__cta { flex-direction: row-reverse; }
   .work--portrait .work__frame { grid-column: 2 / span 5; }
   .work--portrait .work__caption { grid-column: 8 / -1; }
   .work--portrait:nth-child(even) .work__frame { grid-column: 7 / span 5; }
   .work--portrait:nth-child(even) .work__caption { grid-column: 1 / span 5; }
 }
 
-/* Microinteracción: la obra se acerca un poco al pasar el ratón */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .work__frame { transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out); }
-  .work:hover .work__frame {
-    transform: translateY(-4px);
-    box-shadow:
-      0 1px 2px rgb(40 25 10 / 0.12),
-      10px 28px 48px -16px rgb(40 25 10 / 0.5);
-  }
+/* 5. Epílogo ------------------------------------------------------------- */
+.epilogue {
+  width: var(--page);
+  margin: var(--space-xl) auto 0;
+  text-align: center;
+}
+.epilogue__hour {
+  margin: var(--space-s) 0 0;
+  font-family: var(--serif);
+  font-size: var(--step-display);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.epilogue__text {
+  max-width: 32ch;
+  margin: var(--space-m) auto 0;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+.epilogue__back { display: inline-block; margin-top: var(--space-m); font-size: var(--step--1); letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* 6. Reloj de la sala ------------------------------------------------------ */
+.clock {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(var(--wall-rgb) / 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px rgb(29 27 24 / 0.12);
+  font-family: var(--serif);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.clock__track { position: relative; width: 4.5rem; height: 1px; background: rgb(29 27 24 / 0.3); }
+.clock__sun {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--light-rgb));
+  box-shadow: 0 0 0 1px var(--light), 0 0 10px rgb(var(--light-rgb));
+  transform: translateX(calc(var(--day, 0) * (4.5rem - 7px)));
 }
 
-/* 5. Visor (sala oscura) --------------------------------------------------- */
+/* 7. Movimiento (solo si el usuario no pide reducirlo) ---------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrada: el título sube línea a línea; el detalle "se enciende" */
+  .js .intro__title .line > span { animation: rise 1.3s var(--ease-out) both; }
+  .js .intro__title .line:nth-child(2) > span { animation-delay: 0.12s; }
+  .js .intro .eyebrow,
+  .js .intro__lede,
+  .js .intro__facts { animation: fade-up 1s var(--ease-out) both; animation-delay: 0.45s; }
+  .js .intro__facts { animation-delay: 0.6s; }
+  .js .intro__detail img { animation: lights-on 2.2s var(--ease-light) both; animation-delay: 0.2s; }
+  .js .intro__detail figcaption { animation: fade-up 1s var(--ease-out) both; animation-delay: 1.4s; }
+
+  @keyframes rise { from { transform: translateY(105%); } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes lights-on {
+    from { clip-path: inset(100% 0 0 0); filter: brightness(0.35) saturate(0.4); }
+    55% { clip-path: inset(0 0 0 0); filter: brightness(0.55) saturate(0.6); }
+  }
+
+  /* Las obras están en penumbra hasta que llegas a ellas */
+  .js .work__frame {
+    filter: brightness(0.4) saturate(0.45);
+    transform: translateY(32px);
+    transition:
+      filter 1.6s var(--ease-light),
+      transform 1.2s var(--ease-out),
+      box-shadow 0.6s var(--ease-out);
+  }
+  .js .work__caption > * { opacity: 0; transform: translateY(12px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+  .js .work.is-lit .work__frame { filter: none; transform: none; }
+  .js .work.is-lit .work__caption > * { opacity: 1; transform: none; }
+  .js .work.is-lit .work__caption > :nth-child(2) { transition-delay: 0.08s; }
+  .js .work.is-lit .work__caption > :nth-child(3) { transition-delay: 0.16s; }
+  .js .work.is-lit .work__caption > :nth-child(4) { transition-delay: 0.24s; }
+
+  @media (hover: hover) {
+    .js .work.is-lit:hover .work__frame { transform: translateY(-6px); }
+  }
+
+  .viewer[open] { animation: fade-in 0.45s var(--ease-out); }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  /* Transición miniatura → visor (View Transitions API) */
+  ::view-transition-group(artwork) { animation-duration: 0.75s; animation-timing-function: var(--ease-out); }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 0.45s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* 8. Visor (sala oscura) ---------------------------------------------------- */
 .viewer {
   width: 100%;
   max-width: none;
@@ -290,52 +396,30 @@ main:focus { outline: none; }
 }
 .viewer::backdrop { background: var(--room); }
 
-.viewer__inner {
-  position: relative;
-  min-height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr;
-}
+.viewer__inner { position: relative; min-height: 100%; display: grid; grid-template-rows: auto 1fr; }
 
-.viewer__figure {
-  margin: 0;
-  display: grid;
-  place-items: center;
-  padding: 4.5rem 1.25rem 1.25rem;
-}
+.viewer__figure { margin: 0; display: grid; place-items: center; padding: 4.5rem 1.25rem 1.25rem; }
 
-.viewer__image {
-  max-height: 55vh;
-  width: auto;
-  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8);
-}
+.viewer__image { max-height: 55vh; width: auto; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8); }
 
-.viewer__text {
-  padding: 0 1.25rem 2rem;
-  max-width: 40rem;
-}
+.viewer__text { padding: 0 1.25rem 2rem; max-width: 40rem; }
 
-.viewer__count { margin: 0; font-size: var(--step--1); color: var(--room-muted); font-variant-numeric: tabular-nums; }
+.viewer__count { margin: 0; font-family: var(--serif); font-style: italic; color: var(--room-muted); font-variant-numeric: tabular-nums; }
 
 .viewer__title {
   margin: 0.5rem 0 0;
   font-family: var(--serif);
   font-size: var(--step-2);
-  font-weight: 400;
-  line-height: 1.15;
+  font-weight: 350;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
-.viewer__original { margin: 0.25rem 0 0; font-family: var(--serif); font-style: italic; color: var(--room-muted); }
+.viewer__original { margin: 0.35rem 0 0; font-family: var(--serif); font-style: italic; color: var(--room-muted); }
 
-.viewer__note { margin: var(--space-m) 0 0; font-family: var(--serif); font-size: var(--step-1); line-height: 1.5; }
+.viewer__note { margin: var(--space-m) 0 0; font-family: var(--serif); font-size: var(--step-1); font-weight: 300; line-height: 1.45; }
 
-.viewer__meta {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem 1rem;
-  margin: var(--space-m) 0 0;
-  font-size: var(--step--1);
-}
+.viewer__meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: var(--space-m) 0 0; font-size: var(--step--1); }
 .viewer__meta dt { color: var(--room-muted); }
 .viewer__meta dd { margin: 0; }
 .viewer__credit { font-style: italic; color: var(--room-muted); }
@@ -354,8 +438,9 @@ main:focus { outline: none; }
   border: 1px solid currentColor;
   border-radius: 999px;
   padding: 0.6rem 1.1rem;
-  min-height: 44px; /* objetivo táctil mínimo */
+  min-height: 44px;
   cursor: pointer;
+  transition: background-color 0.3s;
 }
 .button:hover { background: rgb(237 231 220 / 0.1); }
 .button:disabled { opacity: 0.35; cursor: default; }
@@ -370,16 +455,11 @@ main:focus { outline: none; }
   .viewer__text { align-self: center; padding: 4.5rem 2.5rem 2.5rem 0; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .viewer[open] { animation: viewer-in 0.45s var(--ease-out); }
-  @keyframes viewer-in { from { opacity: 0; } }
-}
-
-/* 6. Pie --------------------------------------------------------------- */
+/* 9. Pie ---------------------------------------------------------------- */
 .footer {
   width: var(--page);
   margin: var(--space-xl) auto 0;
-  padding-block: var(--space-m);
+  padding-block: var(--space-m) 5rem; /* espacio para el reloj */
   border-top: 1px solid rgb(29 27 24 / 0.2);
   font-size: var(--step--1);
   color: var(--muted);

@@ -18,6 +18,14 @@ Para que toda una ficha sea clicable sin confundir al lector de pantalla: un ún
 `showModal()` bloquea el resto de la página, cierra con Esc y lanza el evento `close`. Lo que falta hacerlo a mano: devolver el foco al elemento correcto al cerrar.
 **Aplicar:** usar `<dialog>` antes que construir modales con `<div>`.
 
+## 2026-12-05 · Creative coding · JavaScript calcula, CSS pinta
+Patrón de "el día pasa": JavaScript solo convierte el scroll en números (interpolando entre estados clave) y los escribe en variables CSS; el CSS usa esas variables en fondos y sombras. Separa la lógica del diseño y permite cambiar el aspecto sin tocar el código.
+**Aplicar:** cualquier efecto ligado al scroll, al ratón o al tiempo (HABITAT: luz del día en una casa; GASTRO: temperatura de una cocción).
+
+## 2026-12-05 · Animación · View Transitions: la imagen nueva debe estar lista
+Para que la miniatura "vuele" al visor, ambas imágenes comparten `view-transition-name` y la del visor usa al principio la **misma URL ya cargada** (`currentSrc`). La versión grande se pide al terminar la transición; si no, la animación muestra un hueco.
+**Aplicar:** transiciones entre listado y detalle (OBJECT LAB, portfolio).
+
 ## 2026-12-05 · Accesibilidad · Marcar el idioma de las citas
 Un texto en otro idioma dentro de una página en español (p. ej. la línea de crédito de un museo) debe llevar `lang="en"`: el lector de pantalla cambia de voz y lo pronuncia bien. Mejor que traducir textos oficiales.
 **Aplicar:** siempre que citemos títulos, créditos o frases en otro idioma.
