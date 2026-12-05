@@ -63,3 +63,7 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 ## 2026-12-05 — HABITAT · investigación de mercado
 - **docs:** `09-market-research/habitat/MARKET-2026-12.md`: competidores directos (Mediafels, Urbania 3D y otros), sustitutos con precios publicados (renders, planos 3D, tours 360°/Matterport), canal (Idealista y Fotocasa admiten tours 3D) y tamaño (139.016 visados de obra nueva en 2025, 26.430 unifamiliares).
 - **docs:** lección "investigar el mercado antes de construir".
+
+## 2026-12-05 — HABITAT · posicionamiento
+- **docs:** D-020: estudios de arquitectura como prioridad (variante "proyecto") y villa singular para inmobiliarias de lujo como segunda línea (variante "venta"), con el mismo motor.
+- **docs:** SPEC v0.2 reorientada (sol astronómico real, aleros, notas del arquitecto, temas por estudio, planta con cotas) y guion de conversaciones `09-market-research/habitat/GUION-ESTUDIOS.md`.

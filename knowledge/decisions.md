@@ -124,6 +124,23 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Alternativas:** Three.js + GLB desde Blender, con sombras reales → Fase 3. Se mantendrá `house.js` como fuente de datos.
 - **Estado:** vigente.
 
+## D-020 · 2026-12-05 · HABITAT se dirige a estudios de arquitectura
+- **Decisión del fundador:** posicionamiento B de `09-market-research/habitat/MARKET-2026-12.md`.
+- **Motivo:**
+  - Las promociones plurifamiliares ya están atendidas por Mediafels y Urbania 3D, con mucho más producto.
+  - Los estudios valoran el soleamiento, el rigor y el cuidado visual, que es donde puede diferenciarse un estudio creativo.
+  - El arquitecto usa la maqueta para **explicar su proyecto a su cliente** (quien encarga la casa) antes de construir: aleros, orientación y por qué cada estancia está donde está.
+- **Consecuencias:**
+  - El sol deja de ser "aproximado": hace falta el cálculo astronómico real (latitud, longitud y cualquier fecha) y sombras de aleros y vuelos.
+  - La identidad visual es la del estudio cliente, no la nuestra.
+  - Los portales pasan a segundo plano: el canal es el propio estudio.
+- **Segunda línea, también activa (decisión del fundador):** A, la villa o unifamiliar singular para inmobiliarias de lujo y promotoras pequeñas, a precio cerrado.
+  - Comparte motor y plantilla (`house.js`); solo cambian el tema y los bloques de la página: "venta" (precio, ficha y contacto) frente a "proyecto" (notas del arquitecto).
+  - La demo v0.1 ya es la variante "venta".
+  - Una casa que diseña un estudio puede acabar vendiéndose con la misma maqueta: las dos líneas se refuerzan.
+- **Descartado por ahora:** C (promociones plurifamiliares) y D (segunda mano).
+- **Estado:** vigente. Prioridad B > A. Se valida con conversaciones con 2 estudios y 1 inmobiliaria de lujo.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).
