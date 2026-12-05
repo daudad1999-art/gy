@@ -71,6 +71,20 @@ Comprobado el 2026-12-04 con `Get-CimInstance` / `Get-PhysicalDisk`:
 ## Investigación creativa
 Awwwards (awwwards.com) · Codrops (tympanus.net/codrops) · Creative Applications Network (creativeapplications.net). Uso: **analizar técnicas** y registrarlas en `07-inspiration/`, nunca copiar diseños.
 
+**Estudio de referencia:** dverso studio (dversostudio.io, Milán) → [análisis](../07-inspiration/studios/dverso/STUDIO-ANALYSIS.md) · [técnicas T-01…T-22](../07-inspiration/studios/dverso/TECHNIQUE-LIBRARY.md).
+
+### Recursos añadidos por el benchmark
+| Recurso | Enlace | Función | Licencia/precio | Clase |
+|---|---|---|---|---|
+| Nuxt (Vue) | nuxt.com | Framework que usa dverso en casi todos sus proyectos | MIT 🟡 | WATCHLIST (seguimos con React, D-007) |
+| Draco / Meshopt | google.github.io/draco · meshoptimizer.org | Compresión de geometría GLB | Apache-2.0 / MIT 🟡 | CORE (Fase 2) |
+| Web Audio API | developer.mozilla.org | Análisis de audio para visuales reactivas | Estándar web | EXPERIMENTAL (GASTRO) |
+| View Transitions API | developer.mozilla.org | Transiciones entre páginas | Estándar web | EXPERIMENTAL |
+| Shopify theme app extensions | shopify.dev | 3D dentro de una tienda Shopify | Plataforma de pago | WATCHLIST (Nivel 2) |
+| Three.js Journey | threejs-journey.com | Curso completo de Three.js | 💶 🟡 | WATCHLIST (valorar en Fase 3) |
+| The Book of Shaders | thebookofshaders.com | Introducción a GLSL | 🆓 | EXPERIMENTAL |
+| Blender Guru (YouTube) | youtube.com/@blenderguru | Tutoriales de Blender | 🆓 | CORE (Fase 2) |
+
 ## Pendientes de identificar (❓ WATCHLIST)
 Nombres facilitados por el fundador, posiblemente incompletos. **No se han verificado todavía**; ningún dato de esta tabla debe tomarse como cierto.
 

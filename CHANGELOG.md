@@ -9,3 +9,7 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **chore:** subagentes SCOUT y PROOF; reglas de calidad y seguridad.
 - **chore:** primer commit en la rama `bootstrap/v1` y push a GitHub.
 - **docs:** análisis de tendencias de Higgsfield y propuesta EXP-001.
+
+## 2026-12-05 — Benchmark dverso studio
+- **docs:** `07-inspiration/studios/dverso/` (análisis del estudio, desglose de 5 proyectos, biblioteca de 22 técnicas, ruta de aprendizaje).
+- **docs:** visión del estudio en `ROADMAP.md`; decisiones D-007 (referencia dverso) y D-008 (ART SPACE empieza por el modo editorial); biblioteca ampliada.

@@ -21,6 +21,17 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Motivo:** aprender fundamentos antes que abstracciones; Vite es ligero y rápido en el equipo actual. Next.js solo si un proyecto necesita SSR/SEO real.
 - **Estado:** vigente.
 
+## D-007 · 2026-12-05 · Estudio de referencia: dverso studio
+- **Decisión del fundador:** dverso studio (dversostudio.io) es el modelo de estudio creativo de referencia.
+- **Qué tomamos:** principios (diseño + 3D + código en casa, una idea fuerte por proyecto, laboratorio y herramientas propias, la web conectada al negocio).
+- **Qué no tomamos:** código, identidad, assets ni su stack por imitación. Ellos usan Nuxt (Vue); **mantenemos React (D-004)** por recursos de aprendizaje y React Three Fiber. Nuxt/Vue pasa a WATCHLIST.
+- **Estado:** vigente. Detalle: `07-inspiration/studios/dverso/`.
+
+## D-008 · 2026-12-05 · ART SPACE empieza por el modo editorial
+- **Decisión del fundador:** arrancar PROJECT 001 por la versión HTML/CSS/JS sin 3D.
+- **Motivo:** encaja con la Fase 1, no requiere instalar nada, el fundador aprende fundamentos con el proyecto real y es la alternativa accesible que el modo 3D necesitará de todos modos.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).
