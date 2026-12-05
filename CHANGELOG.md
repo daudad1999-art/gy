@@ -44,3 +44,4 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** pasos sobre parquet y eco de sala sintetizados (`Ambience.step`, reverberación por convolución).
 - **feat:** "Recorrer la sala como un paseo" en el umbral; portada y epílogo como salas de pantalla completa; el paseo se recuerda en la pestaña.
 - **docs:** D-016, E-010, dos lecciones, README v0.5.
+- **fix:** portada en español: el museo aparece como "Instituto de Arte de Chicago" (portada, fichas y créditos; el nombre oficial en inglés se mantiene marcado con `lang="en"`). "ART SPACE" se mantiene como nombre de marca.

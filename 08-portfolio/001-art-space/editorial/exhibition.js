@@ -13,7 +13,7 @@
 */
 window.EXHIBITION = {
   // Institución que presta las obras (aparece en la ficha de cada obra)
-  collection: "Art Institute of Chicago",
+  collection: "Instituto de Arte de Chicago",
   // Enlace a la ficha de cada obra en el museo; {id} se sustituye por work.museumId
   museumUrl: "https://www.artic.edu/artworks/{id}",
 
