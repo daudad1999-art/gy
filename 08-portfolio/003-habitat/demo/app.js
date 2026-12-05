@@ -55,25 +55,41 @@
   // Vector horizontal unitario HACIA el sol, en ejes del plano (x este, y sur)
   const sunDirH = (az) => ({ x: Math.sin(rad(az)), y: -Math.cos(rad(az)) });
 
-  const ORIENT = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 } };
-  const ORIENT_NAME = { N: "norte", E: "este", S: "sur", W: "oeste" };
+  // Nombre de una orientación a partir de una normal del plano (corrigiendo el norte del dibujo)
+  const normalName = (n) => compassName(mod360((Math.atan2(n.x, -n.y) * 180) / Math.PI + (H.northOffset || 0)));
+  const mod360 = (a) => ((a % 360) + 360) % 360;
 
-  // ¿Entra sol directo en la estancia? Devuelve 0 (no) o una intensidad 0–1.
-  // Regla aproximada: una ventana recibe sol si mira a menos de ~65° del sol
-  // (más rasante, el marco y el grosor del muro lo tapan),
-  // y el sol muy alto (> 62°) no entra: se queda en aleros, porche y balcón.
-  function roomSun(room, sun) {
-    if (sun.night || sun.el < 2) return 0;
-    if (room.outdoor) return clamp(sun.el / 20, 0.4, 1);
-    if (sun.el > 62) return 0;
+  // ¿Entra sol directo en la estancia? Geometría de cada hueco (ver D-022):
+  // 1. Ángulo horizontal γ entre el sol y la normal del hueco: si cos γ ≤ 0,26 (γ > 75°),
+  //    la jamba y el grosor del muro lo tapan.
+  // 2. Ángulo de sombra vertical (VSA): tan VSA = tan(altura) / cos γ.
+  //    Un alero de vuelo D a altura z sombrea el hueco hasta  z − D · tan VSA.
+  //    La parte iluminada es la que queda entre el antepecho y esa línea (o el dintel).
+  // 3. Una pérgola deja pasar la fracción "transmit" del sol en la parte sombreada.
+  // Devuelve { k: intensidad 0–1 (0 = sin sol), shaded: true si sin protecciones entraría sol }
+  function roomSunInfo(room, sun) {
+    if (sun.night || sun.el < 2) return { k: 0, shaded: false };
+    if (room.outdoor) return { k: clamp(sun.el / 20, 0.4, 1), shaded: false };
     const d = sunDirH(sun.az);
-    let best = 0;
-    for (const w of room.windows || []) {
-      const o = ORIENT[w];
-      best = Math.max(best, o.x * d.x + o.y * d.y);
+    const tanEl = Math.tan(rad(sun.el));
+    let best = 0, bestFree = 0;
+    for (const w of room.win || []) {
+      const cosG = w.n.x * d.x + w.n.y * d.y;
+      if (cosG <= 0.26) continue;
+      const tanVSA = tanEl / cosG;
+      let frac = 1;
+      for (const o of w.overhangs) {
+        const line = o.z - o.depth * tanVSA;                       // altura de la línea de sombra
+        const lit = clamp((Math.min(w.head, line) - w.sill) / (w.head - w.sill), 0, 1);
+        frac = Math.min(frac, lit + (1 - lit) * (o.transmit || 0));
+      }
+      best = Math.max(best, frac * cosG);
+      bestFree = Math.max(bestFree, cosG);
     }
-    return best > 0.42 ? clamp(best * (1 - sun.el / 90), 0.35, 1) : 0;
+    const k = best > 0.3 ? clamp(best, 0.35, 1) : 0;
+    return { k, shaded: k === 0 && bestFree > 0.3 };
   }
+  const roomSun = (room, sun) => roomSunInfo(room, sun).k;
 
   /* ------------------------------------------------------------------ */
   /* 3. Construcción de la maqueta                                      */
@@ -156,18 +172,68 @@
       room.m2 = room.w * room.d;
     }
 
-    for (const [x1, y1, x2, y2, type] of floor.walls) {
+    // Muros: cada tramo se dibuja en piezas con altura natural (--h) y base (--z0).
+    // La vista "Maqueta" las recorta a 1,1 m con --wh (ver styles.css).
+    const wallPiece = (cls, x1, y1, ang, len, zb, h) => {
+      const el = face(g, `f--wall ${cls}`, len * U, 0,
+        `translate3d(${x1 * U}px, ${y1 * U}px, ${z0}px) rotateZ(${ang}deg) rotateX(90deg) translateY(${zb * U}px)`);
+      el.style.height = "";
+      el.style.setProperty("--z0", zb * U + "px");
+      el.style.setProperty("--h", h * U + "px");
+      return el;
+    };
+    const outward = (x1, y1, x2, y2) => {
       const len = Math.hypot(x2 - x1, y2 - y1);
-      const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-      const el = face(g, `f--wall f--${type}`, len * U, 0,
-        `translate3d(${x1 * U}px, ${y1 * U}px, ${z0}px) rotateZ(${ang}deg) rotateX(90deg)`);
-      el.style.height = ""; // la altura la da la variable --wh de la vista
-      // Normal horizontal, orientada hacia fuera de la planta
       let n = { x: (y2 - y1) / len, y: -(x2 - x1) / len };
       const mx = (x1 + x2) / 2 - c.x, my = (y1 + y2) / 2 - c.y;
       if (n.x * mx + n.y * my < 0) n = { x: -n.x, y: -n.y };
-      if (type !== "glass" && type !== "rail") faces.push({ el, type: "wall", n, int: type === "int" });
+      return n;
+    };
+    const onLine = (a, b) => Math.abs(a - b) < 1e-6;
+    floor.windowList = [];
+
+    for (const [x1, y1, x2, y2, type, opt = {}] of floor.walls) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+      const n = outward(x1, y1, x2, y2);
+      if (type === "rail") { wallPiece("f--rail", x1, y1, ang, len, 0, 1); continue; }
+      if (type !== "glass") {
+        const el = wallPiece(`f--${type}`, x1, y1, ang, len, 0, floor.height);
+        faces.push({ el, type: "wall", n, int: type === "int" });
+        continue;
+      }
+      // Hueco: antepecho opaco + vidrio + dintel opaco
+      const sill = opt.sill ?? 0, head = opt.head ?? floor.windowHead ?? 2.5;
+      if (sill > 0) faces.push({ el: wallPiece("f--ext", x1, y1, ang, len, 0, sill), type: "wall", n });
+      wallPiece("f--glass", x1, y1, ang, len, sill, head - sill);
+      faces.push({ el: wallPiece("f--ext", x1, y1, ang, len, head, floor.height - head), type: "wall", n });
+
+      // ¿De qué estancia es este hueco? La que tiene ese tramo en su perímetro
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const room = floor.rooms.find((r) => !r.outdoor && (
+        ((onLine(my, r.y) || onLine(my, r.y + r.d)) && mx >= r.x && mx <= r.x + r.w && onLine(y1, y2)) ||
+        ((onLine(mx, r.x) || onLine(mx, r.x + r.w)) && my >= r.y && my <= r.y + r.d && onLine(x1, x2))));
+      // Aleros sobre el mismo tramo de fachada
+      const overhangs = (floor.overhangs || []).filter((o) => {
+        const [a1, b1, a2, b2] = o.edge;
+        if (onLine(y1, y2) && onLine(b1, b2) && onLine(b1, y1)) return mx >= Math.min(a1, a2) && mx <= Math.max(a1, a2);
+        if (onLine(x1, x2) && onLine(a1, a2) && onLine(a1, x1)) return my >= Math.min(b1, b2) && my <= Math.max(b1, b2);
+        return false;
+      });
+      const w = { n, len, sill, head, overhangs, room };
+      floor.windowList.push(w);
+      if (room) (room.win = room.win || []).push(w);
     }
+
+    // Aleros, voladizos y pérgolas: losa horizontal que vuela hacia fuera del tramo
+    floor.overhangEls = (floor.overhangs || []).map((o) => {
+      const [a1, b1, a2, b2] = o.edge;
+      const n = outward(a1, b1, a2, b2);
+      const xs2 = [a1, a2, a1 + n.x * o.depth, a2 + n.x * o.depth];
+      const ys2 = [b1, b2, b1 + n.y * o.depth, b2 + n.y * o.depth];
+      const r = { x: Math.min(...xs2), y: Math.min(...ys2), w: Math.max(...xs2) - Math.min(...xs2), d: Math.max(...ys2) - Math.min(...ys2) };
+      return flat(g, o.transmit ? "f--pergola" : "f--roof", r, (floor.z + o.z) * U);
+    });
 
     if (floor.roof) {
       floor.roofEl = flat(g, "f--roof", floor.roof, (floor.z + floor.height) * U);
@@ -175,7 +241,6 @@
     return { g, floor };
   });
 
-  const pergola = flat(floorGroups[0].g, "f--pergola", H.site.pergola, H.site.pergola.z * U);
 
   const allRooms = H.floors.flatMap((f) => f.rooms);
   const roomById = Object.fromEntries(allRooms.map((r) => [r.id, r]));
@@ -250,9 +315,11 @@
     }
 
     // Estancias con sol ahora
-    const lit = [];
+    const lit = [], shaded = [];
     for (const r of allRooms) {
-      const s = roomSun(r, sun);
+      const info = roomSunInfo(r, sun), s = info.k;
+      r.shadedNow = info.shaded;
+      if (info.shaded) shaded.push(r.name);
       r.el.classList.toggle("is-sunlit", s > 0);
       if (s > 0) {
         r.el.style.setProperty("--sun-k", (0.45 + 0.5 * s).toFixed(2));
@@ -279,12 +346,14 @@
         : `<strong>${hh}</strong> — ya es de noche (el sol se pone a las ${fmt(D.sunset)}).`;
     } else {
       txt = `<strong>${hh}</strong> — sol al ${compassName(sun.azTrue)} (${Math.round(sun.azTrue)}°), a ${Math.round(sun.el)}° sobre el horizonte. ` +
-        (lit.length ? `Sol directo ahora en: ${lit.join(", ")}.` : "Ninguna estancia interior recibe sol directo ahora.");
+        (lit.length ? `Sol directo ahora en: ${lit.join(", ")}.` : "Ninguna estancia interior recibe sol directo ahora.") +
+        (shaded.length ? ` Protegidas por aleros o pérgola: ${shaded.join(", ")}.` : "");
     }
     $("#sun-readout").innerHTML = txt;
     $$(".room-btn").forEach((b) => {
       const r = roomById[b.dataset.room];
-      b.querySelector(".sun-now").textContent = r.el.classList.contains("is-sunlit") ? " · sol ahora" : "";
+      b.querySelector(".sun-now").textContent = r.el.classList.contains("is-sunlit") ? " · sol ahora"
+        : r.shadedNow ? " · a la sombra del alero" : "";
     });
     updateLabel();
   }
@@ -338,7 +407,8 @@
       const ul = document.createElement("ul");
       ul.className = "rooms__list";
       for (const r of floor.rooms) {
-        const orient = r.outdoor ? "exterior" : "orientación " + listJoin((r.windows || []).map((w) => ORIENT_NAME[w]));
+        const names = [...new Set((r.win || []).map((w) => normalName(w.n)))];
+        const orient = r.outdoor ? "exterior" : names.length ? "huecos al " + listJoin(names) : "sin huecos al exterior";
         r.ranges = rangesText(sunRanges(r));
         const li = document.createElement("li");
         li.innerHTML = `
@@ -394,7 +464,7 @@
       g.style.setProperty("--wh", (ext ? floor.height : 1.1) * U + "px");
       if (floor.roofEl) floor.roofEl.classList.toggle("is-off", !ext);
     });
-    pergola.classList.toggle("is-off", !ext);
+    H.floors.forEach((f) => (f.overhangEls || []).forEach((el) => el.classList.toggle("is-off", !ext)));
 
     $$("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
     $$("[data-floor]").forEach((b) => {

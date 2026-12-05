@@ -166,6 +166,19 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Motivo:** cada cambio responde a la luz física de la sala (de arriba y del fondo) y no añade peso de descarga. El rendimiento mejora: el modo contemplación ya no repinta los planos con `filter`.
 - **Estado:** vigente.
 
+## D-022 · 2026-12-06 · Sol en estancias por geometría de huecos y aleros (ángulo de sombra vertical)
+- **Sustituye** la regla aproximada de la v0.1 ("orientación de la estancia" + "con el sol a más de 62° no entra").
+- **Modelo:**
+  - Cada hueco `glass` de `house.js` tiene antepecho y dintel. Su estancia se deduce del perímetro, así que se eliminan las listas `windows`, que podían contradecir los planos (ya pasaba: "Escalera" tenía ventana al norte sin hueco dibujado).
+  - Los aleros, voladizos y pérgolas (`overhangs`) tienen vuelo, altura y `transmit`.
+  - Sol en un hueco: `tan VSA = tan(altura) / cos γ`. La línea de sombra queda en `z − vuelo · tan VSA`. La fracción iluminada es la que queda entre el antepecho y esa línea. Por encima de γ > 75°, la jamba lo tapa.
+- **Comprobado en la demo (2026-12-06):**
+  - 21 dic, 13:15: entra sol en todas las estancias al sur.
+  - 21 jun, 14:15: aleros y pérgola las protegen todas.
+  - 21 mar, 13:15: la cocina (vuelo de 1,2 m) recibe sol y el salón (pérgola de 3,5 m) no.
+- **Límites:** no hay sombras de aleros ni de pérgola en el suelo exterior; no se proyecta la mancha de sol dentro de la estancia; no hay sombras arrojadas entre volúmenes sobre los huecos (la planta alta sobre la terraza, los árboles).
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

@@ -33,12 +33,13 @@ y abrir `http://localhost:5501/`.
 - ✅ Vistas, niveles, estaciones, noche, selección desde la lista, flechas del teclado y formulario (error y éxito).
 - ✅ Sin errores en la consola; un solo `h1`; la escena 3D está oculta a lectores de pantalla y descrita con `aria-label`.
 - ✅ Sol: `sun-test.html`, 31/31 comprobaciones frente a timeanddate.com (D-021). También probado el 25 de octubre (cambio de hora) en la propia demo.
-- ⚠️ La **posición** del sol es exacta, pero el sol **dentro de cada estancia** sigue siendo una regla aproximada: una ventana recibe sol si mira a menos de unos 65° de él, y con el sol a más de 62° no entra (como si hubiera aleros). Los aleros reales están en la v0.2.
+- ✅ Sol en estancias por geometría (D-022): cada hueco con su antepecho, su dintel y su alero, mediante el ángulo de sombra vertical. Comprobado el 21 dic (entra sol al sur), el 21 jun (aleros y pérgola protegen) y el 21 mar (la cocina sí, el salón no).
+- ⚠️ Límites: los aleros no proyectan sombra en el suelo exterior, la mancha de sol interior no se proyecta con exactitud y no hay sombras entre volúmenes sobre los huecos.
 - ⏳ Pendiente: NVDA, Lighthouse, Firefox y Safari, rendimiento en un móvil real y revisión PROOF.
 
 ### Cómo montar otra vivienda
 1. Dibuja la planta en metros (x = este, y = sur, origen en la esquina noroeste).
-2. En `house.js`, sustituye `rooms`, `walls`, `site` y `shadowCasters`.
+2. En `house.js`, sustituye `location`, `rooms`, `walls` (con antepecho y dintel de cada hueco), `overhangs`, `site` y `shadowCasters`. Las ventanas de cada estancia se deducen solas.
 3. En `index.html`, cambia los bloques `EDITAR` (nombre, precio, datos y ficha).
 
 ## Propuesta comercial (borrador)

@@ -50,7 +50,7 @@ Una **maqueta interactiva del proyecto** que el estudio de arquitectura comparte
    - Selector de fecha libre y hora.
    - Comparar dos momentos (21 dic frente a 21 jun).
    - Validar contra una fuente de referencia (NOAA o SunCalc) con un error < 1°.
-2. **Aleros y vuelos** en `house.js`, con su sombra sobre fachadas y suelos interiores (mancha de sol recortada).
+2. **Aleros y vuelos** ✅ (2026-12-06, D-022): en `house.js` y en el cálculo de sol por hueco. Pendiente: su sombra dibujada sobre fachadas y suelos.
 3. **"Por qué así":** notas del arquitecto ligadas a estancias, fechas y horas. Ejemplo: al elegir el 21 de diciembre a las 12:00 aparece *"el sol llega hasta el fondo del salón"*.
 4. **Tema y variante:** logo, colores y tipografía en un archivo, más `variant: "proyecto" | "venta"` en `house.js`. Con "proyecto" se ocultan precio y contacto de venta; con "venta" se ocultan las notas del arquitecto.
 5. **Planta con cotas** en la vista cenital.

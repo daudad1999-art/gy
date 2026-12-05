@@ -104,3 +104,11 @@ HABITAT v0.1 se construyó antes de buscar competidores. Después apareció Medi
 
 ## 2026-12-05 · Oscurecer una escena: una capa, no un filtro por elemento
 `filter: brightness()` sobre planos grandes obliga a volver a pintarlos en cada cambio. Una sola capa semitransparente encima, animando solo su `opacity` (que la GPU compone sin repintar), da el mismo resultado. Además, con un degradado radial se convierte en un foco.
+
+## 2026-12-06 · Datos · Derivar, no duplicar
+Las listas `windows: ["N", "S"]` de cada estancia repetían información que ya estaba en los muros, y se contradecían: la escalera "tenía" ventana norte sin hueco dibujado. Al deducir las ventanas del perímetro, la plantilla tiene una sola fuente de verdad y el error apareció solo.
+**Aplicar:** en cualquier plantilla de cliente (`house.js`, `exhibition.js`), lo que se pueda calcular a partir de otro dato no se escribe a mano.
+
+## 2026-12-06 · Arquitectura · Ángulo de sombra vertical (VSA)
+Para saber si un alero protege un hueco: `tan VSA = tan(altura del sol) / cos(γ)`, con γ el ángulo horizontal entre el sol y la normal de la fachada. La sombra del alero llega hasta `z_alero − vuelo · tan VSA`. Es la herramienta clásica de los arquitectos (transportador de sombras) y en código son tres líneas.
+**Aplicar:** HABITAT (aleros, lamas, pérgolas); argumento de venta para estudios.

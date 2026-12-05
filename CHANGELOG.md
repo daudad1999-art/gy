@@ -80,3 +80,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** sombras de contacto coherentes con la luz cenital; escala de cada obra según su tamaño real (`size`, API del Instituto de Arte de Chicago, CC0).
 - **feat:** cartela de sala con jerarquía editorial y contraste AA; cámara con inercia; contemplación con acercamiento lento y velo de foco (sustituye el `filter` sobre los planos).
 - **docs:** D-022, dos lecciones, README v0.7, componente `02-ui-components/css-3d-corridor/`.
+
+## 2026-12-06 — HABITAT · aleros y huecos reales
+- **feat:** huecos con antepecho y dintel; las ventanas de cada estancia se deducen de los muros (sale de `house.js` la lista `windows`).
+- **feat:** aleros, voladizos y pérgola (`overhangs`) dibujados en la vista Exterior. El sol en cada estancia se calcula con el ángulo de sombra vertical (D-022).
+- **feat:** la lectura dice qué estancias están "protegidas por aleros o pérgola" en ese momento; la lista marca "a la sombra del alero".
+- **fix:** "Escalera y despensa" no tenía hueco al norte aunque la ficha lo decía; el ventanal sur se divide entre el salón y la cocina.
+- **docs:** D-022 y dos lecciones (derivar en vez de duplicar; VSA).
