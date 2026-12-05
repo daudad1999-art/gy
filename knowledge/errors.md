@@ -31,3 +31,13 @@ Formato: síntoma · causa · solución · verificado (sí/no).
 - **Causa:** `git` pide credenciales cuando el repositorio no existe o es privado y no hay sesión iniciada.
 - **Solución:** verificar el nombre; para repos privados, `gh auth login` (lo hace el fundador).
 - **Verificado:** sí.
+
+## E-007 · La vista previa mostraba la versión anterior de los archivos
+- **Causa:** la caché del navegador. `serve.ps1` no envía cabeceras de caché y el navegador reutilizaba `index.html` y `app.js` antiguos.
+- **Solución:** recargar forzando la descarga (Ctrl + F5). En las pruebas automáticas, `fetch(url, { cache: "reload" })` antes de recargar.
+- **Verificado:** sí (2026-12-05).
+
+## E-008 · Wikimedia Commons no sirve cualquier ancho de miniatura
+- **Causa:** Commons limita los anchos de las miniaturas. En nuestras pruebas, 500 px falló en 2 obras y 2560 px dio error 400, mientras que 960, 1280, 1920 y 3840 px funcionaron.
+- **Solución:** usar solo 960/1280/1920 (y 3840 al hacer zoom, si el original es tan grande).
+- **Verificado:** sí, 2026-12-05. 🟡 La lista exacta de anchos admitidos no está documentada aquí.

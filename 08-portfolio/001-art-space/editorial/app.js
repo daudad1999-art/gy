@@ -1,18 +1,23 @@
 /*
   ART SPACE · modo editorial — "Luz de tarde"
-  1. Pinta una ficha por obra a partir de window.ARTWORKS (artworks.js).
+  1. Pinta una ficha por obra a partir de window.EXHIBITION (exhibition.js).
   2. EL DÍA PASA: traduce el scroll en una hora y mueve la luz de la sala.
   3. Ilumina cada obra cuando llegas a ella.
   4. Visor (<dialog>) con transición miniatura → obra y navegación por teclado.
-  5. Enlace directo a una obra (#slug).
+  5. Dirección audiovisual: cada obra tiñe la luz y tiene su sonido (opcional).
+  6. Enlace directo a una obra (#slug).
 */
 (function () {
   "use strict";
 
-  const works = window.ARTWORKS || [];
+  const config = window.EXHIBITION || { works: [] };
+  const works = config.works;
   const gallery = document.querySelector("[data-gallery]");
   const viewer = document.querySelector("[data-viewer]");
   if (!gallery || !viewer || works.length === 0) return;
+
+  // Si ambience.js no carga, la exposición sigue funcionando en silencio
+  const Ambience = window.Ambience || { play() {}, setEnabled() {}, isEnabled: () => false, supported: false };
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,6 +33,9 @@
     prev: viewer.querySelector("[data-viewer-prev]"),
     next: viewer.querySelector("[data-viewer-next]"),
     close: viewer.querySelector("[data-viewer-close]"),
+    frame: viewer.querySelector("[data-viewer-frame]"),
+    details: viewer.querySelector("[data-viewer-details]"),
+    detailNote: viewer.querySelector("[data-viewer-detail-note]"),
   };
 
   let current = -1;
@@ -106,28 +114,62 @@
 
   /* ---------- 2. El día pasa ---------- */
   /*
-    Tres "fotografías" de la luz de la sala. Según el avance del scroll (0 → 1)
-    mezclamos los valores de la más cercana a la siguiente.
-      wall:   color de la pared (RGB)
-      light:  color de la luz (RGB) y su intensidad (a)
-      sun:    posición del foco de luz en la pantalla (% x, % y)
-      shadow: desplazamiento y desenfoque de la sombra de los cuadros (px)
-    Al bajar el sol, la luz se desplaza a la derecha, se vuelve más cálida y
-    las sombras se alargan hacia el lado contrario.
+    "Fotografías" de la luz de la sala (config.light en exhibition.js).
+    Según el avance del scroll (0 → 1) mezclamos los valores de la más
+    cercana a la siguiente. Al bajar el sol, la luz se desplaza a la derecha,
+    se vuelve más cálida y las sombras se alargan hacia el lado contrario.
   */
-  const DAY = [
-    { t: 0.0, wall: [243, 239, 231], light: [255, 232, 196], a: 0.38, sun: [8, -12], shadow: [8, 20, 36] },
-    { t: 0.55, wall: [242, 233, 218], light: [255, 190, 120], a: 0.5, sun: [60, -4], shadow: [-6, 22, 44] },
-    { t: 1.0, wall: [232, 224, 214], light: [238, 146, 118], a: 0.42, sun: [98, 18], shadow: [-26, 16, 56] },
-  ];
-  const START_MIN = 16 * 60; // 16:00
-  const END_MIN = 20 * 60 + 30; // 20:30
+  const DAY = config.light;
+  const toMinutes = (hhmm) => {
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const START_MIN = toMinutes(config.hours.start);
+  const END_MIN = toMinutes(config.hours.end);
+
+  // Las horas de la portada, el epílogo y el reloj salen de la configuración
+  document.querySelectorAll("[data-hour]").forEach((node) => {
+    node.textContent = node.textContent.replace(/\d{1,2}:\d{2}/, config.hours[node.dataset.hour]);
+  });
 
   const clock = document.querySelector("[data-clock]");
   let ticking = false;
 
   function mix(a, b, t) {
     return a.map((v, i) => lerp(v, b[i], t));
+  }
+
+  /*
+    Dirección audiovisual por obra. Cercanía de cada obra al centro de la
+    pantalla: 1 en el centro, 0 a 0,8 pantallas de distancia. Con ella
+    mezclamos los tintes (aura) y elegimos el ambiente de la obra más cercana.
+  */
+  const AURA_MIX = 0.35; // cuánto puede teñir una obra la luz de la sala
+  const AMBIENCE_FROM = 0.35; // cercanía mínima para que suene su ambiente
+
+  function nearestWork() {
+    const center = window.innerHeight / 2;
+    const reach = window.innerHeight * 0.8;
+    let total = 0;
+    let best = -1;
+    let bestC = 0;
+    const aura = [0, 0, 0];
+    Array.from(gallery.children).forEach((item, index) => {
+      const box = item.getBoundingClientRect();
+      const c = clamp(1 - Math.abs(box.top + box.height / 2 - center) / reach, 0, 1);
+      if (c === 0) return;
+      total += c;
+      works[index].aura.forEach((v, k) => (aura[k] += v * c));
+      if (c > bestC) {
+        bestC = c;
+        best = index;
+      }
+    });
+    return {
+      strength: bestC,
+      aura: total > 0 ? aura.map((v) => v / total) : aura,
+      ambience: bestC >= AMBIENCE_FROM ? works[best].ambience : null,
+    };
   }
 
   function updateDay() {
@@ -142,7 +184,13 @@
     const t = clamp((p - a.t) / (b.t - a.t), 0, 1);
 
     const wall = mix(a.wall, b.wall, t).map(Math.round);
-    const light = mix(a.light, b.light, t).map(Math.round);
+    let light = mix(a.light, b.light, t);
+
+    // Cada obra tiñe un poco la luz cuando está cerca del centro de la pantalla
+    const near = nearestWork();
+    if (near.strength > 0) light = mix(light, near.aura, AURA_MIX * near.strength);
+    light = light.map(Math.round);
+    Ambience.play(viewer.open ? works[current].ambience : near.ambience);
     const sun = mix(a.sun, b.sun, t);
     const shadow = mix(a.shadow, b.shadow, t);
 
@@ -213,6 +261,9 @@
     ui.image.width = work.image.width;
     ui.image.height = work.image.height;
 
+    viewer.style.setProperty("--aura-rgb", work.aura.join(" "));
+    Ambience.play(work.ambience);
+
     ui.count.textContent = "Obra " + (index + 1) + " de " + works.length;
     ui.title.textContent = work.title;
     ui.original.textContent = work.originalTitle;
@@ -224,7 +275,7 @@
       ["Fecha", work.date],
       ["Técnica", work.medium],
       ["Origen", work.origin],
-      ["Colección", "Art Institute of Chicago"],
+      ["Colección", config.collection],
       ["Imagen", work.image.license],
     ].forEach(([term, value]) => {
       ui.meta.append(el("dt", "", term), el("dd", "", value));
@@ -238,7 +289,7 @@
 
     ui.links.replaceChildren();
     const museum = el("a", "", "Ficha en el museo");
-    museum.href = "https://www.artic.edu/artworks/" + work.aicId;
+    museum.href = config.museumUrl.replace("{id}", work.museumId);
     const source = el("a", "", "Archivo de la imagen");
     source.href = "https://commons.wikimedia.org/wiki/File:" + work.image.file;
     [museum, source].forEach((a) => {
@@ -248,11 +299,180 @@
     });
     ui.links.append(museum, source);
 
+    sharpened = -1;
+    resetZoom(false);
+    renderDetails(work);
+
     ui.prev.disabled = index === 0;
     ui.next.disabled = index === works.length - 1;
 
     history.replaceState(null, "", "#" + work.slug);
   }
+
+  /* ---------- 4b. Mirar de cerca ---------- */
+  /*
+    La imagen se mueve con translate + scale (origen en su esquina superior
+    izquierda). zoom.s es el aumento; zoom.x y zoom.y, el desplazamiento en px.
+    Para acercarse a un punto P sin que "se escape": x' = P - (P - x) · s'/s.
+  */
+  const MAX_ZOOM = 5;
+  const zoom = { s: 1, x: 0, y: 0 };
+
+  function applyZoom(animate) {
+    const w = ui.image.offsetWidth;
+    const h = ui.image.offsetHeight;
+    zoom.s = clamp(zoom.s, 1, MAX_ZOOM);
+    zoom.x = clamp(zoom.x, w - w * zoom.s, 0); // nunca deja ver el hueco
+    zoom.y = clamp(zoom.y, h - h * zoom.s, 0);
+    ui.image.classList.toggle("is-animated", Boolean(animate));
+    ui.image.style.transform =
+      zoom.s === 1 ? "" : "translate(" + zoom.x + "px, " + zoom.y + "px) scale(" + zoom.s + ")";
+    ui.frame.classList.toggle("is-zoomed", zoom.s > 1);
+    if (zoom.s > 1.5) sharpen();
+  }
+
+  // Al acercarse, cargamos una versión de 3840 px (si existe) y la cambiamos
+  // solo cuando ya está descargada, para que no parpadee.
+  let sharpened = -1;
+  function sharpen() {
+    const index = current;
+    const image = works[index].image;
+    if (sharpened === index || image.width < 3840) return;
+    sharpened = index;
+    const big = new Image();
+    big.src = imageUrl(image, 3840);
+    big.decode().then(() => {
+      if (current !== index) return;
+      ui.image.removeAttribute("srcset");
+      ui.image.src = big.src;
+    }, () => {});
+  }
+
+  function resetZoom(animate) {
+    zoom.s = 1;
+    zoom.x = 0;
+    zoom.y = 0;
+    applyZoom(animate);
+  }
+
+  function zoomAt(px, py, factor, animate) {
+    const next = clamp(zoom.s * factor, 1, MAX_ZOOM);
+    zoom.x = px - (px - zoom.x) * (next / zoom.s);
+    zoom.y = py - (py - zoom.y) * (next / zoom.s);
+    zoom.s = next;
+    applyZoom(animate);
+    clearDetail();
+  }
+
+  function zoomCenter(factor) {
+    zoomAt(ui.image.offsetWidth / 2, ui.image.offsetHeight / 2, factor, true);
+  }
+
+  // Centra el punto (x %, y %) de la obra con el aumento indicado
+  function goToDetail(detail) {
+    const w = ui.image.offsetWidth;
+    const h = ui.image.offsetHeight;
+    zoom.s = detail.zoom;
+    zoom.x = w / 2 - (detail.x / 100) * w * zoom.s;
+    zoom.y = h / 2 - (detail.y / 100) * h * zoom.s;
+    applyZoom(true);
+  }
+
+  // Botones "Mirar de cerca": uno por detalle y "Obra entera" para volver
+  function renderDetails(work) {
+    ui.details.replaceChildren();
+    ui.detailNote.textContent = "";
+    const choices = [{ label: "Obra entera" }].concat(work.details || []);
+    choices.forEach((detail, i) => {
+      const button = el("button", "details__button", detail.label);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(i === 0));
+      button.addEventListener("click", () => {
+        ui.details.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        // En móvil la imagen queda arriba: la traemos a la vista si no se ve
+        if (ui.frame.getBoundingClientRect().top < 0) {
+          ui.frame.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
+        }
+        if (detail.note) {
+          goToDetail(detail);
+          ui.detailNote.textContent = detail.note;
+        } else {
+          resetZoom(true);
+          ui.detailNote.textContent = "";
+        }
+      });
+      const li = el("li");
+      li.append(button);
+      ui.details.append(li);
+    });
+  }
+
+  // Zoom libre: ningún detalle queda marcado
+  function clearDetail() {
+    ui.details.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === 0 && zoom.s === 1)));
+    ui.detailNote.textContent = "";
+  }
+
+  // Rueda, arrastre, pellizco y doble clic/toque sobre la imagen
+  const pointers = new Map();
+  let pinch = 0;
+  const local = (x, y) => {
+    const box = ui.frame.getBoundingClientRect();
+    return [x - box.left, y - box.top];
+  };
+
+  ui.frame.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      const [px, py] = local(event.clientX, event.clientY);
+      zoomAt(px, py, Math.exp(-event.deltaY * 0.0015));
+    },
+    { passive: false }
+  );
+
+  ui.frame.addEventListener("pointerdown", (event) => {
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (zoom.s > 1 || pointers.size === 2) ui.frame.setPointerCapture(event.pointerId);
+  });
+
+  ui.frame.addEventListener("pointermove", (event) => {
+    const prev = pointers.get(event.pointerId);
+    if (!prev) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1 && zoom.s > 1) {
+      zoom.x += event.clientX - prev.x;
+      zoom.y += event.clientY - prev.y;
+      applyZoom(false);
+    } else if (pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch) {
+        const [px, py] = local((a.x + b.x) / 2, (a.y + b.y) / 2);
+        zoomAt(px, py, distance / pinch);
+      }
+      pinch = distance;
+    }
+  });
+
+  const release = (event) => {
+    pointers.delete(event.pointerId);
+    pinch = 0;
+  };
+  ui.frame.addEventListener("pointerup", release);
+  ui.frame.addEventListener("pointercancel", release);
+
+  ui.frame.addEventListener("dblclick", (event) => {
+    if (zoom.s > 1) {
+      resetZoom(true);
+      clearDetail();
+    } else {
+      const [px, py] = local(event.clientX, event.clientY);
+      zoomAt(px, py, 2.5, true);
+    }
+  });
+
+  window.addEventListener("resize", () => viewer.open && applyZoom(false));
 
   // Tras la transición, pedimos la versión grande de la imagen
   function upgradeImage(index) {
@@ -282,6 +502,7 @@
       viewer.showModal();
       ui.close.focus();
     });
+    transition.ready.catch(() => {}); // si el navegador la omite (pestaña oculta), no es un error
     transition.finished.finally(() => {
       ui.image.style.viewTransitionName = "";
       upgradeImage(index);
@@ -293,10 +514,12 @@
     const item = gallery.children[current];
     item.scrollIntoView({ block: "center" });
     buttonOf(current).focus({ preventScroll: true });
+    requestDay(); // devuelve luz y sonido a la obra que queda en pantalla
   }
 
   function closeViewer() {
     if (!viewer.open) return;
+    resetZoom(false); // la obra vuelve entera a su sitio
     const thumb = thumbOf(current);
 
     if (!canTransition()) {
@@ -312,6 +535,7 @@
       afterClose();
       thumb.style.viewTransitionName = "artwork";
     });
+    transition.ready.catch(() => {}); // si el navegador la omite (pestaña oculta), no es un error
     transition.finished.finally(() => {
       thumb.style.viewTransitionName = "";
     });
@@ -333,6 +557,8 @@
   viewer.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") step(-1);
     if (event.key === "ArrowRight") step(1);
+    if (event.key === "+" || event.key === "=") zoomCenter(1.5);
+    if (event.key === "-") zoomCenter(1 / 1.5);
   });
 
   // Esc: usamos nuestro cierre (con transición) en lugar del del navegador
@@ -341,7 +567,24 @@
     closeViewer();
   });
 
-  /* ---------- 5. Enlaces ---------- */
+  /* ---------- 5. Sonido de sala ---------- */
+  /*
+    Apagado por defecto. Dos botones (en la página y en el visor) que
+    comparten estado; el audio solo arranca tras un clic del visitante.
+  */
+  const soundButtons = Array.from(document.querySelectorAll("[data-sound]"));
+  if (Ambience.supported) {
+    soundButtons.forEach((button) => {
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const on = !Ambience.isEnabled();
+        Ambience.setEnabled(on);
+        soundButtons.forEach((b) => b.setAttribute("aria-pressed", String(on)));
+      });
+    });
+  }
+
+  /* ---------- 6. Enlaces ---------- */
 
   function openFromHash() {
     const index = works.findIndex((w) => "#" + w.slug === location.hash);

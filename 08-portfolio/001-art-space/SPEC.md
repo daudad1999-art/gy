@@ -34,7 +34,7 @@ Tareas de investigación: 5 competidores (precio, tecnología, calidad), 3 entre
 | Animación | GSAP (o Motion; decidir en semana 7) | Secuencias de cámara y texto |
 | Scroll | Lenis (solo en modo editorial) | Scroll suave, desactivable |
 | Modelos | Blender → GLB comprimido | Sala < 2 MB, texturas ≤ 2K |
-| Datos | JSON local (`artworks.json`) | Sin backend en V1 |
+| Datos | Configuración local (`editorial/exhibition.js`, ver D-014) | Sin backend en V1 |
 | Despliegue | GitHub Pages o Vercel (requiere aprobación) | Gratis para un prototipo |
 
 **Dos modos de visita** (requisito de accesibilidad y rendimiento):

@@ -3,7 +3,7 @@
 **Última actualización:** 2026-12-05 · **Fase:** 1 (fundamentos) · **Proyecto activo:** PROJECT 001 — ART SPACE · **Rama:** `bootstrap/v1`
 
 ## Siguiente acción
-➡️ **Revisión del fundador de ART SPACE · "Luz de tarde" v0.2** (idea firma "el día pasa", Fraunces, transiciones). Antes: v0.1 (`08-portfolio/001-art-space/editorial/`, exposición "Luz de tarde"). Después: el fundador estudia el código (orden en su README) y hace la **Sesión 001 — Git y GitHub**. Pendientes de calidad: lector de pantalla (NVDA) y Lighthouse.
+➡️ **Publicar "Luz de tarde" v0.3 en GitHub Pages** (pendiente de la aprobación del fundador) y que el fundador **escuche los 8 ambientes** y diga si alguno sobra o suena fuerte. Después: estudio del código (orden en su README) y **Sesión 001 — Git y GitHub**. Pendientes de calidad: NVDA, Lighthouse, Firefox/Safari.
 
 ## Hecho (comprobado)
 - Repositorio público `daudad1999-art/gy` clonado en `C:\Users\User\Projects\gy`; rama `bootstrap/v1` subida a GitHub.
@@ -12,11 +12,13 @@
 - Sistema de memoria, estructura de carpetas, roadmap de 90 días, especificación de ART SPACE y Sesión 001.
 - SCOUT: tendencias de Higgsfield → `06-ai-workflows/higgsfield/TRENDS-2026-12.md` (2026-12-04).
 - SCOUT: benchmark del estudio de referencia dverso → `07-inspiration/studios/dverso/` (2026-12-05).
-- ART SPACE · modo editorial V0.1 → `08-portfolio/001-art-space/editorial/` (2026-12-05).
+- ART SPACE · modo editorial → `08-portfolio/001-art-space/editorial/`: v0.1, v0.2 ("el día pasa") y v0.3 (sonido y aura por obra, mirar de cerca, plantilla `exhibition.js`) (2026-12-05).
 
 ## Pendiente
 - [x] ART SPACE · modo editorial V0.1 construido y probado en el navegador (2026-12-05): 375 px y 1280 px, teclado, foco, enlace `#obra`.
-- [ ] ART SPACE: probar con NVDA y medir Lighthouse; decidir tipografía definitiva (Fase 2).
+- [x] ART SPACE v0.3: auditoría propia de accesibilidad (encabezados, nombres, alt, contraste, foco) y pruebas a 375/1440 px (2026-12-05).
+- [ ] ART SPACE: escuchar y ajustar los 8 ambientes (el fundador); NVDA; Lighthouse; Firefox/Safari.
+- [ ] ART SPACE: imágenes locales en la plantilla (cuando haya un encargo real) y versión sin JavaScript (Fase 3, con build).
 - Herramienta nueva: `tools/serve.ps1` (servidor local sin instalar nada) y `.claude/launch.json` para la vista previa.
 - [ ] `origin/main` tiene un commit propio (`3f479d1 Initial commit`, solo `README.md`). Al fusionar `bootstrap/v1` en `main` habrá un **conflicto en README.md** → ejercicio de la Sesión 002.
 - [ ] Identidad de Git configurada **solo en este repo** (email privado de GitHub). El fundador puede configurarla globalmente en la Sesión 001.

@@ -56,6 +56,29 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Motivo:** serif cálida "de estilo antiguo suave" coherente con la luz de tarde; autoalojarla evita enviar datos de los visitantes a Google (RGPD).
 - **Estado:** vigente.
 
+## D-013 · 2026-12-05 · Sonido de sala sintetizado con Web Audio API (sin archivos de audio)
+- **Decisión del fundador:** cada obra tiene una dirección audiovisual propia y suave.
+- **Elección:** generar los ambientes con código (`ambience.js`: ruido filtrado, osciladores, LFO, eventos al azar). Viene apagado por defecto y se activa con un botón.
+- **Motivo:**
+  - Sin licencias de terceros que comprobar.
+  - 0 KB de descarga.
+  - Volumen y carácter ajustables en código.
+  - Es aprendizaje directo de Web Audio (técnica de audio del benchmark).
+- **Alternativas:** grabaciones libres (Freesound CC0) → más realistas, pero pesan y exigen revisar la licencia de cada archivo. Se puede reconsiderar para un cliente.
+- **Estado:** vigente.
+
+## D-014 · 2026-12-05 · Un solo archivo de configuración por exposición (`exhibition.js`)
+- **Decisión del fundador:** convertir "Luz de tarde" en plantilla para galerías.
+- **Elección:** `artworks.js` pasa a `exhibition.js`. Contiene:
+  - la colección y el enlace al museo,
+  - las horas y la luz de la sala,
+  - las obras, con su sonido, aura y detalles.
+
+  Los textos fijos de `index.html` se marcan con `EDITAR`. Guía en `TEMPLATE.md`.
+- **Motivo:** una exposición nueva se monta sin tocar el código. Es la base del Nivel 2 comercial.
+- **Límite:** sin paso de *build*, el HTML de las obras se genera con JS (sin JS no se ven). Se resolverá en la Fase 3.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

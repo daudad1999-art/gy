@@ -37,3 +37,15 @@ En la API del Art Institute of Chicago los datos son CC0 salvo el campo `descrip
 ## 2026-12-04 · Git · Iniciar sesión en GitHub desde Windows
 Git para Windows incluye **Git Credential Manager**: la primera vez que haces `git push`, abre una ventana "Connect to GitHub" → navegador → autorizar. Es más sencillo que `gh auth login` (que pide copiar un código de un solo uso) y guarda la credencial de forma segura en Windows.
 **Aplicar:** para subir cambios basta con `git push`; `gh` solo hace falta para pull requests o issues desde la terminal.
+
+## 2026-12-05 · Web Audio · El sonido solo puede empezar tras un gesto del usuario
+Los navegadores bloquean el audio automático: el `AudioContext` arranca "suspendido" hasta que el visitante hace clic. Por eso el sonido de una web debe venir apagado y activarse con un botón. Además, es lo correcto: nadie quiere que una web le hable sin pedirlo.
+**Aplicar:** cualquier experiencia con sonido. Botón visible con `aria-pressed`; crear el `AudioContext` dentro del clic.
+
+## 2026-12-05 · Creative coding · Sonido sin archivos: ruido + filtro + LFO
+Casi todos los ambientes naturales salen de ruido blanco filtrado. Un filtro paso bajo da mar, uno paso alto da lluvia y uno de banda da viento. Un oscilador muy lento (LFO) que mueve el volumen los hace "respirar".
+**Aplicar:** GASTRO (chisporroteo, hervor), HABITAT (lluvia en la ventana) sin licencias de audio.
+
+## 2026-12-05 · Matemáticas · Zoom hacia un punto
+Para acercarse sin que el punto bajo el ratón se mueva: `x' = P − (P − x) · s'/s`. Aquí `x` es el desplazamiento actual, `s` el aumento actual, `s'` el nuevo aumento y `P` el punto. Con origen de transformación `0 0`, la fórmula sirve para la rueda, el pellizco y los botones.
+**Aplicar:** visores de producto (OBJECT LAB), planos (HABITAT).

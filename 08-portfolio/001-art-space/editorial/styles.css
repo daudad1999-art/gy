@@ -328,6 +328,53 @@ main:focus { outline: none; }
   transform: translateX(calc(var(--day, 0) * (4.5rem - 7px)));
 }
 
+/* 6b. Sonido de sala ------------------------------------------------------- */
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--step--1);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.sound[hidden] { display: none; }
+.sound--page {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 5;
+  color: var(--ink);
+  background: rgb(var(--wall-rgb) / 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px rgb(29 27 24 / 0.12);
+}
+.sound--viewer {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  color: var(--room-ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+/* Icono: tres barras; planas = apagado, de alturas distintas = encendido */
+.sound__icon {
+  display: inline-block;
+  width: 14px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 2px var(--b1, 2px) no-repeat,
+    linear-gradient(currentColor, currentColor) 6px 100% / 2px var(--b2, 2px) no-repeat,
+    linear-gradient(currentColor, currentColor) 12px 100% / 2px var(--b3, 2px) no-repeat;
+}
+.sound[aria-pressed="true"] .sound__icon { --b1: 7px; --b2: 12px; --b3: 5px; }
+.sound[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--light); }
+.sound--viewer[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #e3a46c; }
+
 /* 7. Movimiento (solo si el usuario no pide reducirlo) ---------------------- */
 @media (prefers-reduced-motion: no-preference) {
   /* Entrada: el título sube línea a línea; el detalle "se enciende" */
@@ -372,6 +419,8 @@ main:focus { outline: none; }
 
   /* Transición miniatura → visor (View Transitions API) */
   ::view-transition-group(artwork) { animation-duration: 0.75s; animation-timing-function: var(--ease-out); }
+  /* Mirar de cerca: el viaje hasta un detalle dura lo justo para seguirlo con la vista */
+  .viewer__image.is-animated { transition: transform 0.9s var(--ease-out); }
   ::view-transition-old(root),
   ::view-transition-new(root) { animation-duration: 0.45s; }
 }
@@ -398,9 +447,49 @@ main:focus { outline: none; }
 
 .viewer__inner { position: relative; min-height: 100%; display: grid; grid-template-rows: auto 1fr; }
 
-.viewer__figure { margin: 0; display: grid; place-items: center; padding: 4.5rem 1.25rem 1.25rem; }
+/* Aura: la luz propia de cada obra resplandece, muy tenue, detrás de ella */
+.viewer__figure {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 1.25rem 1.25rem;
+  background: radial-gradient(closest-side, rgb(var(--aura-rgb, 237 231 220) / 0.16), transparent);
+}
 
-.viewer__image { max-height: 55vh; width: auto; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8); }
+/* El marco recorta la imagen cuando se acerca */
+.viewer__frame {
+  position: relative;
+  overflow: hidden;
+  line-height: 0;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8);
+  cursor: zoom-in;
+  max-width: 100%;
+  touch-action: pan-y; /* en móvil, sin zoom, el dedo sigue desplazando el visor */
+}
+.viewer__frame.is-zoomed { cursor: grab; touch-action: none; }
+.viewer__frame.is-zoomed:active { cursor: grabbing; }
+.viewer__image { max-height: 55vh; width: auto; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
+
+/* Mirar de cerca */
+.details { margin-top: var(--space-m); padding-top: var(--space-s); border-top: 1px solid rgb(237 231 220 / 0.18); }
+.details__title { margin: 0; font-family: var(--serif); font-size: var(--step-0); font-style: italic; font-weight: 400; color: var(--room-muted); }
+.details__list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.details__button {
+  font: inherit;
+  font-size: var(--step--1);
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgb(237 231 220 / 0.35);
+  border-radius: 999px;
+  padding: 0.5rem 0.95rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.details__button:hover { border-color: currentColor; }
+.details__button[aria-pressed="true"] { background: var(--room-ink); color: var(--room); border-color: var(--room-ink); }
+.details__note { min-height: 1.45em; margin: 0.75rem 0 0; font-family: var(--serif); font-size: var(--step-0); line-height: 1.45; }
+.details__note:empty { display: none; }
+.details__hint { margin: 0.5rem 0 0; font-size: var(--step--1); color: var(--room-muted); }
 
 .viewer__text { padding: 0 1.25rem 2rem; max-width: 40rem; }
 

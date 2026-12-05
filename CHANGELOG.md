@@ -24,3 +24,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** idea firma "el día pasa": el scroll mueve la hora de 16:00 a 20:30 (luz, pared, sombras y reloj).
 - **feat:** tipografía Fraunces (OFL) alojada; portada con título en dos líneas y entrada animada; obras que se iluminan al llegar; transición miniatura → visor (View Transitions API); epílogo 20:30; textura de pared.
 - **docs:** decisiones D-011 y D-012; lección sobre interpolar estados con variables CSS.
+
+## 2026-12-05 — ART SPACE · "Luz de tarde" v0.3
+- **feat:** dirección audiovisual por obra. El aura tiñe la luz de la sala. El sonido de sala es opcional y está sintetizado con Web Audio (`ambience.js`, 8 ambientes, apagado por defecto).
+- **feat:** "Mirar de cerca", con 2 detalles y notas por obra, zoom libre (rueda, pellizco, teclas + y −, arrastre) e imagen de 3840 px al acercarse.
+- **feat:** plantilla para galerías. `artworks.js` pasa a `exhibition.js` (configuración única), `TEMPLATE.md` y textos `EDITAR` en `index.html`.
+- **fix:** las transiciones omitidas por el navegador ya no dejan errores en la consola. En móvil, la imagen vuelve a la vista al elegir un detalle.
+- **docs:** decisiones D-013 y D-014, errores E-007 y E-008, tres lecciones, README v0.3 con la auditoría de calidad.

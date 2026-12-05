@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- EDITAR: título de la pestaña y descripción para buscadores -->
   <title>Luz de tarde — ART SPACE</title>
   <meta name="description" content="Exposición online: ocho obras de dominio público, de 1830 a 1906, sobre cómo los artistas miraron la luz. Mientras la recorres, cae la tarde.">
   <meta name="theme-color" content="#f3efe7">
@@ -15,8 +16,9 @@
   <a class="skip-link" href="#recorrido">Saltar al recorrido</a>
 
   <header class="intro">
+    <!-- EDITAR: portada (antetítulo, título en dos líneas, entradilla y datos) -->
     <div class="intro__text">
-      <p class="eyebrow">ART SPACE · Exposición online · 16:00</p>
+      <p class="eyebrow" data-hour="start">ART SPACE · Exposición online · 16:00</p>
       <h1 class="intro__title">
         <span class="line"><span>Luz de</span></span>
         <span class="line"><span><em>tarde</em></span></span>
@@ -31,7 +33,7 @@
         <div><dt>Colección</dt><dd>Art Institute of Chicago</dd></div>
       </dl>
     </div>
-    <!-- Detalle de la obra que mejor resume el tema: luz baja de final de verano -->
+    <!-- EDITAR: detalle de portada (la obra que mejor resume el tema: aquí, luz baja de final de verano) -->
     <figure class="intro__detail">
       <img
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg/960px-Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg"
@@ -56,24 +58,34 @@
       <p class="notice">Esta exposición necesita JavaScript para mostrar las obras.</p>
     </noscript>
 
+    <!-- EDITAR: epílogo (la hora se toma de exhibition.js) -->
     <section class="epilogue" aria-labelledby="epilogue-title">
       <p class="eyebrow" id="epilogue-title">Fin del recorrido</p>
-      <p class="epilogue__hour">20:30</p>
+      <p class="epilogue__hour" data-hour="end">20:30</p>
       <p class="epilogue__text">La luz se ha ido. Las obras siguen aquí, esperando otra tarde.</p>
-      <a class="epilogue__back" href="#top" data-back-to-top>Volver a las 16:00</a>
+      <a class="epilogue__back" href="#top" data-back-to-top data-hour="start">Volver a las 16:00</a>
     </section>
   </main>
 
   <dialog class="viewer" data-viewer aria-labelledby="viewer-title">
     <div class="viewer__inner">
       <figure class="viewer__figure">
-        <img class="viewer__image" data-viewer-image alt="">
+        <!-- Marco que recorta la imagen cuando se acerca (zoom) -->
+        <div class="viewer__frame" data-viewer-frame>
+          <img class="viewer__image" data-viewer-image alt="">
+        </div>
       </figure>
       <div class="viewer__text">
         <p class="viewer__count" data-viewer-count></p>
         <h2 class="viewer__title" id="viewer-title" data-viewer-title></h2>
         <p class="viewer__original" data-viewer-original></p>
         <p class="viewer__note" data-viewer-note></p>
+        <section class="details" aria-labelledby="details-title">
+          <h3 class="details__title" id="details-title">Mirar de cerca</h3>
+          <ul class="details__list" data-viewer-details></ul>
+          <p class="details__note" data-viewer-detail-note aria-live="polite"></p>
+          <p class="details__hint">También puedes acercarte con la rueda, pellizcando o con las teclas + y −, y moverte arrastrando.</p>
+        </section>
         <dl class="viewer__meta" data-viewer-meta></dl>
         <p class="viewer__links" data-viewer-links></p>
         <nav class="viewer__nav" aria-label="Navegación entre obras">
@@ -81,6 +93,9 @@
           <button type="button" class="button" data-viewer-next>Siguiente →</button>
         </nav>
       </div>
+      <button type="button" class="sound sound--viewer" data-sound aria-pressed="false" hidden>
+        <span class="sound__icon" aria-hidden="true"></span>Sonido de sala
+      </button>
       <button type="button" class="viewer__close button" data-viewer-close>
         Cerrar <span class="visually-hidden">la obra</span>
       </button>
@@ -93,6 +108,12 @@
     <span class="clock__track"><span class="clock__sun"></span></span>
   </div>
 
+  <!-- Sonido de sala: apagado por defecto; solo suena si el visitante lo pide -->
+  <button type="button" class="sound sound--page" data-sound aria-pressed="false" hidden>
+    <span class="sound__icon" aria-hidden="true"></span>Sonido de sala
+  </button>
+
+  <!-- EDITAR: créditos y licencias de imágenes, datos y textos -->
   <footer class="footer">
     <p>
       Imágenes: <a href="https://commons.wikimedia.org/">Wikimedia Commons</a> (dominio público / CC0).
@@ -102,7 +123,8 @@
     <p>Prototipo · Modo editorial de ART SPACE. El modo espacio (3D) está en desarrollo.</p>
   </footer>
 
-  <script src="artworks.js"></script>
+  <script src="exhibition.js"></script>
+  <script src="ambience.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

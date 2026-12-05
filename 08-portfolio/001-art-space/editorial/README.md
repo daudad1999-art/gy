@@ -1,8 +1,13 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.2)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.3)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.3**
+- **Dirección audiovisual por obra.** Cada obra tiñe un poco la luz de la sala al acercarte (su *aura*). Si activas el **sonido de sala**, que viene apagado, suena un ambiente propio y muy suave: mar, lluvia, grillos, un reloj… Los sonidos se generan con código (Web Audio): no hay archivos de audio ni derechos de terceros.
+- **Mirar de cerca.** En el visor, 2 detalles por obra con una nota breve. La imagen viaja hasta cada detalle. También hay zoom libre con la rueda, pellizcando o con las teclas + y −, y se puede mover arrastrando.
+- **Plantilla para galerías.** Todo lo que cambia de una exposición a otra está en `exhibition.js`. Guía en [TEMPLATE.md](TEMPLATE.md).
 
 ## Cómo verla
 ```powershell
@@ -13,47 +18,68 @@ y abre http://localhost:5500/. Abrir `index.html` con doble clic también deber�
 ## Cómo está hecha (para estudiarla)
 | Archivo | Qué hace | Concepto que practicas |
 |---|---|---|
-| `index.html` | Portada, recorrido (`<ol>`), epílogo, visor (`<dialog>`), reloj, pie | HTML semántico, `<dialog>`, precarga de fuentes |
-| `styles.css` | Tokens, `@font-face`, retícula de 12 columnas, sistema de luz con variables, animaciones | Variables CSS, `clamp()`, grid, `@keyframes`, `prefers-reduced-motion`, View Transitions |
-| `artworks.js` | Datos de las 8 obras | Arrays y objetos |
-| `app.js` | Fichas, **el día pasa** (scroll → variables CSS), obras que se iluminan, visor con transición | DOM, eventos, `requestAnimationFrame`, interpolación, `IntersectionObserver`, View Transitions API |
+| `index.html` | Portada, recorrido (`<ol>`), epílogo, visor (`<dialog>`), reloj, botones de sonido, pie | HTML semántico, `<dialog>`, `aria-pressed`, precarga de fuentes |
+| `styles.css` | Tokens, `@font-face`, retícula de 12 columnas, sistema de luz con variables, animaciones, visor | Variables CSS, `clamp()`, grid, `@keyframes`, `prefers-reduced-motion`, View Transitions |
+| `exhibition.js` | **Configuración**: colección, horas, luz de la sala y las 8 obras (con sonido, aura y detalles) | Arrays y objetos; separar datos y código |
+| `app.js` | Fichas, **el día pasa**, aura por obra, obras que se iluminan, visor con transición, **mirar de cerca**, botones de sonido | DOM, eventos, `requestAnimationFrame`, interpolación, `IntersectionObserver`, View Transitions, Pointer Events, transformaciones |
+| `ambience.js` | Motor de sonido: 8 "recetas" de ambiente generadas con ruido y osciladores | Web Audio API: nodos, filtros, LFO, envolventes, fundidos |
 | `fonts/` | Fraunces (subconjunto latino, WOFF2) + licencia OFL | Tipografía web autoalojada |
 
-Orden recomendado de lectura: `index.html` → `artworks.js` → `styles.css` (secciones 0–4) → `app.js` (secciones 1–2) → el resto.
+Orden recomendado de lectura: `index.html` → `exhibition.js` → `styles.css` (secciones 0–4) → `app.js` (secciones 1–2) → `ambience.js` → el resto.
 
 ### Cómo funciona "el día pasa" (app.js, sección 2)
 1. Se calcula cuánto has avanzado: `p = scroll actual / scroll máximo` (0 a 1).
-2. Hay tres "fotografías" de la luz (16:00, ~18:30, 20:30). Se mezclan los valores de las dos más cercanas con una interpolación lineal: `a + (b − a) · t`.
-3. El resultado se escribe en variables CSS (`--wall-rgb`, `--light-rgb`, `--sun-x`, `--shadow-x`…). El CSS solo usa esas variables: no sabe nada del scroll.
-4. `requestAnimationFrame` limita el cálculo a una vez por fotograma.
+2. Hay tres "fotografías" de la luz (16:00, ~18:30, 20:30), definidas en `exhibition.js`. Se mezclan los valores de las dos más cercanas con una interpolación lineal: `a + (b − a) · t`.
+3. **Aura:** se mide la cercanía de cada obra al centro de la pantalla, de 0 a 1. Con ella se mezclan los colores de las obras visibles y se tiñe la luz, como máximo un 35 %. La obra más cercana elige el ambiente de sonido.
+4. El resultado se escribe en variables CSS (`--wall-rgb`, `--light-rgb`, `--sun-x`, `--shadow-x`…). El CSS solo usa esas variables: no sabe nada del scroll.
+5. `requestAnimationFrame` limita el cálculo a una vez por fotograma.
+
+### Cómo funciona "mirar de cerca" (app.js, sección 4b)
+La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la recorta.
+- **Para ir a un detalle** en (x %, y %), se calcula el desplazamiento que pone ese punto en el centro.
+- **Para acercarse sin que el punto bajo el ratón "se escape"** se usa `x' = P − (P − x) · s'/s`.
+- **Al pasar de ×1,5**, se descarga una versión de 3840 px (si el original es tan grande). Solo sustituye a la anterior cuando ya está lista.
+
+### Cómo funciona el sonido (ambience.js)
+- **Ruido blanco filtrado:** grave = mar, agudo = lluvia, de banda = viento.
+- **Un LFO (oscilador muy lento):** hace "respirar" el volumen.
+- **Eventos al azar:** gotas, pájaros, grillos y el tictac de un reloj.
+- **Al cambiar de obra:** el ambiente anterior se funde en 2,5 s.
+- **Política de los navegadores:** el audio solo puede empezar tras un clic del visitante, y por eso viene apagado.
+- **Pestaña oculta:** el sonido se pausa.
 
 ## Decisiones de diseño (VISION)
 - **Concepto:** "cubo blanco con luz de tarde", ahora con tiempo: la luz es el hilo narrativo de la exposición y del recorrido.
 - **Tipografía:** Fraunces (serif de "estilo antiguo suave", licencia OFL) en ligera y cursiva para títulos y textos de sala; sans del sistema para datos. Alojada en el repo: sin peticiones a Google.
 - **Portada:** título enorme en dos líneas ("Luz de / *tarde*") y un detalle de los *Almiares* de Monet que **se enciende** al cargar.
 - **Recorrido:** una obra por pared, alternando lados. Cada obra está en penumbra hasta que llegas a ella y entonces **se ilumina**.
-- **Visor:** la miniatura se expande hasta la sala oscura (View Transitions API); al cerrar, vuelve a su sitio.
+- **Visor:** la miniatura se expande hasta la sala oscura (View Transitions API); al cerrar, vuelve a su sitio. Detrás de la obra, un resplandor muy tenue de su aura.
+- **Sonido:** "se oye antes de notarse". Volumen bajo, fundidos largos y nada de música: el sonido es ambiente de sala, no protagonista.
+- **Mirar de cerca:** imita al guía de una sala pequeña, que señala un detalle cada vez.
 - **Epílogo:** "20:30 — La luz se ha ido". Cierra la historia y ofrece volver a las 16:00.
 - **Textura:** ruido muy suave sobre la pared (yeso), por debajo del contenido; nunca sobre las obras.
-- **Qué NO hicimos a propósito:** cursor personalizado, scroll suavizado artificial ni loader; perjudican la accesibilidad o no aportan al concepto.
+- **Qué NO hicimos a propósito:** cursor personalizado, scroll suavizado artificial, loader y sonido automático. Perjudican la accesibilidad o no aportan al concepto.
 
 ## Accesibilidad y calidad (comprobado el 2026-12-05 en el navegador)
-- [x] Un `h1`, encabezados en orden, enlace "Saltar al recorrido".
+- [x] Un `h1`, encabezados en orden, enlace "Saltar al recorrido". Auditoría propia por script: todos los botones y enlaces tienen nombre, todas las imágenes tienen `alt`, sin `id` duplicados.
 - [x] Toda la ficha es clicable; el elemento accesible es un único `<button>`.
-- [x] Teclado: Enter abre, ← → cambian de obra, Esc cierra (con transición) y el foco vuelve a la obra vista.
-- [x] Foco visible.
-- [x] Contrastes AA a las 16:00 y a las 20:30 (calculados en los tokens).
+- [x] Teclado: Enter abre, ← → cambian de obra, + y − acercan y alejan, Esc cierra (con transición, la obra vuelve entera) y el foco vuelve a la obra vista.
+- [x] Foco visible, también en los botones nuevos.
+- [x] Contrastes AA: tokens a las 16:00 y a las 20:30. Visor y botones nuevos medidos con script, mínimo 8:1.
+- [x] El sonido viene apagado y es un botón con `aria-pressed`. Los dos botones (página y visor) comparten estado. Las notas de los detalles se anuncian con `aria-live="polite"`.
 - [x] El reloj es decorativo (`aria-hidden`); la hora no transmite información necesaria.
-- [x] `prefers-reduced-motion`: sin entrada animada, sin penumbra ni transiciones; la luz sigue cambiando (es color, no movimiento).
-- [x] Sin desbordamiento horizontal a 375 px y 1440 px.
-- [x] Fuentes cargadas (Fraunces normal y cursiva) y sin errores de JavaScript.
+- [x] `prefers-reduced-motion`: sin entrada animada, sin penumbra ni transiciones, y el zoom salta al detalle sin viaje (revisado en el código, 🟡 sin emular). La luz sigue cambiando: es color, no movimiento.
+- [x] Sin desbordamiento horizontal a 375 px y 1440 px. En móvil, al pulsar un detalle la imagen vuelve a la vista.
+- [x] Los 16 detalles caen sobre lo que nombran (revisados uno a uno con capturas).
+- [x] Los 8 ambientes se ejecutan sin errores (🟡 sin escucharlos: el navegador de pruebas no tiene altavoces; **pendiente de que el fundador los escuche y ajuste volúmenes**).
 - [ ] Pendiente: lector de pantalla real (NVDA).
 - [ ] Pendiente: Lighthouse (LCP) y rendimiento del fondo `fixed` repintado al hacer scroll en móviles modestos.
-- [ ] Pendiente: probar la transición del visor en Firefox y Safari (si no la soportan, el visor se abre sin ella).
-- [ ] Limitación conocida: sin JavaScript no se ven las obras.
+- [ ] Pendiente: probar en Firefox y Safari (transición del visor, Web Audio, pellizco en iPhone).
+- [ ] Limitación conocida: sin JavaScript no se ven las obras (se arreglará con un paso de *build* en la Fase 3).
 
 ## Créditos y licencias
 - Imágenes: Wikimedia Commons, dominio público (Hokusai: CC0).
 - Datos: API del Art Institute of Chicago, CC0. Sin su campo `description` (CC-BY): las notas son propias.
 - Tipografía: Fraunces © The Fraunces Project Authors, SIL Open Font License 1.1 (`fonts/OFL.txt`).
+- Sonido: sintetizado en el navegador por `ambience.js` (sin grabaciones).
 - Código y textos: Creative Engineering Lab.
