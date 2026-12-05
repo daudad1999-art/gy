@@ -1,8 +1,15 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.5)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.6)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.6 — un fondo más sensible**
+- **Ventana al atardecer.** Al fondo del pasillo hay una ventana en arco. Su cielo cambia con la hora: azul de tarde a las 16:00, naranja a las 18:00 y violeta a las 20:30, y el sol baja por ella. Crece a medida que te acercas.
+- **Las paredes se tiñen de cada obra.** La pared y el suelo junto a cada cuadro recogen su color (el aura de `exhibition.js`), como luz rebotada. El tinte aparece al acercarte y se apaga al pasar.
+- **Haz de luz y polvo.** Un haz cálido entra por la ventana y cae sobre el suelo, con motas de polvo que flotan en él (un `canvas` ligero, a 30 fps). Las motas se alejan al caminar.
+- **Materiales más ricos.** Yeso con textura en las paredes, paneles y zócalo, vetas en el parquet y un reflejo suave de cada obra en el suelo. Las texturas son ruido SVG generado: no hay archivos de imagen.
+- **Con movimiento reducido** no hay polvo. La ventana y los colores se mantienen, sin animación.
 
 **Novedades de la v0.5 — el paseo**
 - **Pasillo de verdad.** El modo paseo es ahora un pasillo en CSS 3D, sin librerías: suelo de tablas, dos paredes y la luz de la tarde entrando por el fondo. Las obras cuelgan alternando pared izquierda y derecha. Al avanzar con el scroll caminas por el pasillo; cada obra se separa de la pared y te mira cuando llegas a ella, y vuelve a la pared al pasar.
@@ -96,6 +103,7 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - [x] v0.4 · Movimiento reducido: sin luz que sigue al ratón, sin inclinación, sin animación del umbral y sin giro en el paseo (que solo encaja las obras). Revisado en el código, 🟡 sin emular.
 - [x] v0.5 · Pasillo probado a 780 y 375 px, sin desbordamiento. El visor se abre desde el pasillo y al cerrarlo vuelves delante de la obra. Al tabular hasta una obra, caminas hasta ella. Al desactivar el paseo, todo vuelve al diseño normal. Sin errores en la consola.
 - [x] v0.5 · Contemplación: el texto pasa a claro sobre la sala oscurecida (contraste ≥ 8:1).
+- [x] v0.6 · Fondo probado a 780 y 375 px: el cielo de la ventana cambia con la hora (16:00 → 20:30), las paredes toman el aura de la obra cercana, el polvo se dibuja en el haz y no hay errores en la consola. **Pendiente de verificar:** fluidez real en el PC y en el móvil (la vista previa no sirve para medirla, E-009).
 - [ ] Pendiente: fluidez real del pasillo en el equipo de referencia y en un móvil modesto (el panel de pruebas va a 1 fps, ver E-009). Escuchar los pasos y el eco.
 - [ ] Pendiente: probar en un móvil real la inclinación (Android sin permiso; iPhone pide permiso al entrar).
 - [ ] Mejora posible: en móvil los botones de abajo quedan como iconos (el nombre sigue disponible para lectores de pantalla); valorar si se entienden.

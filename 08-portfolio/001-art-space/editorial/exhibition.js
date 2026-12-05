@@ -26,12 +26,16 @@ window.EXHIBITION = {
       light:  color de la luz (RGB) y su intensidad (a)
       sun:    posición del foco de luz en la pantalla (% x, % y)
       shadow: desplazamiento x, y y desenfoque de la sombra de los cuadros (px)
+      sky:    cielo de la ventana del pasillo: color arriba y abajo (RGB)
     Para una exposición "de mañana" bastaría con invertir el recorrido del sol.
   */
   light: [
-    { t: 0.0, wall: [243, 239, 231], light: [255, 232, 196], a: 0.38, sun: [8, -12], shadow: [8, 20, 36] },
-    { t: 0.55, wall: [242, 233, 218], light: [255, 190, 120], a: 0.5, sun: [60, -4], shadow: [-6, 22, 44] },
-    { t: 1.0, wall: [232, 224, 214], light: [238, 146, 118], a: 0.42, sun: [98, 18], shadow: [-26, 16, 56] },
+    { t: 0.0, wall: [243, 239, 231], light: [255, 232, 196], a: 0.38, sun: [8, -12], shadow: [8, 20, 36],
+      sky: [[150, 184, 216], [238, 230, 212]] },
+    { t: 0.55, wall: [242, 233, 218], light: [255, 190, 120], a: 0.5, sun: [60, -4], shadow: [-6, 22, 44],
+      sky: [[112, 142, 196], [255, 196, 128]] },
+    { t: 1.0, wall: [232, 224, 214], light: [238, 146, 118], a: 0.42, sun: [98, 18], shadow: [-26, 16, 56],
+      sky: [[64, 56, 116], [236, 136, 118]] },
   ],
 
   /*

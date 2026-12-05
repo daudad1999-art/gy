@@ -90,6 +90,7 @@
     img.width = work.image.width;
     img.height = work.image.height;
     img.style.setProperty("--ratio", work.image.width + " / " + work.image.height);
+    item.style.setProperty("--r", (work.image.height / work.image.width).toFixed(4)); // alto/ancho, para el reflejo
     img.loading = index < 2 ? "eager" : "lazy";
     img.decoding = "async";
     frame.append(img);
@@ -223,10 +224,50 @@
     return range > 0 ? clamp((window.scrollY - stage.offsetTop) / range, 0, 1) : 0;
   }
 
+  const walls = {
+    "-1": document.querySelector(".corridor__wall--left"),
+    "1": document.querySelector(".corridor__wall--right"),
+  };
+  const floor = document.querySelector(".corridor__floor");
+  const WALL_START = 700; // los planos empiezan 700 px por delante de la cámara (styles.css 7d)
+
   function placeWorks() {
     cam = corridorProgress() * works.length * SPACING;
     root.style.setProperty("--cam", cam.toFixed(1));
+    // Cuánto te has acercado al fondo: la ventana crece un poco
+    root.style.setProperty("--approach", (cam / (works.length * SPACING)).toFixed(4));
     const wall = Math.min(window.innerWidth * 0.42, 560); // media anchura del pasillo
+
+    /*
+      Cada obra tiñe la pared en la que cuelga y el suelo bajo ella, como la
+      luz que rebota en un cuadro iluminado. En cada pared manda la obra más
+      cercana; el resplandor se coloca a su altura del pasillo (px a lo largo
+      del plano) y se apaga al alejarse.
+    */
+    const nearest = { "-1": -1, "1": -1 };
+    works.forEach((work, index) => {
+      const side = index % 2 === 0 ? -1 : 1;
+      const best = nearest[side];
+      if (best < 0 || Math.abs(workDistance(index)) < Math.abs(workDistance(best))) nearest[side] = index;
+    });
+    let floorGlow = { a: 0 };
+    [-1, 1].forEach((side) => {
+      const index = nearest[side];
+      const plane = walls[side];
+      if (index < 0 || !plane) return;
+      const along = (index + 1) * SPACING - cam + WALL_START; // posición sobre el plano
+      const strength = 0.5 * clamp(1 - Math.abs(workDistance(index)) / 1.4, 0, 1);
+      plane.style.setProperty("--glow-x", along.toFixed(0) + "px");
+      plane.style.setProperty("--glow-rgb", works[index].aura.join(" "));
+      plane.style.setProperty("--glow-a", strength.toFixed(3));
+      if (strength > floorGlow.a) floorGlow = { a: strength, along, side, rgb: works[index].aura };
+    });
+    if (floor && floorGlow.a > 0) {
+      floor.style.setProperty("--glow-y", floorGlow.along.toFixed(0) + "px");
+      floor.style.setProperty("--glow-x", (50 + floorGlow.side * 22) + "%");
+      floor.style.setProperty("--glow-rgb", floorGlow.rgb.join(" "));
+      floor.style.setProperty("--glow-a", (floorGlow.a * 0.7).toFixed(3));
+    }
 
     Array.from(gallery.children).forEach((item, index) => {
       const z = cam - (index + 1) * SPACING;     // respecto a la cámara
@@ -261,6 +302,89 @@
       item.style.pointerEvents = "";
     });
   }
+
+  /* ---------- 2d. Atmósfera: polvo en el haz de luz ---------- */
+  /*
+    Partículas finas que flotan muy despacio. Brillan más dentro del haz que
+    entra por la ventana (styles.css 7d) y, al caminar, se apartan del punto
+    de fuga, como si las atravesaras.
+    Rendimiento: 80 puntos, a ~30 fps, solo en el pasillo, con la pestaña a
+    la vista y sin "reducir movimiento"; resolución como mucho 1,5×.
+  */
+  const dust = document.querySelector(".corridor__dust");
+  const DUST_COUNT = 80;
+  const VANISH = { x: 0.5, y: 0.44 }; // punto de fuga (perspective-origin)
+  let motes = [];
+  let dustFrame = 0;
+  let dustLast = 0;
+  let dustCam = 0;
+
+  function spawnMote(anywhere) {
+    return {
+      x: anywhere ? Math.random() : VANISH.x + (Math.random() - 0.5) * 0.3,
+      y: anywhere ? Math.random() : VANISH.y + (Math.random() - 0.3) * 0.3,
+      z: 0.3 + Math.random() * 0.7, // cercanía: más cerca = más grande y rápida
+      vx: (Math.random() - 0.5) * 0.00025,
+      vy: (Math.random() - 0.5) * 0.00018,
+    };
+  }
+
+  // ¿Cuánto está un punto dentro del haz? (misma forma que el clip-path)
+  function inBeam(x, y) {
+    if (y < 0.36) return 0;
+    const t = (y - 0.36) / 0.64;
+    const center = 0.5025 + (0.36 - 0.5025) * t;
+    const half = 0.0175 + (0.24 - 0.0175) * t;
+    return clamp(1 - Math.abs(x - center) / half, 0, 1);
+  }
+
+  function drawDust(now) {
+    dustFrame = requestAnimationFrame(drawDust);
+    if (now - dustLast < 33) return; // ~30 fps bastan para algo tan lento
+    const dt = Math.min(now - dustLast, 100) / 16.7;
+    dustLast = now;
+
+    const ctx = dust.getContext("2d");
+    const w = dust.width;
+    const h = dust.height;
+    ctx.clearRect(0, 0, w, h);
+    // Leemos el estilo en línea (lo escribe updateDay): es mucho más barato que getComputedStyle
+    const rgb = (root.style.getPropertyValue("--sky-low").trim() || "255 220 170").split(/\s+/).join(",");
+    const push = (cam - dustCam) * 0.00035; // al caminar, se apartan
+    dustCam = cam;
+
+    motes.forEach((m, i) => {
+      m.x += m.vx * dt + (m.x - VANISH.x) * push * m.z;
+      m.y += m.vy * dt + (m.y - VANISH.y) * push * m.z;
+      if (m.x < -0.05 || m.x > 1.05 || m.y < -0.05 || m.y > 1.05) motes[i] = spawnMote(false);
+      const glow = 0.12 + 0.6 * inBeam(m.x, m.y);
+      ctx.fillStyle = "rgba(" + rgb + "," + (glow * m.z).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(m.x * w, m.y * h, (0.6 + 1.6 * m.z) * (w / dust.clientWidth), 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function startDust() {
+    if (!dust || dustFrame || !corridor || reduceMotion.matches || document.hidden) return;
+    const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+    dust.width = Math.round(dust.clientWidth * scale);
+    dust.height = Math.round(dust.clientHeight * scale);
+    if (motes.length === 0) motes = Array.from({ length: DUST_COUNT }, () => spawnMote(true));
+    dustCam = cam;
+    dustFrame = requestAnimationFrame(drawDust);
+  }
+
+  function stopDust() {
+    cancelAnimationFrame(dustFrame);
+    dustFrame = 0;
+  }
+
+  document.addEventListener("visibilitychange", () => (document.hidden ? stopDust() : startDust()));
+  window.addEventListener("resize", () => {
+    stopDust();
+    startDust();
+  });
 
   /* ---------- 2c. Detenerse ante la obra ---------- */
   /*
@@ -341,6 +465,11 @@
     s.setProperty("--shadow-x", shadow[0].toFixed(1) + "px");
     s.setProperty("--shadow-y", shadow[1].toFixed(1) + "px");
     s.setProperty("--shadow-blur", shadow[2].toFixed(1) + "px");
+    // Cielo de la ventana del pasillo (si la configuración lo trae)
+    if (a.sky && b.sky) {
+      s.setProperty("--sky-top", mix(a.sky[0], b.sky[0], t).map(Math.round).join(" "));
+      s.setProperty("--sky-low", mix(a.sky[1], b.sky[1], t).map(Math.round).join(" "));
+    }
 
     if (clock) {
       const minutes = Math.round(lerp(START_MIN, END_MIN, p) / 5) * 5;
@@ -741,6 +870,8 @@
     if (walkButton) walkButton.setAttribute("aria-pressed", String(walking));
     if (!corridor) clearPlacement();
     if (corridor) items.forEach((item) => item.classList.add("is-lit"));
+    if (corridor) startDust();
+    else stopDust();
     try { sessionStorage.setItem(WALK_KEY, on ? "1" : ""); } catch (e) { /* sin almacenamiento */ }
 
     if (keep) scrollToWork(anchor);

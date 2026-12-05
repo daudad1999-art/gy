@@ -71,3 +71,6 @@ El sentido de los giros conviene comprobarlo en pantalla: aquí el suelo necesit
 ## 2026-12-05 · CSS 3D · En `preserve-3d`, un plano a profundidad 0 tapa lo que hay detrás
 Dentro de un contexto `preserve-3d`, el navegador ordena por profundidad real. Un fondo plano en z = 0 oculta todo lo que tenga z < 0. Los fondos van fuera del contexto 3D, como hermanos anteriores, que se pintan por orden.
 **Aplicar:** cualquier escena CSS 3D con fondo.
+
+## 2026-12-05 · Leer variables CSS desde JS en cada fotograma
+`getComputedStyle()` obliga al navegador a recalcular estilos: dentro de un bucle de animación es caro. Si la variable la escribió el propio JS con `element.style.setProperty`, se lee gratis con `element.style.getPropertyValue("--var")`. Regla: JS calcula y guarda; lo que JS escribió, JS lo lee de su propia copia.

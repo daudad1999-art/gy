@@ -98,6 +98,16 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Riesgo:** el rendimiento de planos grandes con máscara en móviles modestos. Pendiente de medir.
 - **Estado:** vigente.
 
+## D-017 · 2026-12-05 · Fondo sensible sin imágenes ni librerías
+- **Decisión del fundador:** un fondo más sensible para el pasillo: ventana al atardecer, paredes teñidas por cada obra, haz de luz con polvo y materiales más ricos.
+- **Elección:**
+  - Cielo y materiales con CSS (degradados y ruido SVG `feTurbulence` en data-URI), sin archivos de textura.
+  - Polvo en un único `canvas` 2D a 30 fps, densidad de píxeles ≤ 1,5, solo en el pasillo.
+  - El tinte usa el `aura` que ya existía; el cielo es un campo nuevo, `sky`, en los fotogramas de `light`.
+- **Motivo:** cero peso de descarga y cero dependencias. Una galería nueva cambia el cielo editando solo `exhibition.js`.
+- **Riesgo:** `-webkit-box-reflect` no existe en Firefox (allí no hay reflejo, sin romper nada); el coste del polvo en móviles modestos está pendiente de medir.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

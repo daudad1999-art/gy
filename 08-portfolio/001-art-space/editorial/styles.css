@@ -581,6 +581,66 @@ main:focus,
 .is-corridor .corridor { display: block; position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
 /* El fondo va fuera del espacio 3D: si estuviera dentro, taparía suelo y paredes */
 .is-corridor .corridor__end { display: block; position: absolute; }
+
+/*
+  Ventana del fondo: cielo que cambia con la hora (--sky-top/--sky-low,
+  app.js) y un sol que baja con --day. Crece un poco al acercarte (--approach).
+  Va fuera del espacio 3D, como el fondo, en el punto de fuga del pasillo.
+*/
+.corridor__window { display: none; }
+.is-corridor .corridor__window {
+  --frame: rgb(70 55 40 / 0.85);
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: calc(var(--half) * 0.2);
+  aspect-ratio: 1 / 2;
+  border: 3px solid var(--frame);
+  border-radius: 999px 999px 2px 2px; /* ventana de arco */
+  transform: translate(-50%, -78%) scale(calc(1 + var(--approach, 0) * 0.9));
+  transform-origin: 50% 78%;
+  background:
+    linear-gradient(to right, transparent calc(50% - 1.5px), var(--frame) 0 calc(50% + 1.5px), transparent 0),
+    linear-gradient(to bottom, transparent 58%, var(--frame) 0 calc(58% + 3px), transparent 0),
+    radial-gradient(circle at calc(32% + var(--day, 0) * 36%) calc(30% + var(--day, 0) * 62%),
+      rgb(255 244 214) 0 7%, rgb(255 214 160 / 0.55) 12%, transparent 34%),
+    linear-gradient(to bottom, rgb(var(--sky-top, 150 184 216)), rgb(var(--sky-low, 238 230 212)));
+  box-shadow: 0 0 60px 18px rgb(var(--sky-low, 238 230 212) / 0.45);
+}
+
+/* Haz de luz: entra por la ventana y baja en diagonal hasta el suelo */
+.corridor__beam { display: none; }
+.is-corridor .corridor__beam {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(var(--sky-low, 255 220 170) / 0.3) 30%, rgb(var(--sky-low, 255 220 170) / 0) 92%);
+  clip-path: polygon(48.5% 36%, 52% 36%, 60% 100%, 12% 100%);
+  mix-blend-mode: screen;
+}
+
+/* Polvo en el aire (app.js 2d lo dibuja en un canvas) */
+.corridor__dust { display: none; }
+.is-corridor .corridor__dust { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/*
+  Reflejo de cada obra en el parquet encerado. Un espejo horizontal (el
+  suelo) refleja el cuadro cabeza abajo, tan por debajo del suelo como está
+  el cuadro por encima: separación = 2 · (ojos→suelo) − alto del cuadro.
+  -webkit-box-reflect: Chrome, Edge y Safari; en Firefox simplemente no hay reflejo.
+*/
+.is-corridor .work__frame {
+  -webkit-box-reflect: below calc(var(--eye) * 2 - var(--work-w) * var(--r, 0.75))
+    linear-gradient(transparent 50%, rgb(0 0 0 / 0.2));
+}
+.is-corridor .work { --work-w: min(56vw, 640px); }
+.is-corridor .work--portrait { --work-w: min(32vw, 380px); }
+@media (max-width: 48rem) {
+  .is-corridor .work { --work-w: 78vw; }
+  .is-corridor .work--portrait { --work-w: 58vw; }
+}
 .corridor > * { position: absolute; display: block; }
 
 /* El fondo del pasillo: la luz de la tarde entra por ahí */
@@ -591,7 +651,14 @@ main:focus,
     rgb(var(--wall-rgb));
 }
 
-/* Suelo de tablas: las juntas transversales avanzan con la cámara */
+/*
+  Suelo de tablas. Capas, de arriba abajo:
+  1. Resplandor de la obra más cercana (app.js: --glow-x/y/rgb/a).
+  2. Mancha de luz de la ventana del fondo (fija: está "lejos").
+  3. Juntas transversales y longitudinales de las tablas (avanzan con --cam).
+  4. Vetas de la madera: ruido SVG estirado a lo largo de las tablas.
+  5. Luz general de la tarde y color de la madera.
+*/
 .corridor__floor {
   left: calc(50% - var(--half));
   top: calc(44% + var(--eye));
@@ -600,16 +667,28 @@ main:focus,
   transform-origin: 50% 0;
   transform: translateZ(700px) rotateX(-90deg);
   background:
+    radial-gradient(ellipse 34% 700px at var(--glow-x, 50%) var(--glow-y, -2000px), rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 70%),
+    radial-gradient(ellipse 26% 900px at 50% 4300px, rgb(var(--sky-low, 255 196 128) / 0.5), transparent 70%),
     repeating-linear-gradient(to bottom, transparent 0 498px, rgb(70 45 25 / 0.1) 498px 500px),
     repeating-linear-gradient(to right, transparent 0 46px, rgb(70 45 25 / 0.16) 46px 48px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='960'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.004' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.12  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
     linear-gradient(rgb(var(--light-rgb) / 0.22), rgb(var(--light-rgb) / 0.22)),
     #c7aa86;
-  background-position: 0 calc(var(--cam, 0) * -1px), 0 0, 0 0, 0 0;
+  background-size: auto, auto, auto, auto, 240px 960px, auto, auto;
+  background-position: 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 0;
   -webkit-mask-image: linear-gradient(to bottom, #000 12%, transparent 88%);
   mask-image: linear-gradient(to bottom, #000 12%, transparent 88%);
 }
 
-/* Paredes: un panel por obra (cada 1000 px) y zócalo oscuro */
+/*
+  Paredes. Capas:
+  1. Resplandor de la obra que cuelga en esta pared (app.js: --glow-*).
+  2. Zócalo oscuro.
+  3. Paneles, uno por obra (cada 1000 px; avanzan con --cam).
+  4. Sombra que se aclara hacia el fondo y luz que baja del techo.
+  5. Textura de yeso: ruido SVG muy suave.
+  6. Color de la pared según la hora.
+*/
 .corridor__wall {
   top: calc(44% + var(--eye) - var(--wall-h));
   width: var(--len);
@@ -617,12 +696,15 @@ main:focus,
   transform-origin: 0 50%;
   transform: translateZ(700px) rotateY(90deg);
   background:
+    radial-gradient(ellipse 520px 60% at var(--glow-x, -2000px) 46%, rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 72%),
     linear-gradient(to top, rgb(60 45 30 / 0.35) 0 12px, transparent 12px),
     repeating-linear-gradient(to right, transparent 0 996px, rgb(40 25 10 / 0.12) 996px 1000px),
     linear-gradient(to right, rgb(60 40 20 / 0.16), rgb(60 40 20 / 0.03) 55%),
     linear-gradient(to bottom, rgb(var(--light-rgb) / 0.12), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.22 -0.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
     rgb(var(--wall-rgb));
-  background-position: 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, 0 0, 0 0;
+  background-size: auto, auto, auto, auto, auto, 300px 300px, auto;
+  background-position: 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0;
   -webkit-mask-image: linear-gradient(to right, #000 8%, transparent 90%);
   mask-image: linear-gradient(to right, #000 8%, transparent 90%);
 }

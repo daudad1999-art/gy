@@ -45,3 +45,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** "Recorrer la sala como un paseo" en el umbral; portada y epílogo como salas de pantalla completa; el paseo se recuerda en la pestaña.
 - **docs:** D-016, E-010, dos lecciones, README v0.5.
 - **fix:** portada en español: el museo aparece como "Instituto de Arte de Chicago" (portada, fichas y créditos; el nombre oficial en inglés se mantiene marcado con `lang="en"`). "ART SPACE" se mantiene como nombre de marca.
+
+## 2026-12-05 — ART SPACE · "Luz de tarde" v0.6 (un fondo más sensible)
+- **feat:** ventana en arco al fondo del pasillo con el cielo de la hora (`light[].sky` en `exhibition.js`) y un sol que baja.
+- **feat:** paredes y suelo se tiñen con el aura de la obra cercana (luz rebotada).
+- **feat:** haz de luz con polvo en suspensión (`canvas`, 80 motas, 30 fps, se pausa fuera del pasillo, con la pestaña oculta y con movimiento reducido).
+- **feat:** materiales: yeso, paneles y zócalo, vetas del parquet (ruido SVG) y reflejo de las obras en el suelo.
+- **docs:** D-017, una lección, README v0.6.
