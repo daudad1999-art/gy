@@ -27,43 +27,29 @@
   /* ------------------------------------------------------------------ */
   /* 1. Estado                                                          */
   /* ------------------------------------------------------------------ */
+  const LOC = H.location;
+  const YEAR = new Date().getFullYear();
   const state = {
     view: "maqueta", // maqueta | exterior | planta
     floor: 0,
     rot: -28,
     tilt: 58,
-    season: "equinox",
+    date: `${YEAR}-03-21`, // AAAA-MM-DD en la zona horaria del proyecto
     hour: 11,
     selected: null,
   };
 
   /* ------------------------------------------------------------------ */
-  /* 2. Sol (aproximación para 40° N, hora oficial peninsular)          */
+  /* 2. Sol: cálculo astronómico (sun.js, algoritmo NOAA)               */
   /* ------------------------------------------------------------------ */
-  // rise/set/noon en horas decimales; max = altura al mediodía (°);
-  // azRise/azSet = acimut al salir y al ponerse (° desde el norte, sentido horario).
-  const SEASONS = {
-    winter:  { label: "21 de diciembre", rise: 8.57, set: 17.93, noon: 13.25, max: 26.5, azRise: 121, azSet: 239 },
-    equinox: { label: "21 de marzo",     rise: 7.25, set: 19.42, noon: 13.33, max: 50,   azRise: 90,  azSet: 270 },
-    summer:  { label: "21 de junio",     rise: 6.75, set: 21.8,  noon: 14.27, max: 73.5, azRise: 59,  azSet: 301 },
-  };
+  // Caché del día elegido (salida, puesta, mediodía): se recalcula al cambiar la fecha
+  let today = null;
+  const dayInfo = () => (today && today.date === state.date ? today : (today = { date: state.date, ...Sun.day(LOC, state.date) }));
 
-  function sunAt(seasonId, t) {
-    const S = SEASONS[seasonId];
-    if (t <= S.rise || t >= S.set) {
-      // De noche: el sol "debajo" del horizonte, sin dirección útil
-      const away = Math.min(Math.abs(t - S.rise), Math.abs(t - S.set));
-      return { az: 0, el: -Math.min(18, away * 10), night: true };
-    }
-    // u recorre 0 → π/2 (salida → mediodía) → π (puesta)
-    const u = t < S.noon
-      ? ((t - S.rise) / (S.noon - S.rise)) * (Math.PI / 2)
-      : Math.PI / 2 + ((t - S.noon) / (S.set - S.noon)) * (Math.PI / 2);
-    const el = S.max * Math.sin(u);
-    const az = t < S.noon
-      ? 180 - (180 - S.azRise) * Math.cos(u)
-      : 180 + (S.azSet - 180) * Math.sin(u - Math.PI / 2);
-    return { az, el, night: false };
+  // az = acimut RELATIVO AL PLANO (para iluminar la maqueta); azTrue = acimut geográfico (para los textos)
+  function sunAt(dateStr, t) {
+    const p = Sun.at(LOC, dateStr, t);
+    return { az: p.azimuth - (H.northOffset || 0), azTrue: p.azimuth, el: p.elevation, night: p.elevation < -0.833 };
   }
 
   // Vector horizontal unitario HACIA el sol, en ejes del plano (x este, y sur)
@@ -213,7 +199,7 @@
   }
 
   function applySun() {
-    const sun = sunAt(state.season, state.hour);
+    const sun = sunAt(state.date, state.hour);
     const night = sun.night || sun.el < 0;
     const k = clamp(sun.el / 35, 0, 1);              // 0 = sol bajo, 1 = sol alto
     const dusk = clamp((sun.el + 6) / 8, 0, 1);      // 0 = noche cerrada, 1 = de día
@@ -285,14 +271,14 @@
     const hh = fmt(state.hour);
     $("#hour-out").value = hh;
     $("#hour").setAttribute("aria-valuetext", hh);
-    const S = SEASONS[state.season];
+    const D = dayInfo();
     let txt;
     if (night) {
-      txt = state.hour < S.rise
-        ? `<strong>${hh}</strong> — aún no ha salido el sol (sale a las ${fmt(S.rise)}).`
-        : `<strong>${hh}</strong> — ya es de noche (el sol se pone a las ${fmt(S.set)}).`;
+      txt = state.hour < D.noon
+        ? `<strong>${hh}</strong> — aún no ha salido el sol (sale a las ${fmt(D.sunrise)}).`
+        : `<strong>${hh}</strong> — ya es de noche (el sol se pone a las ${fmt(D.sunset)}).`;
     } else {
-      txt = `<strong>${hh}</strong> — sol al ${compassName(sun.az)}, a ${Math.round(sun.el)}° sobre el horizonte. ` +
+      txt = `<strong>${hh}</strong> — sol al ${compassName(sun.azTrue)} (${Math.round(sun.azTrue)}°), a ${Math.round(sun.el)}° sobre el horizonte. ` +
         (lit.length ? `Sol directo ahora en: ${lit.join(", ")}.` : "Ninguna estancia interior recibe sol directo ahora.");
     }
     $("#sun-readout").innerHTML = txt;
@@ -313,18 +299,30 @@
   }
 
   // Tramos de sol directo de una estancia durante el día elegido
-  function sunRanges(room, seasonId) {
-    const S = SEASONS[seasonId];
+  // Muestreo cada 15 min; las posiciones del día se calculan una vez y se reutilizan para todas las estancias
+  let samples = null;
+  function daySamples() {
+    if (samples && samples.date === state.date) return samples.list;
+    const D = dayInfo(), list = [];
+    if (D.sunrise !== null && D.sunset !== null) {
+      for (let t = Math.ceil(D.sunrise * 4) / 4; t <= D.sunset; t += 0.25) list.push([t, sunAt(state.date, t)]);
+    }
+    samples = { date: state.date, list };
+    return list;
+  }
+  function sunRanges(room) {
     const ranges = [];
-    let start = null;
-    for (let t = Math.ceil(S.rise * 4) / 4; t <= S.set; t += 0.25) {
-      const on = roomSun(room, sunAt(seasonId, t)) > 0;
+    let start = null, last = null;
+    for (const [t, sun] of daySamples()) {
+      const on = roomSun(room, sun) > 0;
       if (on && start === null) start = t;
       if (!on && start !== null) { ranges.push([start, t]); start = null; }
+      last = t;
     }
-    if (start !== null) ranges.push([start, Math.floor(S.set * 4) / 4]);
+    if (start !== null) ranges.push([start, last]);
     return ranges;
   }
+  const dateLabel = (s) => new Date(s + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" });
   const rangesText = (rs) => rs.length ? rs.map(([a, b]) => `${fmt(a)}–${fmt(b)}`).join(" y ") : "sin sol directo";
 
   /* ------------------------------------------------------------------ */
@@ -341,7 +339,7 @@
       ul.className = "rooms__list";
       for (const r of floor.rooms) {
         const orient = r.outdoor ? "exterior" : "orientación " + listJoin((r.windows || []).map((w) => ORIENT_NAME[w]));
-        r.ranges = rangesText(sunRanges(r, state.season));
+        r.ranges = rangesText(sunRanges(r));
         const li = document.createElement("li");
         li.innerHTML = `
           <button type="button" class="room-btn" data-room="${r.id}" aria-pressed="${state.selected === r.id}">
@@ -374,7 +372,7 @@
   function updateLabel() {
     const r = roomById[state.selected];
     $("#stage-label").textContent = r
-      ? `${r.name} · ${r.m2} m² · sol ${r.ranges} (${SEASONS[state.season].label})`
+      ? `${r.name} · ${r.m2} m² · sol ${r.ranges} (${dateLabel(state.date)})`
       : "";
   }
 
@@ -465,12 +463,22 @@
   $$("[data-floor]").forEach((b) => b.addEventListener("click", () => { state.floor = Number(b.dataset.floor); applyCamera(); }));
   $$("[data-rotate]").forEach((b) => b.addEventListener("click", () => { state.rot += Number(b.dataset.rotate); applyCamera(); }));
 
-  $$("[data-season]").forEach((b) => b.addEventListener("click", () => {
-    state.season = b.dataset.season;
-    $$("[data-season]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  // Fecha: atajos (21 dic, 21 mar, 21 jun) o cualquier día
+  const dateInput = $("#date");
+  function setDate(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    state.date = d;
+    dateInput.value = d;
+    $$("[data-preset]").forEach((x) => x.setAttribute("aria-pressed", String(d.slice(5) === x.dataset.preset)));
     renderRooms();
     applySun();
-  }));
+  }
+  $$("[data-preset]").forEach((b) => b.addEventListener("click", () => setDate(`${YEAR}-${b.dataset.preset}`)));
+  dateInput.addEventListener("change", () => setDate(dateInput.value));
+  dateInput.value = state.date;
+  $("#loc-label").textContent = LOC.label;
+  // Brújula: la flecha N marca el norte geográfico, girado respecto al plano si northOffset ≠ 0
+  $$("#compass-rot path, #compass-rot text").forEach((el) => el.setAttribute("transform", `rotate(${-(H.northOffset || 0)})`));
 
   const hour = $("#hour");
   hour.addEventListener("input", () => { state.hour = Number(hour.value); applySun(); });

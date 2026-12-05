@@ -91,3 +91,10 @@ La sombra en el suelo de un prisma de huella rectangular y altura `h` es la envo
 ## 2026-12-05 · Negocio · Investigar el mercado ANTES de construir la demo
 HABITAT v0.1 se construyó antes de buscar competidores. Después apareció Mediafels (Castelldefels), que vende casi la misma idea (maqueta desde planos, sol por hora, tabiques cortados) con más producto. La demo no se pierde (es aprendizaje y plantilla), pero hay que reorientar el posicionamiento y el aspecto.
 **Aplicar:** en OBJECT LAB y GASTRO, una búsqueda de competidores de 30 minutos antes de escribir código.
+
+## 2026-12-05 · Matemáticas · Validar un cálculo contra una fuente externa, con tolerancias según su redondeo
+`sun.js` se dio por bueno al compararlo con tablas publicadas (timeanddate), no con nuestra propia intuición. Dos claves:
+- La tolerancia depende de cómo redondea la referencia: si da minutos y grados enteros, exigir ±0,1° no tiene sentido.
+- Un "fallo" puede estar en la definición, no en el cálculo. Con el sol bajo el horizonte, cada fuente aplica la refracción de forma distinta. Lo comprobamos razonando aparte: la puesta coincidía y el sol baja unos 10° por hora.
+
+**Aplicar:** cualquier cálculo físico o financiero que el cliente vaya a creerse (soleamiento, cuotas, consumos).

@@ -91,12 +91,18 @@
         <h2 id="luz-title">La luz, hora a hora</h2>
         <p>Elige una fecha y mueve la hora. La maqueta proyecta sus sombras y marca qué estancias reciben sol directo en ese momento.</p>
 
-        <fieldset class="seg seg--wide" id="season-seg">
-          <legend>Fecha</legend>
-          <button type="button" data-season="winter" aria-pressed="false">21 dic</button>
-          <button type="button" data-season="equinox" aria-pressed="true">21 mar</button>
-          <button type="button" data-season="summer" aria-pressed="false">21 jun</button>
-        </fieldset>
+        <div class="date-row">
+          <fieldset class="seg" id="season-seg">
+            <legend>Fechas clave</legend>
+            <button type="button" data-preset="12-21" aria-pressed="false">21 dic</button>
+            <button type="button" data-preset="03-21" aria-pressed="true">21 mar</button>
+            <button type="button" data-preset="06-21" aria-pressed="false">21 jun</button>
+          </fieldset>
+          <div class="field field--date">
+            <label for="date">O cualquier día</label>
+            <input type="date" id="date">
+          </div>
+        </div>
 
         <div class="hour">
           <label for="hour">Hora <output id="hour-out" for="hour">11:00</output></label>
@@ -105,7 +111,7 @@
         </div>
 
         <p class="sun-readout" id="sun-readout" aria-live="polite"></p>
-        <p class="small">Sol aproximado para la latitud 40° N y la hora oficial peninsular. Sirve para comparar estancias; no sustituye un estudio de soleamiento.</p>
+        <p class="small">Posición del sol calculada con el algoritmo de la NOAA para <span id="loc-label">la ubicación del proyecto</span>, en hora oficial (con horario de verano). Error menor de 1° frente a la referencia (<a href="sun-test.html">ver prueba</a>). Las horas de sol de cada estancia son una estimación: no tienen en cuenta el relieve, los edificios vecinos ni la vegetación.</p>
       </section>
 
       <section class="block" id="estancias" aria-labelledby="estancias-title">
@@ -173,6 +179,7 @@
   </div>
 
   <script src="house.js"></script>
+  <script src="sun.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

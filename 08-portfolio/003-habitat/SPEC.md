@@ -45,7 +45,7 @@ Una **maqueta interactiva del proyecto** que el estudio de arquitectura comparte
 | v1 (Fase 3) | Blender/IFC → GLB + Three.js/R3F con sombras reales | Volúmenes y materiales reales; `house.js` sigue siendo la fuente de datos |
 
 ## 5. Alcance v0.2 (para estudios)
-1. **Sol real:**
+1. **Sol real** ✅ (hecho el 2026-12-05, D-021; falta comparar dos momentos):
    - Latitud, longitud y zona horaria del proyecto en `house.js`.
    - Selector de fecha libre y hora.
    - Comparar dos momentos (21 dic frente a 21 jun).

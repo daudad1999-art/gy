@@ -14,6 +14,13 @@
 window.HOUSE = {
   name: "Casa Albar",
 
+  // Ubicación para el cálculo del sol (sun.js): latitud N+, longitud E+ (oeste negativa)
+  // y zona horaria IANA (aplica el horario de verano). Ubicación de demostración.
+  location: { lat: 38.64, lon: -0.05, tz: "Europe/Madrid", label: "38,64° N · 0,05° O" },
+  // Orientación del plano: grados que hay que girar el "norte" del dibujo para que
+  // coincida con el norte geográfico (0 = el eje y del plano apunta exactamente al sur).
+  northOffset: 0,
+
   // Parcela visible en la maqueta (rectángulo)
   plot: { x: -6, y: -5, w: 30, d: 30 },
 

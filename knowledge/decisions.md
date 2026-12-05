@@ -141,6 +141,17 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Descartado por ahora:** C (promociones plurifamiliares) y D (segunda mano).
 - **Estado:** vigente. Prioridad B > A. Se valida con conversaciones con 2 estudios y 1 inmobiliaria de lujo.
 
+## D-021 · 2026-12-05 · Sol astronómico propio (algoritmo NOAA) en lugar de una librería
+- **Decisión del fundador:** adelantar el cálculo solar real de la v0.2 antes de las conversaciones (sirve para las líneas A y B).
+- **Elección:**
+  - `demo/sun.js` (~130 líneas) implementa el algoritmo del NOAA Solar Calculator (Meeus) con la refracción de la NOAA.
+  - Zona horaria con `Intl.DateTimeFormat`, que aplica el horario de verano sin tablas propias.
+  - Salida y puesta por búsqueda numérica (−0,833°).
+- **Validación (comprobado 2026-12-05):** `demo/sun-test.html` frente a timeanddate.com en Madrid. 31 comprobaciones en 5 fechas de 2026, incluido el día del cambio de hora, y un instante exacto: horas ±1,2 min, acimut ±0,5°, altura al mediodía ±0,05°.
+- **Límite:** con el sol bajo el horizonte, la altura "aparente" difiere entre fuentes porque la refracción no tiene un modelo estándar. No afecta: allí es de noche.
+- **Alternativas:** SunCalc (BSD-2, Agafonkin), con una precisión parecida → descartada por no añadir dependencias en la Fase 1 y por el valor de aprendizaje. Se puede usar como segunda referencia en las pruebas.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

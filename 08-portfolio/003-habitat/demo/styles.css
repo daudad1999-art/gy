@@ -238,6 +238,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .seg button:disabled { opacity: .45; cursor: not-allowed; }
 .seg--wide { margin: 1.25rem 0 1rem; }
+.date-row { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: end; margin: 1.25rem 0 1rem; }
+.field--date input { border: 1px solid var(--ink); background: #fffdf9; padding: .4rem .6rem; min-height: 2.5rem; }
 .rotate { display: flex; gap: .4rem; }
 .rotate button { min-width: 2.75rem; font-size: 1.1rem; line-height: 1; }
 

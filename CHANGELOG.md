@@ -67,3 +67,9 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 ## 2026-12-05 — HABITAT · posicionamiento
 - **docs:** D-020: estudios de arquitectura como prioridad (variante "proyecto") y villa singular para inmobiliarias de lujo como segunda línea (variante "venta"), con el mismo motor.
 - **docs:** SPEC v0.2 reorientada (sol astronómico real, aleros, notas del arquitecto, temas por estudio, planta con cotas) y guion de conversaciones `09-market-research/habitat/GUION-ESTUDIOS.md`.
+
+## 2026-12-05 — HABITAT · sol astronómico real
+- **feat:** `demo/sun.js`: posición solar con el algoritmo NOAA, zona horaria con horario de verano, y salida, puesta y mediodía por búsqueda numérica. Sin dependencias.
+- **feat:** la demo usa la ubicación de `house.js` (`location`, `northOffset`), atajos de fecha (21 dic, 21 mar, 21 jun) y cualquier día del año. Las horas de sol por estancia se calculan para la fecha elegida.
+- **test:** `demo/sun-test.html`: 31/31 comprobaciones frente a timeanddate.com (Madrid, 2026).
+- **docs:** D-021 y una lección sobre validar contra una fuente externa.
