@@ -3,7 +3,7 @@
 **Última actualización:** 2026-12-05 · **Fase:** 1 (fundamentos) · **Proyecto activo:** PROJECT 003 — HABITAT (ART SPACE en pausa, D-018) · **Rama:** `bootstrap/v1`
 
 ## Siguiente acción
-➡️ **HABITAT:** que el fundador pruebe la demo (`habitat-demo`, puerto 5501) y elija la siguiente pieza: investigación de mercado (5 competidores y precios), dossier comercial de una página o v0.2 de la demo. Pendientes de calidad de HABITAT: revisión PROOF, NVDA, Lighthouse, Firefox/Safari y un móvil real.
+➡️ **HABITAT:** el fundador decide el **posicionamiento** tras leer `09-market-research/habitat/MARKET-2026-12.md`. Hallazgo clave: Mediafels ya vende una maqueta 3D con sol por hora para obra nueva. Opciones: villa singular a precio cerrado o estudios de arquitectura. Después: 3 conversaciones con clientes, que hace el fundador, y diferenciar el aspecto de la demo antes de enseñarla fuera. Pendientes de calidad de HABITAT: revisión PROOF, NVDA, Lighthouse, Firefox/Safari y un móvil real.
 
 **ART SPACE (en pausa):** activar GitHub Pages (el fundador, en Settings → Pages; v0.6 lista) y que el fundador **escuche los 8 ambientes** y diga si alguno sobra o suena fuerte. Después: estudio del código (orden en su README) y **Sesión 001 — Git y GitHub**. Pendientes de calidad: NVDA, Lighthouse, Firefox/Safari.
 
@@ -20,7 +20,9 @@
 
 ## Pendiente
 - [ ] HABITAT: revisión PROOF, NVDA, Lighthouse, Firefox/Safari, móvil real.
-- [ ] HABITAT: investigación de mercado en `09-market-research/habitat/` (competidores: tours 360°, planos 3D, renders; precios).
+- [x] HABITAT: investigación de mercado de escritorio → `09-market-research/habitat/MARKET-2026-12.md` (2026-12-05).
+- [ ] HABITAT: verificar si Fotocasa e Idealista aceptan un enlace de tour de un dominio propio (con una cuenta profesional real).
+- [ ] HABITAT: 3 conversaciones (inmobiliaria de lujo, promotora pequeña, estudio de arquitectura). Las hace el fundador.
 - [ ] HABITAT: dossier comercial de una página. **No contactar a nadie sin aprobación del fundador.**
 - [ ] HABITAT v0.2 (ideas): fecha libre, comparar dos horas, vistas guardadas por estancia, plano con cotas.
 - [x] ART SPACE · modo editorial V0.1 construido y probado en el navegador (2026-12-05): 375 px y 1280 px, teclado, foco, enlace `#obra`.

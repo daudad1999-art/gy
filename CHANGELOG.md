@@ -59,3 +59,7 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** demo `003-habitat/demo/`: maqueta CSS 3D generada desde `house.js`, vistas Maqueta, Exterior y Planta, giro con arrastre, botones y teclado, sol aproximado (3 fechas y hora), sombras en la parcela, horas de sol por estancia, noche, ficha técnica y formulario de demostración.
 - **chore:** vista previa `habitat-demo` (puerto 5501) en `.claude/launch.json`.
 - **docs:** D-018, D-019 y dos lecciones (maqueta CSS 3D, sombra por envolvente convexa).
+
+## 2026-12-05 — HABITAT · investigación de mercado
+- **docs:** `09-market-research/habitat/MARKET-2026-12.md`: competidores directos (Mediafels, Urbania 3D y otros), sustitutos con precios publicados (renders, planos 3D, tours 360°/Matterport), canal (Idealista y Fotocasa admiten tours 3D) y tamaño (139.016 visados de obra nueva en 2025, 26.430 unifamiliares).
+- **docs:** lección "investigar el mercado antes de construir".

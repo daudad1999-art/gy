@@ -19,7 +19,7 @@ Los portales (Fotocasa, Idealista, habitaclia) son **el canal**, no el cliente: 
 | Inmobiliarias de lujo / *boutique* | Anuncios que se parecen todos | Una pieza propia por vivienda singular |
 | Estudios de arquitectura | Explicar el proyecto al cliente final | Maqueta interactiva con soleamiento |
 
-Tareas de investigación: 5 competidores (tours 360°, planos 3D, renders) con precio y calidad; 3 conversaciones con promotoras o agencias de la zona.
+**Investigación hecha (2026-12-05):** [`09-market-research/habitat/MARKET-2026-12.md`](../../09-market-research/habitat/MARKET-2026-12.md). Hallazgo clave: Mediafels ya vende una maqueta 3D con sol por hora para obra nueva. Hay que elegir posicionamiento (villa singular, estudios de arquitectura…). Pendiente: 3 conversaciones con clientes reales.
 
 ## 3. Dirección artística (borrador)
 - **Paleta:** papel `#f3efe7`, tinta `#1f1d1a`, terracota `#a4471f` como acento (contraste ≥ 4.5:1). La maqueta usa blancos cálidos; el color lo pone la luz.

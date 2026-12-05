@@ -87,3 +87,7 @@ Con la convención "plano del div = planta, +Z = altura":
 ## 2026-12-05 · Geometría · Sombra de un bloque = envolvente convexa
 La sombra en el suelo de un prisma de huella rectangular y altura `h` es la envolvente convexa de la huella y de la huella desplazada `−dirSol · h / tan(altura)`. Ocho puntos, algoritmo de cadena monótona y un `clip-path: polygon()`.
 **Aplicar:** sombras baratas sin WebGL; también sirve para comprobar las sombras de Three.js en la Fase 3.
+
+## 2026-12-05 · Negocio · Investigar el mercado ANTES de construir la demo
+HABITAT v0.1 se construyó antes de buscar competidores. Después apareció Mediafels (Castelldefels), que vende casi la misma idea (maqueta desde planos, sol por hora, tabiques cortados) con más producto. La demo no se pierde (es aprendizaje y plantilla), pero hay que reorientar el posicionamiento y el aspecto.
+**Aplicar:** en OBJECT LAB y GASTRO, una búsqueda de competidores de 30 minutos antes de escribir código.
