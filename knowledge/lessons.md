@@ -57,3 +57,17 @@ Para acercarse sin que el punto bajo el ratón se mueva: `x' = P − (P − x) �
 ## 2026-12-05 · Experiencia · Un umbral convierte una web en un lugar
 Una pantalla de entrada con una decisión real ("con sonido / en silencio") hace tres cosas a la vez: crea expectación, da el clic que los navegadores exigen para el audio y la inclinación, y respeta al visitante. Mal hecha (un loader vacío) solo retrasa.
 **Aplicar:** experiencias con sonido o sensores. Nunca bloquear enlaces directos ni repetirla en la misma visita.
+
+## 2026-12-05 · CSS 3D · Un pasillo con planos girados y una pista "sticky"
+Para recorrer un espacio con el scroll sin WebGL:
+1. Una pista alta con una vista `position: sticky` y `perspective`.
+2. El avance por la pista se convierte en una cámara (`cam`).
+3. Cada objeto se coloca en `translate3d(x, 0, cam + z)`.
+4. Suelo y paredes son `div` grandes girados 90°, cuyo dibujo se desplaza con la cámara.
+
+El sentido de los giros conviene comprobarlo en pantalla: aquí el suelo necesitó `rotateX(-90deg)` y las paredes `rotateY(90deg)`.
+**Aplicar:** HABITAT (recorrer una casa), portfolio (sala de proyectos). Es también un ensayo de la cámara del modo 3D.
+
+## 2026-12-05 · CSS 3D · En `preserve-3d`, un plano a profundidad 0 tapa lo que hay detrás
+Dentro de un contexto `preserve-3d`, el navegador ordena por profundidad real. Un fondo plano en z = 0 oculta todo lo que tenga z < 0. Los fondos van fuera del contexto 3D, como hermanos anteriores, que se pintan por orden.
+**Aplicar:** cualquier escena CSS 3D con fondo.

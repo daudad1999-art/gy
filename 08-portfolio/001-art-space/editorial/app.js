@@ -19,7 +19,7 @@
   if (!gallery || !viewer || works.length === 0) return;
 
   // Si ambience.js no carga, la exposición sigue funcionando en silencio
-  const Ambience = window.Ambience || { play() {}, setEnabled() {}, isEnabled: () => false, supported: false };
+  const Ambience = window.Ambience || { play() {}, step() {}, setEnabled() {}, isEnabled: () => false, supported: false };
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -110,6 +110,12 @@
     cta.setAttribute("aria-hidden", "true");
     caption.append(cta);
 
+    // Nota de sala visible solo al detenerse ante la obra en el paseo.
+    // aria-hidden: el lector de pantalla ya la tiene en el visor.
+    const note = el("p", "work__note", work.note);
+    note.setAttribute("aria-hidden", "true");
+    caption.append(note);
+
     item.append(frame, caption);
     gallery.append(item);
   });
@@ -151,16 +157,21 @@
 
   function nearestWork() {
     const center = window.innerHeight / 2;
-    const reach = window.innerHeight * 0.8;
     let total = 0;
     let best = -1;
     let bestC = 0;
     const aura = [0, 0, 0];
-    const offsets = []; // distancia con signo al centro, en pantallas (modo paseo)
+    // Distancia de cada obra al "punto de mirar": en pantallas (recorrido
+    // normal) o en tramos de pasillo (paseo en 3D). 0 = la tienes delante.
+    const offsets = [];
     Array.from(gallery.children).forEach((item, index) => {
-      const box = item.getBoundingClientRect();
-      offsets[index] = (box.top + box.height / 2 - center) / window.innerHeight;
-      const c = clamp(1 - Math.abs(box.top + box.height / 2 - center) / reach, 0, 1);
+      if (corridor) {
+        offsets[index] = workDistance(index);
+      } else {
+        const box = item.getBoundingClientRect();
+        offsets[index] = (box.top + box.height / 2 - center) / window.innerHeight;
+      }
+      const c = clamp(1 - Math.abs(offsets[index]) / 0.8, 0, 1);
       if (c === 0) return;
       total += c;
       works[index].aura.forEach((v, k) => (aura[k] += v * c));
@@ -177,21 +188,123 @@
     };
   }
 
+  /* ---------- 2b. El pasillo (modo paseo en 3D) ---------- */
   /*
-    Modo paseo: cada obra ocupa una pantalla. --d es su distancia al centro
-    (−1 = ya la pasaste, 0 = la tienes delante, 1 = viene). El CSS la gira y
-    la aleja según --d, como un cuadro en la pared lateral de un pasillo que
-    se vuelve hacia ti al llegar y se queda atrás al seguir caminando.
+    Un pasillo con CSS 3D, sin librerías:
+    - .stage es una "pista" alta; dentro, .stage__view se queda fija
+      (position: sticky) y tiene perspectiva. Al hacer scroll por la pista,
+      la cámara avanza: cam va de 0 a works.length · SPACING píxeles.
+    - Cada obra cuelga en un punto del pasillo, alternando pared izquierda y
+      derecha: z = −(índice + 1) · SPACING. Su posición respecto a la cámara
+      es cam + z (negativo = delante de ti).
+    - Lejos, la obra está en la pared, girada de perfil. Al llegar al punto
+      de mirar (VIEW px delante de ti) se separa de la pared y te mira; al
+      seguir caminando vuelve a la pared y se queda atrás.
+    - Suelo y paredes son planos girados 90°. Sus tablas y paneles se
+      desplazan con --cam, y eso da la sensación de avanzar.
+    Si el visitante pide reducir el movimiento, el paseo es el de antes:
+    una obra por pantalla, sin 3D (walking sin corridor).
   */
-  let walking = false;
+  const stage = document.querySelector("[data-stage]");
+  const SPACING = 1000; // px de pasillo entre obra y obra
+  const VIEW = 220;     // a cuántos px de la obra te paras a mirarla
+  let walking = false;  // modo paseo activado
+  let corridor = false; // paseo en 3D (solo sin "reducir movimiento")
+  let cam = 0;
+  let lastCam = 0;
+  let travel = 0;       // distancia caminada desde el último paso (sonido)
 
-  function walk(offsets) {
-    offsets.forEach((d, index) => {
-      const v = clamp(d, -1, 1);
-      const item = gallery.children[index];
-      item.style.setProperty("--d", v.toFixed(3));
-      item.style.setProperty("--ad", Math.abs(v).toFixed(3));
+  // u: tramos de pasillo hasta el punto de mirar (−: viene; +: ya pasó)
+  const workDistance = (index) => (cam - ((index + 1) * SPACING - VIEW)) / SPACING;
+  const smoothstep = (t) => t * t * (3 - 2 * t);
+
+  function corridorProgress() {
+    const range = stage.offsetHeight - window.innerHeight;
+    return range > 0 ? clamp((window.scrollY - stage.offsetTop) / range, 0, 1) : 0;
+  }
+
+  function placeWorks() {
+    cam = corridorProgress() * works.length * SPACING;
+    root.style.setProperty("--cam", cam.toFixed(1));
+    const wall = Math.min(window.innerWidth * 0.42, 560); // media anchura del pasillo
+
+    Array.from(gallery.children).forEach((item, index) => {
+      const z = cam - (index + 1) * SPACING;     // respecto a la cámara
+      const u = workDistance(index);
+      const side = index % 2 === 0 ? -1 : 1;     // pares a la izquierda
+      const onWall = smoothstep(clamp(Math.abs(u) * 1.3, 0, 1)); // 0 = te mira, 1 = en la pared
+      const x = side * (wall - 60) * onWall;
+      const angle = -side * 78 * onWall;
+      // Aparece desde la penumbra del fondo y desaparece al pasar a tu lado
+      const fadeIn = clamp((z + 4 * SPACING) / SPACING, 0, 1);
+      const fadeOut = clamp(1 - (z + VIEW * 0.2) / (VIEW * 1.4), 0, 1);
+      const opacity = Math.min(fadeIn, fadeOut);
+      item.style.transform =
+        "translate(-50%, -50%) translate3d(" + x.toFixed(1) + "px, 0, " + z.toFixed(1) + "px) rotateY(" + angle.toFixed(2) + "deg)";
+      item.style.opacity = opacity.toFixed(3);
+      item.style.pointerEvents = opacity > 0.5 ? "" : "none";
     });
+
+    // Pasos: uno cada ~140 px de pasillo recorridos
+    travel += Math.abs(cam - lastCam);
+    lastCam = cam;
+    if (travel > 140) {
+      travel = 0;
+      if (!viewer.open) Ambience.step();
+    }
+  }
+
+  function clearPlacement() {
+    Array.from(gallery.children).forEach((item) => {
+      item.style.transform = "";
+      item.style.opacity = "";
+      item.style.pointerEvents = "";
+    });
+  }
+
+  /* ---------- 2c. Detenerse ante la obra ---------- */
+  /*
+    En el paseo, si te quedas quieto ~2 s delante de una obra, la sala se
+    oscurece a su alrededor, la obra queda bajo un foco y aparece su nota.
+    En cuanto vuelves a caminar, todo regresa.
+  */
+  const STILL_MS = 2200;
+  let stillTimer = 0;
+  let focused = -1;
+
+  function endContemplation() {
+    if (focused < 0) return;
+    gallery.children[focused].classList.remove("is-focus");
+    root.classList.remove("is-contemplating");
+    focused = -1;
+  }
+
+  function watchStillness(offsets) {
+    clearTimeout(stillTimer);
+    let index = 0;
+    offsets.forEach((d, i) => {
+      if (Math.abs(d) < Math.abs(offsets[index])) index = i;
+    });
+    if (focused >= 0 && (focused !== index || Math.abs(offsets[focused]) > 0.15)) endContemplation();
+    if (Math.abs(offsets[index]) > 0.15 || viewer.open) return;
+    stillTimer = setTimeout(() => {
+      if (!walking || viewer.open || focused === index) return;
+      focused = index;
+      gallery.children[index].classList.add("is-focus");
+      root.classList.add("is-contemplating");
+    }, STILL_MS);
+  }
+
+  // Lleva el scroll al punto desde el que se mira la obra `index`
+  function scrollToWork(index) {
+    if (corridor) {
+      const target = ((index + 1) * SPACING - VIEW) / (works.length * SPACING);
+      const range = stage.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: stage.offsetTop + target * range, behavior: "auto" });
+      lastCam = cam = target * works.length * SPACING; // saltar no cuenta como pasos
+    } else {
+      gallery.children[index].scrollIntoView({ block: "center" });
+    }
   }
 
   function updateDay() {
@@ -209,8 +322,9 @@
     let light = mix(a.light, b.light, t);
 
     // Cada obra tiñe un poco la luz cuando está cerca del centro de la pantalla
+    if (corridor) placeWorks();
     const near = nearestWork();
-    if (walking) walk(near.offsets);
+    if (walking) watchStillness(near.offsets);
     if (near.strength > 0) light = mix(light, near.aura, AURA_MIX * near.strength);
     light = light.map(Math.round);
     Ambience.play(viewer.open ? works[current].ambience : near.ambience);
@@ -534,8 +648,7 @@
 
   function afterClose() {
     history.replaceState(null, "", location.pathname + location.search);
-    const item = gallery.children[current];
-    item.scrollIntoView({ block: "center" });
+    scrollToWork(current);
     buttonOf(current).focus({ preventScroll: true });
     requestDay(); // devuelve luz y sonido a la obra que queda en pantalla
   }
@@ -611,20 +724,46 @@
 
   /* ---------- 5b. Modo paseo ---------- */
   const walkButton = document.querySelector("[data-walk]");
+  const WALK_KEY = "artspace-walk";
+  root.style.setProperty("--works", works.length);
+
+  function setWalking(on) {
+    // Mantenemos a la vista la obra que estaba más cerca (si había alguna)
+    const before = nearestWork().offsets;
+    const anchor = before.reduce((best, d, i) => (Math.abs(d) < Math.abs(before[best]) ? i : best), 0);
+    const keep = Math.abs(before[anchor]) < 1;
+
+    walking = on;
+    corridor = on && !reduceMotion.matches;
+    endContemplation();
+    root.classList.toggle("is-walking", walking);
+    root.classList.toggle("is-corridor", corridor);
+    if (walkButton) walkButton.setAttribute("aria-pressed", String(walking));
+    if (!corridor) clearPlacement();
+    if (corridor) items.forEach((item) => item.classList.add("is-lit"));
+    try { sessionStorage.setItem(WALK_KEY, on ? "1" : ""); } catch (e) { /* sin almacenamiento */ }
+
+    if (keep) scrollToWork(anchor);
+    updateDay();
+  }
+
   if (walkButton) {
     walkButton.hidden = false;
-    walkButton.addEventListener("click", () => {
-      // Mantenemos a la vista la obra que estaba más cerca del centro
-      const before = nearestWork().offsets;
-      const anchor = before.reduce((best, d, i) => (Math.abs(d) < Math.abs(before[best]) ? i : best), 0);
-      walking = !walking;
-      root.classList.toggle("is-walking", walking);
-      walkButton.setAttribute("aria-pressed", String(walking));
-      if (!walking) gallery.querySelectorAll(".work").forEach((item) => item.style.removeProperty("--d"));
-      if (Math.abs(before[anchor]) < 1) gallery.children[anchor].scrollIntoView({ block: "center" });
-      requestDay();
-    });
+    walkButton.addEventListener("click", () => setWalking(!walking));
   }
+
+  // En el pasillo, al llegar con el tabulador a una obra, caminamos hasta ella
+  gallery.addEventListener("focusin", (event) => {
+    if (!corridor) return;
+    const item = event.target.closest(".work");
+    if (item) scrollToWork(Array.from(gallery.children).indexOf(item));
+  });
+
+  // Si cambia la preferencia de movimiento con el paseo activo, rehacemos el modo
+  reduceMotion.addEventListener("change", () => walking && setWalking(true));
+
+  // El paseo se recuerda durante la visita (misma pestaña)
+  try { if (sessionStorage.getItem(WALK_KEY)) setWalking(true); } catch (e) { /* sin almacenamiento */ }
 
   /* ---------- 6. La luz responde a ti ---------- */
   /*
@@ -709,6 +848,8 @@
   function enter(withSound) {
     remember.set();
     if (withSound && Ambience.supported) setSound(true);
+    const walkChoice = threshold.querySelector("[data-enter-walk]");
+    if (walkChoice && walkChoice.checked) setWalking(true);
     startTilt();
     const open = () => {
       threshold.close();

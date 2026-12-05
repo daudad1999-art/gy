@@ -88,6 +88,16 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Motivo:** sensación de lugar sin coste de 3D en el equipo de referencia. El modo paseo ensaya el lenguaje del futuro modo 3D.
 - **Estado:** vigente.
 
+## D-016 · 2026-12-05 · El paseo es la forma principal de visitar (pasillo en CSS 3D)
+- **Decisión del fundador:** llevar el modo paseo más lejos, con pasillo, contemplación, pasos y eco, y entrar paseando.
+- **Elección:**
+  - Pasillo con CSS 3D y una pista `sticky`, sin Three.js.
+  - Marcado por defecto en el umbral, pero siempre desactivable.
+  - Con movimiento reducido, paseo sin 3D.
+- **Motivo:** es el lenguaje del futuro modo 3D, con coste mínimo y accesible. Las obras siguen siendo los mismos botones del HTML, así que teclado y lector de pantalla funcionan igual.
+- **Riesgo:** el rendimiento de planos grandes con máscara en móviles modestos. Pendiente de medir.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

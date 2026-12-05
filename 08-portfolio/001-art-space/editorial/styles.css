@@ -514,10 +514,21 @@ main:focus,
   @keyframes door-light { from { opacity: 0.65; } to { opacity: 1; } }
 }
 
-/* 7c. Modo paseo: una obra por pantalla ------------------------------------ */
+/* 7c. Modo paseo ----------------------------------------------------------- */
+/* Portada y epílogo se convierten en "salas" del recorrido */
 .is-walking { scroll-snap-type: y proximity; }
-.is-walking .gallery { gap: 0; }
-.is-walking .work {
+.is-walking .intro { scroll-snap-align: start; }
+.is-walking .epilogue {
+  min-height: 100svh;
+  margin-top: 0;
+  display: grid;
+  place-content: center;
+  scroll-snap-align: center;
+}
+
+/* Paseo sencillo (si se pide reducir el movimiento): una obra por pantalla */
+.is-walking:not(.is-corridor) .gallery { gap: 0; }
+.is-walking:not(.is-corridor) .work {
   min-height: 100svh;
   grid-template-columns: 1fr;
   grid-template-rows: auto auto;
@@ -525,17 +536,16 @@ main:focus,
   justify-items: center;
   gap: var(--space-s);
   scroll-snap-align: center;
-  perspective: 1400px;
 }
-.is-walking .work .work__frame,
-.is-walking .work:nth-child(even) .work__frame,
-.is-walking .work--portrait .work__frame {
+.is-walking:not(.is-corridor) .work .work__frame,
+.is-walking:not(.is-corridor) .work:nth-child(even) .work__frame,
+.is-walking:not(.is-corridor) .work--portrait .work__frame {
   grid-column: 1;
   grid-row: 1;
   width: auto;
   max-width: 100%;
 }
-.is-walking .work__image { width: auto; max-height: 68svh; }
+.is-walking:not(.is-corridor) .work__image { width: auto; max-height: 68svh; }
 .is-walking .work .work__caption,
 .is-walking .work:nth-child(even) .work__caption,
 .is-walking .work--portrait .work__caption {
@@ -546,21 +556,168 @@ main:focus,
 .is-walking .work .work__cta { flex-direction: row; justify-content: center; }
 .is-walking .work__title { font-size: var(--step-1); }
 
-@media (prefers-reduced-motion: no-preference) {
-  /*
-    --d: distancia al centro (−1 … 1). La obra que viene está girada en la
-    pared lateral y más lejos; al llegar se vuelve hacia ti; al pasar, se
-    queda atrás girando hacia el otro lado. Sin transición: va pegada al scroll.
-  */
-  .js.is-walking .gallery .work .work__frame {
-    transform:
-      translateZ(calc(var(--ad, 0) * -380px))
-      rotateY(calc(var(--d, 0) * -32deg));
-    filter: brightness(calc(1 - var(--ad, 0) * 0.55));
-    transition: none;
-  }
-  .js.is-walking .gallery .work .work__caption > * { opacity: calc(1 - var(--ad, 0) * 2.2); transform: none; transition: none; }
+/* 7d. Pasillo (paseo en 3D) ------------------------------------------------ */
+/*
+  .stage es una pista alta (una pantalla por obra) y .stage__view se queda
+  fija con perspectiva. Suelo y paredes son planos girados 90° que empiezan
+  delante de la cámara (translateZ positivo) y se pierden en el fondo con una
+  máscara. --cam (px caminados) desplaza sus tablas y paneles.
+*/
+.corridor,
+.corridor__end { display: none; }
+.is-corridor .stage { height: calc((var(--works) + 1) * 100svh); }
+.is-corridor .stage__view {
+  --half: min(42vw, 560px);          /* media anchura del pasillo */
+  --eye: 30svh;                      /* de los ojos al suelo */
+  --wall-h: calc(var(--eye) + 62svh);
+  --len: 5200px;                     /* largo visible de suelo y paredes */
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  perspective: 900px;
+  perspective-origin: 50% 44%;
 }
+.is-corridor .corridor { display: block; position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+/* El fondo va fuera del espacio 3D: si estuviera dentro, taparía suelo y paredes */
+.is-corridor .corridor__end { display: block; position: absolute; }
+.corridor > * { position: absolute; display: block; }
+
+/* El fondo del pasillo: la luz de la tarde entra por ahí */
+.corridor__end {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 20% 28% at 50% 44%, rgb(var(--light-rgb) / 0.95), rgb(var(--light-rgb) / 0.3) 50%, transparent 80%),
+    rgb(var(--wall-rgb));
+}
+
+/* Suelo de tablas: las juntas transversales avanzan con la cámara */
+.corridor__floor {
+  left: calc(50% - var(--half));
+  top: calc(44% + var(--eye));
+  width: calc(var(--half) * 2);
+  height: var(--len);
+  transform-origin: 50% 0;
+  transform: translateZ(700px) rotateX(-90deg);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 498px, rgb(70 45 25 / 0.1) 498px 500px),
+    repeating-linear-gradient(to right, transparent 0 46px, rgb(70 45 25 / 0.16) 46px 48px),
+    linear-gradient(rgb(var(--light-rgb) / 0.22), rgb(var(--light-rgb) / 0.22)),
+    #c7aa86;
+  background-position: 0 calc(var(--cam, 0) * -1px), 0 0, 0 0, 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 12%, transparent 88%);
+  mask-image: linear-gradient(to bottom, #000 12%, transparent 88%);
+}
+
+/* Paredes: un panel por obra (cada 1000 px) y zócalo oscuro */
+.corridor__wall {
+  top: calc(44% + var(--eye) - var(--wall-h));
+  width: var(--len);
+  height: var(--wall-h);
+  transform-origin: 0 50%;
+  transform: translateZ(700px) rotateY(90deg);
+  background:
+    linear-gradient(to top, rgb(60 45 30 / 0.35) 0 12px, transparent 12px),
+    repeating-linear-gradient(to right, transparent 0 996px, rgb(40 25 10 / 0.12) 996px 1000px),
+    linear-gradient(to right, rgb(60 40 20 / 0.16), rgb(60 40 20 / 0.03) 55%),
+    linear-gradient(to bottom, rgb(var(--light-rgb) / 0.12), transparent 60%),
+    rgb(var(--wall-rgb));
+  background-position: 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, 0 0, 0 0;
+  -webkit-mask-image: linear-gradient(to right, #000 8%, transparent 90%);
+  mask-image: linear-gradient(to right, #000 8%, transparent 90%);
+}
+.corridor__wall--left { left: calc(50% - var(--half)); }
+.corridor__wall--right { left: calc(50% + var(--half)); }
+
+/* Las obras: app.js calcula su posición y giro en cada fotograma */
+.is-corridor .gallery {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  margin: 0;
+  display: block;
+  transform-style: preserve-3d;
+}
+.is-corridor .work {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(56vw, 640px);
+  display: block;
+  will-change: transform, opacity;
+}
+.is-corridor .work--portrait { width: min(32vw, 380px); }
+@media (max-width: 48rem) {
+  .is-corridor .work { width: 78vw; }
+  .is-corridor .work--portrait { width: 58vw; }
+}
+.js.is-corridor .gallery .work .work__frame { filter: none; transform: none; }
+.is-corridor .work__caption {
+  position: absolute;
+  top: 100%;
+  left: -20%;
+  right: -20%;
+  padding-top: 1.1rem;
+}
+.is-corridor .work__number { font-size: var(--step-0); }
+
+/* 7e. Detenerse ante la obra ---------------------------------------------- */
+.work__note { display: none; }
+.is-walking .work.is-focus .work__note {
+  display: block;
+  max-width: 44ch;
+  margin: 0.75rem auto 0;
+  font-family: var(--serif);
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+.is-walking .work.is-focus .work__meta,
+.is-walking .work.is-focus .work__cta { display: none; }
+/* Foco sobre la obra */
+.is-walking .work.is-focus .work__frame {
+  box-shadow:
+    0 0 0 1px rgb(255 240 220 / 0.5),
+    0 30px 120px rgb(var(--light-rgb) / 0.6);
+}
+/* La sala se oscurece alrededor: en el pasillo, suelo, paredes y las demás obras */
+.is-contemplating .corridor > *,
+.is-contemplating .corridor__end { filter: brightness(0.38); }
+.is-contemplating.is-corridor .work:not(.is-focus) .work__frame { filter: brightness(0.3); }
+/* En el paseo sencillo, una capa oscura detrás de la obra */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgb(20 15 10 / 0.6);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.is-contemplating:not(.is-corridor) body::after { opacity: 1; visibility: visible; }
+.is-contemplating:not(.is-corridor) .work.is-focus { z-index: 2; }
+.is-contemplating .work.is-focus .work__caption { color: var(--room-ink); }
+.is-contemplating .work.is-focus .work__number { color: var(--room-muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .corridor > *,
+  .corridor__end,
+  .is-corridor .work__frame { transition: filter 1.2s var(--ease-light); }
+  .is-walking .work__frame { transition: filter 1.2s var(--ease-light), box-shadow 1.2s var(--ease-light); }
+  body::after { transition: opacity 1.2s var(--ease-light), visibility 1.2s; }
+  .is-walking .work.is-focus .work__note { animation: fade-up 1s var(--ease-out) both; }
+}
+
+/* Opción del umbral: entrar paseando */
+.threshold__walk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: var(--space-m);
+  min-height: 44px;
+  cursor: pointer;
+}
+.threshold__walk input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #e3a46c; }
 
 /* 8. Visor (sala oscura) ---------------------------------------------------- */
 .viewer {

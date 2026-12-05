@@ -37,3 +37,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** la luz y las sombras responden al ratón y a la inclinación del móvil, con suavizado por tiempo.
 - **feat:** modo paseo, con una obra por pantalla que gira en perspectiva al pasar.
 - **docs:** D-015, E-009, dos lecciones, README v0.4.
+
+## 2026-12-05 — ART SPACE · "Luz de tarde" v0.5 (el paseo)
+- **feat:** pasillo en CSS 3D (suelo, paredes, luz al fondo, obras en ambas paredes que se vuelven hacia ti).
+- **feat:** detenerse ante la obra: oscuridad alrededor, foco y nota de sala.
+- **feat:** pasos sobre parquet y eco de sala sintetizados (`Ambience.step`, reverberación por convolución).
+- **feat:** "Recorrer la sala como un paseo" en el umbral; portada y epílogo como salas de pantalla completa; el paseo se recuerda en la pestaña.
+- **docs:** D-016, E-010, dos lecciones, README v0.5.

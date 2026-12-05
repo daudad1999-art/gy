@@ -51,9 +51,20 @@
 
   <main id="recorrido" tabindex="-1">
     <h2 class="visually-hidden">Recorrido</h2>
-    <ol class="gallery" data-gallery>
-      <!-- app.js genera aquí una ficha por obra a partir de artworks.js -->
-    </ol>
+    <!-- Escenario del paseo: en el modo pasillo es una pista alta con una vista fija en 3D -->
+    <div class="stage" data-stage>
+      <div class="stage__view">
+        <span class="corridor__end" aria-hidden="true"></span>
+        <div class="corridor" aria-hidden="true">
+          <span class="corridor__floor"></span>
+          <span class="corridor__wall corridor__wall--left"></span>
+          <span class="corridor__wall corridor__wall--right"></span>
+        </div>
+        <ol class="gallery" data-gallery>
+          <!-- app.js genera aquí una ficha por obra a partir de exhibition.js -->
+        </ol>
+      </div>
+    </div>
     <noscript>
       <p class="notice">Esta exposición necesita JavaScript para mostrar las obras.</p>
     </noscript>
@@ -73,6 +84,10 @@
       <p class="eyebrow threshold__eyebrow">ART SPACE · Sala 1</p>
       <h2 class="threshold__title" id="threshold-title">Luz de <em>tarde</em></h2>
       <p class="threshold__text" id="threshold-text" data-hour="start">La sala está a oscuras. Son las 16:00 y la tarde empieza a caer.</p>
+      <label class="threshold__walk">
+        <input type="checkbox" data-enter-walk checked>
+        Recorrer la sala como un paseo
+      </label>
       <div class="threshold__actions">
         <button type="button" class="button button--solid" data-enter="sound">Entrar con sonido</button>
         <button type="button" class="button" data-enter="silent">Entrar en silencio</button>

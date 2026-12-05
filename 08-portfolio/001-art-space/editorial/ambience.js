@@ -22,6 +22,9 @@ window.Ambience = (function () {
   let ctx = null;
   let master = null;
   let noise = null;        // búfer de ruido blanco compartido
+  let reverb = null;       // eco de la sala (ConvolverNode)
+  let lastStep = 0;
+  let foot = 1;            // pie izquierdo (−1) o derecho (1)
   let enabled = false;
   let currentName = null;
   let currentScene = null;
@@ -42,6 +45,23 @@ window.Ambience = (function () {
     noise = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+
+    // Eco de la sala: una reverberación "inventada". Su respuesta es ruido
+    // que se apaga en ~2,4 s, distinto en cada oído; suena a sala grande.
+    reverb = ctx.createConvolver();
+    reverb.buffer = impulse(2.4, 3);
+    const wet = gain(0.5);
+    reverb.connect(wet).connect(master);
+  }
+
+  function impulse(seconds, decay) {
+    const length = Math.floor(ctx.sampleRate * seconds);
+    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const d = buffer.getChannelData(channel);
+      for (let i = 0; i < length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+    }
+    return buffer;
   }
 
   function noiseSource() {
@@ -213,6 +233,7 @@ window.Ambience = (function () {
   function createScene(name) {
     const scene = { out: gain(0), sources: [], timers: [] };
     scene.out.connect(master);
+    scene.out.connect(gain(0.15)).connect(reverb); // un poco de eco: da tamaño a la sala
     RECIPES[name](scene);
     return scene;
   }
@@ -266,6 +287,39 @@ window.Ambience = (function () {
     }
   }
 
+  /*
+    Un paso sobre parquet: un golpe grave (talón), un roce agudo muy corto
+    (madera) y su eco en la sala. Alterna pie izquierdo y derecho y nunca
+    suena más de un paso cada 0,32 s, aunque el scroll sea muy rápido.
+  */
+  function step() {
+    if (!ctx || !enabled) return;
+    const now = ctx.currentTime;
+    if (now - lastStep < 0.32) return;
+    lastStep = now;
+    foot = -foot;
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = foot * 0.18;
+    const send = gain(0.6);
+    pan.connect(master);
+    pan.connect(send).connect(reverb);
+
+    const layer = (type, frequency, q, level, decay) => {
+      const src = noiseSource();
+      const env = gain(0);
+      env.gain.setValueAtTime(0, now);
+      env.gain.linearRampToValueAtTime(level, now + 0.006);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+      src.connect(filter(type, frequency, q)).connect(env).connect(pan);
+      src.start(now);
+      src.stop(now + decay + 0.05);
+    };
+    const variation = 0.85 + Math.random() * 0.3;
+    layer("lowpass", 160 * variation, 1, 0.55, 0.12);   // talón
+    layer("bandpass", 1900 * variation, 3, 0.07, 0.03); // madera
+    setTimeout(() => { pan.disconnect(); send.disconnect(); }, 2600);
+  }
+
   // Si la pestaña queda oculta, el sonido se pausa
   document.addEventListener("visibilitychange", () => {
     if (!ctx || !enabled) return;
@@ -275,6 +329,7 @@ window.Ambience = (function () {
 
   return {
     play,
+    step,
     setEnabled,
     isEnabled: () => enabled,
     supported: !!(window.AudioContext || window.webkitAudioContext),

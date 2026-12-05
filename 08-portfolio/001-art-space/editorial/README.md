@@ -1,8 +1,22 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.4)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.5)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.5 — el paseo**
+- **Pasillo de verdad.** El modo paseo es ahora un pasillo en CSS 3D, sin librerías: suelo de tablas, dos paredes y la luz de la tarde entrando por el fondo. Las obras cuelgan alternando pared izquierda y derecha. Al avanzar con el scroll caminas por el pasillo; cada obra se separa de la pared y te mira cuando llegas a ella, y vuelve a la pared al pasar.
+- **Detenerse ante la obra.** Si te quedas quieto unos 2 s delante de una obra, la sala se oscurece, la obra queda bajo un foco y aparece su nota de sala. Al volver a caminar, todo regresa.
+- **Pasos y eco.** Con el sonido activado, oyes pasos suaves sobre el parquet al avanzar, alternando pie izquierdo y derecho, y los ambientes llevan un eco de sala. Todo está sintetizado.
+- **Entrar paseando.** El umbral ofrece "Recorrer la sala como un paseo", marcado por defecto. La portada y el epílogo pasan a ser una "sala" de pantalla completa cada uno.
+- **Con movimiento reducido**, el paseo vuelve a ser una obra por pantalla, sin 3D ni giros. Detenerse ante la obra sigue funcionando.
+
+### Cómo funciona el pasillo (app.js 2b, styles.css 7d)
+1. `.stage` es una **pista alta**: una pantalla por obra. Dentro, `.stage__view` se queda fija (`position: sticky`) y tiene `perspective`. Es el patrón *scrollytelling*: el scroll ya no mueve la página, mueve la cámara.
+2. **Cámara:** `cam` = avance por la pista × 1000 px por obra.
+3. **Cada obra** cuelga en `z = −(i + 1) · 1000`. Su posición respecto a la cámara es `cam + z`. Lejos, está en la pared, girada unos 78°; en el punto de mirar (220 px delante), gira hasta 0°. La transición usa `smoothstep`.
+4. **Suelo y paredes** son planos de 5200 px girados 90° (`rotateX` / `rotateY`), que empiezan delante de la cámara. Sus tablas y paneles se desplazan con `--cam`, y eso crea la sensación de avanzar.
+5. **La luz del fondo** queda *fuera* del espacio 3D. Si estuviera dentro, a profundidad 0, taparía todo lo que está detrás (ver E-010).
 
 **Novedades de la v0.4 — inmersión**
 - **Umbral de entrada.** La exposición empieza con la sala a oscuras y algo de luz colándose por debajo de la puerta. El visitante elige "Entrar con sonido" o "Entrar en silencio" (Esc entra en silencio). Al entrar, la luz de la puerta crece y la portada se enciende. Ese clic es el gesto que exigen los navegadores para el sonido y, en iPhone, para la inclinación. No aparece con un enlace directo a una obra ni si ya entraste en esta pestaña (`sessionStorage`).
@@ -80,6 +94,9 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - [x] v0.4 · Umbral: es un `<dialog>` modal con foco inicial en "Entrar con sonido". Esc entra en silencio, el foco pasa al título y el scroll queda bloqueado detrás. Contraste de 8:1 y 15:1.
 - [x] v0.4 · Modo paseo: probado a 1440 y 375 px, sin desbordamiento. El visor se abre desde el paseo y devuelve el foco. Al desactivarlo, todo vuelve al diseño normal.
 - [x] v0.4 · Movimiento reducido: sin luz que sigue al ratón, sin inclinación, sin animación del umbral y sin giro en el paseo (que solo encaja las obras). Revisado en el código, 🟡 sin emular.
+- [x] v0.5 · Pasillo probado a 780 y 375 px, sin desbordamiento. El visor se abre desde el pasillo y al cerrarlo vuelves delante de la obra. Al tabular hasta una obra, caminas hasta ella. Al desactivar el paseo, todo vuelve al diseño normal. Sin errores en la consola.
+- [x] v0.5 · Contemplación: el texto pasa a claro sobre la sala oscurecida (contraste ≥ 8:1).
+- [ ] Pendiente: fluidez real del pasillo en el equipo de referencia y en un móvil modesto (el panel de pruebas va a 1 fps, ver E-009). Escuchar los pasos y el eco.
 - [ ] Pendiente: probar en un móvil real la inclinación (Android sin permiso; iPhone pide permiso al entrar).
 - [ ] Mejora posible: en móvil los botones de abajo quedan como iconos (el nombre sigue disponible para lectores de pantalla); valorar si se entienden.
 - [ ] Pendiente: lector de pantalla real (NVDA).

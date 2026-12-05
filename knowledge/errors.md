@@ -46,3 +46,14 @@ Formato: síntoma · causa · solución · verificado (sí/no).
 - **Causa:** el navegador del panel ralentiza `requestAnimationFrame` (a 1 fps en las pruebas). No es un fallo de la página.
 - **Solución:** no medir fluidez ahí; comprobar los valores con scripts y la fluidez en un navegador normal. Además, el suavizado de la luz ya depende del tiempo y no de los fotogramas.
 - **Verificado:** sí (2026-12-05), midiendo los fotogramas por segundo con un script.
+
+## E-010 · El pasillo no mostraba suelo ni paredes
+- **Causas:**
+  - La luz del fondo estaba dentro del espacio 3D (`preserve-3d`) a profundidad 0 y tapaba todo lo que quedaba detrás.
+  - El suelo giraba hacia la cámara en lugar de alejarse.
+  - Al "corregir" las paredes con el mismo cambio de signo, quedaron detrás de la cámara y desaparecieron.
+- **Solución:**
+  - Sacar el fondo del contexto 3D.
+  - Suelo con `rotateX(-90deg)` y paredes con `rotateY(90deg)`.
+  - Comprobar cada plano por separado, pintándolo de rojo.
+- **Verificado:** sí (2026-12-05), con capturas.
