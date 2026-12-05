@@ -1,0 +1,348 @@
+/*
+  ART SPACE · modo editorial
+  Concepto: "cubo blanco con luz de tarde". Pared cálida y neutra, una sola
+  luz que entra desde arriba a la izquierda, y las obras como único color.
+*/
+
+/* 1. Tokens de diseño ------------------------------------------------- */
+:root {
+  /* Color: casi monocromo; el color lo ponen las obras */
+  --wall: #f3efe7;        /* pared */
+  --ink: #1d1b18;         /* texto principal  (contraste 15:1 sobre --wall) */
+  --muted: #5e574d;       /* texto secundario (6.3:1) */
+  --light: #9c4f17;       /* acento "luz de tarde" (5.2:1), uso mínimo */
+  --room: #15130f;        /* sala oscura del visor */
+  --room-ink: #ede7dc;    /* texto en el visor (15:1 sobre --room) */
+  --room-muted: #b3aa9c;  /* (8:1) */
+
+  /* Tipografía: fuentes del sistema → sin descargas ni licencias */
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Escala tipográfica fluida (mínimo, preferido, máximo) */
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.6rem, 1.4rem + 1vw, 2.2rem);
+  --step-4: clamp(3rem, 2rem + 5vw, 6.5rem);
+
+  /* Espacio */
+  --space-s: 1rem;
+  --space-m: 2rem;
+  --space-l: clamp(3rem, 2rem + 4vw, 6rem);
+  --space-xl: clamp(5rem, 3rem + 8vw, 11rem);
+
+  --page: min(100% - 2.5rem, 78rem);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 2. Base --------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { color-scheme: light; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  /* La única "luz" de la sala: entra suave desde arriba a la izquierda */
+  background:
+    radial-gradient(ellipse 80% 60% at 10% -10%, rgb(255 214 160 / 0.35), transparent 70%)
+    fixed,
+    var(--wall);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--light); }
+
+:focus-visible {
+  outline: 3px solid var(--light);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  padding: 0.5rem 1rem;
+  background: var(--ink);
+  color: var(--wall);
+  z-index: 10;
+}
+.skip-link:focus { top: 1rem; }
+
+main:focus { outline: none; }
+
+/* 3. Introducción --------------------------------------------------------- */
+.intro {
+  width: var(--page);
+  margin-inline: auto;
+  padding-block: var(--space-l) var(--space-xl);
+}
+
+.intro__label {
+  margin: 0 0 var(--space-m);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.intro__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-4);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.intro__lede {
+  max-width: 34ch;
+  margin: var(--space-m) 0 0;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.intro__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+  margin: var(--space-l) 0 0;
+  padding-top: var(--space-s);
+  border-top: 1px solid rgb(29 27 24 / 0.2);
+  font-size: var(--step--1);
+}
+.intro__facts dt { color: var(--muted); }
+.intro__facts dd { margin: 0; }
+
+/* 4. Recorrido: una pared por obra, alternando izquierda y derecha ----- */
+.gallery {
+  width: var(--page);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.work {
+  position: relative; /* el botón cubre toda la ficha (ver .work__open) */
+  display: grid;
+  gap: var(--space-s);
+  align-items: end;
+}
+
+.work__frame {
+  margin: 0;
+  /* Sombra de cuadro colgado: luz desde arriba a la izquierda */
+  box-shadow:
+    0 1px 2px rgb(40 25 10 / 0.12),
+    6px 18px 36px -14px rgb(40 25 10 / 0.45);
+  background: #e6e0d5; /* mientras carga la imagen */
+}
+
+.work__image {
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  object-fit: cover;
+}
+
+.work__number {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.work__title {
+  margin: 0.25rem 0 0;
+  font-family: var(--serif);
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.work__open {
+  all: unset;
+  cursor: pointer;
+}
+/* Área clicable ampliada: toda la ficha abre la obra */
+.work__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.work__open:focus-visible { outline: none; }
+.work:has(.work__open:focus-visible) .work__frame {
+  outline: 3px solid var(--light);
+  outline-offset: 6px;
+}
+
+.work__meta {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+.work__cta {
+  display: inline-block;
+  margin-top: var(--space-s);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--light);
+}
+
+/* Escritorio: la obra ocupa la pared, el texto queda al lado como una cartela */
+@media (min-width: 48rem) {
+  .work {
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-m);
+  }
+  .work__frame { grid-column: 1 / span 8; grid-row: 1; }
+  .work__caption { grid-column: 9 / -1; grid-row: 1; }
+
+  .work:nth-child(even) .work__frame { grid-column: 5 / -1; }
+  .work:nth-child(even) .work__caption { grid-column: 1 / span 4; text-align: right; }
+
+  /* Obras verticales: más estrechas, como en una sala real */
+  .work--portrait .work__frame { grid-column: 2 / span 5; }
+  .work--portrait .work__caption { grid-column: 8 / -1; }
+  .work--portrait:nth-child(even) .work__frame { grid-column: 7 / span 5; }
+  .work--portrait:nth-child(even) .work__caption { grid-column: 1 / span 5; }
+}
+
+/* Microinteracción: la obra se acerca un poco al pasar el ratón */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work__frame { transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out); }
+  .work:hover .work__frame {
+    transform: translateY(-4px);
+    box-shadow:
+      0 1px 2px rgb(40 25 10 / 0.12),
+      10px 28px 48px -16px rgb(40 25 10 / 0.5);
+  }
+}
+
+/* 5. Visor (sala oscura) --------------------------------------------------- */
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--room);
+  color: var(--room-ink);
+}
+.viewer::backdrop { background: var(--room); }
+
+.viewer__inner {
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.viewer__figure {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 1.25rem 1.25rem;
+}
+
+.viewer__image {
+  max-height: 55vh;
+  width: auto;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8);
+}
+
+.viewer__text {
+  padding: 0 1.25rem 2rem;
+  max-width: 40rem;
+}
+
+.viewer__count { margin: 0; font-size: var(--step--1); color: var(--room-muted); font-variant-numeric: tabular-nums; }
+
+.viewer__title {
+  margin: 0.5rem 0 0;
+  font-family: var(--serif);
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.viewer__original { margin: 0.25rem 0 0; font-family: var(--serif); font-style: italic; color: var(--room-muted); }
+
+.viewer__note { margin: var(--space-m) 0 0; font-family: var(--serif); font-size: var(--step-1); line-height: 1.5; }
+
+.viewer__meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: var(--space-m) 0 0;
+  font-size: var(--step--1);
+}
+.viewer__meta dt { color: var(--room-muted); }
+.viewer__meta dd { margin: 0; }
+
+.viewer__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: var(--space-s) 0 0; font-size: var(--step--1); }
+.viewer__links a:hover { color: #e3a46c; }
+
+.viewer__nav { display: flex; gap: 0.75rem; margin-top: var(--space-m); }
+
+.button {
+  font: inherit;
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  min-height: 44px; /* objetivo táctil mínimo */
+  cursor: pointer;
+}
+.button:hover { background: rgb(237 231 220 / 0.1); }
+.button:disabled { opacity: 0.35; cursor: default; }
+.viewer :focus-visible { outline-color: #e3a46c; }
+
+.viewer__close { position: absolute; top: 1rem; right: 1rem; }
+
+@media (min-width: 60rem) {
+  .viewer__inner { grid-template-columns: 1fr 26rem; grid-template-rows: 1fr; }
+  .viewer__figure { padding: 2.5rem; }
+  .viewer__image { max-height: calc(100vh - 5rem); }
+  .viewer__text { align-self: center; padding: 4.5rem 2.5rem 2.5rem 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] { animation: viewer-in 0.45s var(--ease-out); }
+  @keyframes viewer-in { from { opacity: 0; } }
+}
+
+/* 6. Pie --------------------------------------------------------------- */
+.footer {
+  width: var(--page);
+  margin: var(--space-xl) auto 0;
+  padding-block: var(--space-m);
+  border-top: 1px solid rgb(29 27 24 / 0.2);
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.notice { width: var(--page); margin-inline: auto; }

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Luz de tarde — ART SPACE</title>
+  <meta name="description" content="Exposición online: ocho obras de dominio público, de 1830 a 1906, sobre cómo los artistas miraron la luz.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#recorrido">Saltar al recorrido</a>
+
+  <header class="intro">
+    <p class="intro__label">ART SPACE · Exposición online</p>
+    <h1 class="intro__title">Luz de tarde</h1>
+    <p class="intro__lede">
+      Ocho obras, de 1830 a 1906, sobre una misma pregunta: cómo se pinta la luz.
+      Recórrelas en orden o abre cualquiera para verla de cerca.
+    </p>
+    <dl class="intro__facts">
+      <div><dt>Obras</dt><dd>8</dd></div>
+      <div><dt>Periodo</dt><dd>1830–1906</dd></div>
+      <div><dt>Colección</dt><dd>Art Institute of Chicago</dd></div>
+    </dl>
+  </header>
+
+  <main id="recorrido" tabindex="-1">
+    <h2 class="visually-hidden">Recorrido</h2>
+    <ol class="gallery" data-gallery>
+      <!-- app.js genera aquí una ficha por obra a partir de artworks.js -->
+    </ol>
+    <noscript>
+      <p class="notice">Esta exposición necesita JavaScript para mostrar las obras.</p>
+    </noscript>
+  </main>
+
+  <dialog class="viewer" data-viewer aria-labelledby="viewer-title">
+    <div class="viewer__inner">
+      <figure class="viewer__figure">
+        <img class="viewer__image" data-viewer-image alt="">
+      </figure>
+      <div class="viewer__text">
+        <p class="viewer__count" data-viewer-count></p>
+        <h2 class="viewer__title" id="viewer-title" data-viewer-title></h2>
+        <p class="viewer__original" data-viewer-original></p>
+        <p class="viewer__note" data-viewer-note></p>
+        <dl class="viewer__meta" data-viewer-meta></dl>
+        <p class="viewer__links" data-viewer-links></p>
+        <nav class="viewer__nav" aria-label="Navegación entre obras">
+          <button type="button" class="button" data-viewer-prev>← Anterior</button>
+          <button type="button" class="button" data-viewer-next>Siguiente →</button>
+        </nav>
+      </div>
+      <button type="button" class="viewer__close button" data-viewer-close>
+        Cerrar <span class="visually-hidden">la obra</span>
+      </button>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <p>
+      Imágenes: <a href="https://commons.wikimedia.org/">Wikimedia Commons</a> (dominio público / CC0).
+      Datos de las obras: <a href="https://api.artic.edu/docs/">API del Art Institute of Chicago</a> (CC0).
+      Textos: Creative Engineering Lab.
+    </p>
+    <p>Prototipo · Modo editorial de ART SPACE. El modo espacio (3D) está en desarrollo.</p>
+  </footer>
+
+  <script src="artworks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # PROJECT 001 — ART SPACE · Especificación V0.1
 
-**Estado:** especificación inicial (pendiente de aprobación del fundador) · **Desarrollo:** Fase 3 de la academia
+**Estado:** modo editorial V0.1 construido (`editorial/`, 2026-12-05) · modo espacio (3D) en la Fase 3
 
 ## 1. Brief creativo
 Una galería web inmersiva donde **una sola exposición** se recorre como en un espacio físico: el visitante entra, camina entre salas y se acerca a cada obra para leer su historia. El protagonista es la obra, no la tecnología.

@@ -3,7 +3,7 @@
 **Última actualización:** 2026-12-05 · **Fase:** 1 (fundamentos) · **Proyecto activo:** PROJECT 001 — ART SPACE · **Rama:** `bootstrap/v1`
 
 ## Siguiente acción
-➡️ **ART SPACE · modo editorial** (decisión D-008): galería HTML/CSS/JS sin dependencias, con obras de dominio público, en `08-portfolio/001-art-space/editorial/`. Practica las técnicas T-01, T-02 y T-22 del benchmark dverso. En paralelo, el fundador hace la **Sesión 001 — Git y GitHub**.
+➡️ **Revisión del fundador de ART SPACE · modo editorial V0.1** (`08-portfolio/001-art-space/editorial/`, exposición "Luz de tarde"). Después: el fundador estudia el código (orden en su README) y hace la **Sesión 001 — Git y GitHub**. Pendientes de calidad: lector de pantalla (NVDA) y Lighthouse.
 
 ## Hecho (comprobado)
 - Repositorio público `daudad1999-art/gy` clonado en `C:\Users\User\Projects\gy`; rama `bootstrap/v1` subida a GitHub.
@@ -12,9 +12,12 @@
 - Sistema de memoria, estructura de carpetas, roadmap de 90 días, especificación de ART SPACE y Sesión 001.
 - SCOUT: tendencias de Higgsfield → `06-ai-workflows/higgsfield/TRENDS-2026-12.md` (2026-12-04).
 - SCOUT: benchmark del estudio de referencia dverso → `07-inspiration/studios/dverso/` (2026-12-05).
+- ART SPACE · modo editorial V0.1 → `08-portfolio/001-art-space/editorial/` (2026-12-05).
 
 ## Pendiente
-- [ ] Construir ART SPACE · modo editorial (siguiente acción).
+- [x] ART SPACE · modo editorial V0.1 construido y probado en el navegador (2026-12-05): 375 px y 1280 px, teclado, foco, enlace `#obra`.
+- [ ] ART SPACE: probar con NVDA y medir Lighthouse; decidir tipografía definitiva (Fase 2).
+- Herramienta nueva: `tools/serve.ps1` (servidor local sin instalar nada) y `.claude/launch.json` para la vista previa.
 - [ ] `origin/main` tiene un commit propio (`3f479d1 Initial commit`, solo `README.md`). Al fusionar `bootstrap/v1` en `main` habrá un **conflicto en README.md** → ejercicio de la Sesión 002.
 - [ ] Identidad de Git configurada **solo en este repo** (email privado de GitHub). El fundador puede configurarla globalmente en la Sesión 001.
 - [ ] `gh auth login` sin completar (no imprescindible: Git ya tiene credenciales).

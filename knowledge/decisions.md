@@ -32,6 +32,18 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Motivo:** encaja con la Fase 1, no requiere instalar nada, el fundador aprende fundamentos con el proyecto real y es la alternativa accesible que el modo 3D necesitará de todos modos.
 - **Estado:** vigente.
 
+## D-009 · 2026-12-05 · ART SPACE editorial: fuentes del sistema, imágenes de Wikimedia Commons, datos del Art Institute of Chicago
+- **Imágenes:** Wikimedia Commons (dominio público/CC0). El servidor IIIF del museo devolvió 403 (Cloudflare) desde este equipo; no intentamos esquivar el bloqueo.
+- **Datos:** API del Art Institute of Chicago (CC0). Excluido su campo `description` (CC-BY); notas de sala propias.
+- **Tipografía:** fuentes del sistema → sin descargas ni licencias. Revisar en la Fase 2 con la dirección artística.
+- **Datos en `artworks.js` (script normal, no módulo ni JSON):** funciona incluso desde `file://` y es más fácil de entender en la Fase 1.
+- **Estado:** vigente.
+
+## D-010 · 2026-12-05 · Servidor local propio en PowerShell (`tools/serve.ps1`)
+- **Motivo:** probar páginas como en internet sin instalar Node ni Python (Python solo existe como acceso directo de Microsoft Store). Solo escucha en `localhost` y no sirve archivos fuera de la carpeta raíz.
+- **Alternativas:** `npx serve` o Vite cuando se instale Node (Fase 3).
+- **Estado:** vigente hasta la Fase 3.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).
