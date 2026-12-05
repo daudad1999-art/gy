@@ -49,3 +49,11 @@ Casi todos los ambientes naturales salen de ruido blanco filtrado. Un filtro pas
 ## 2026-12-05 · Matemáticas · Zoom hacia un punto
 Para acercarse sin que el punto bajo el ratón se mueva: `x' = P − (P − x) · s'/s`. Aquí `x` es el desplazamiento actual, `s` el aumento actual, `s'` el nuevo aumento y `P` el punto. Con origen de transformación `0 0`, la fórmula sirve para la rueda, el pellizco y los botones.
 **Aplicar:** visores de producto (OBJECT LAB), planos (HABITAT).
+
+## 2026-12-05 · Animación · Suavizar por tiempo, no por fotograma
+`x = lerp(x, objetivo, 0.06)` en cada fotograma va más rápido en una pantalla de 144 Hz que en una de 60 Hz, y casi no avanza si el navegador ralentiza la página. La solución es calcular el factor con el tiempo transcurrido: `k = 1 − 0.94^(dt / 16.7)`.
+**Aplicar:** todo movimiento que "persigue" un objetivo (luz, cámara, cursor).
+
+## 2026-12-05 · Experiencia · Un umbral convierte una web en un lugar
+Una pantalla de entrada con una decisión real ("con sonido / en silencio") hace tres cosas a la vez: crea expectación, da el clic que los navegadores exigen para el audio y la inclinación, y respeta al visitante. Mal hecha (un loader vacío) solo retrasa.
+**Aplicar:** experiencias con sonido o sensores. Nunca bloquear enlaces directos ni repetirla en la misma visita.

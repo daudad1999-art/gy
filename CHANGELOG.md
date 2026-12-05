@@ -31,3 +31,9 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** plantilla para galerías. `artworks.js` pasa a `exhibition.js` (configuración única), `TEMPLATE.md` y textos `EDITAR` en `index.html`.
 - **fix:** las transiciones omitidas por el navegador ya no dejan errores en la consola. En móvil, la imagen vuelve a la vista al elegir un detalle.
 - **docs:** decisiones D-013 y D-014, errores E-007 y E-008, tres lecciones, README v0.3 con la auditoría de calidad.
+
+## 2026-12-05 — ART SPACE · "Luz de tarde" v0.4 (inmersión)
+- **feat:** umbral de entrada (sala a oscuras, "Entrar con sonido / en silencio", luz bajo la puerta).
+- **feat:** la luz y las sombras responden al ratón y a la inclinación del móvil, con suavizado por tiempo.
+- **feat:** modo paseo, con una obra por pantalla que gira en perspectiva al pasar.
+- **docs:** D-015, E-009, dos lecciones, README v0.4.

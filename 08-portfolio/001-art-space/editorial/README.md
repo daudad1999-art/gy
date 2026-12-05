@@ -1,8 +1,13 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.3)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.4)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.4 — inmersión**
+- **Umbral de entrada.** La exposición empieza con la sala a oscuras y algo de luz colándose por debajo de la puerta. El visitante elige "Entrar con sonido" o "Entrar en silencio" (Esc entra en silencio). Al entrar, la luz de la puerta crece y la portada se enciende. Ese clic es el gesto que exigen los navegadores para el sonido y, en iPhone, para la inclinación. No aparece con un enlace directo a una obra ni si ya entraste en esta pestaña (`sessionStorage`).
+- **La luz responde a ti.** El foco de luz se desplaza un poco hacia el ratón o hacia donde inclinas el móvil, y las sombras de los cuadros se mueven al lado contrario. El suavizado depende del tiempo, no de los fotogramas.
+- **Modo paseo** (botón abajo a la derecha). Muestra una obra por pantalla. La obra que viene aparece girada en la pared lateral y lejos; al llegar se vuelve hacia ti, y al seguir se queda atrás. Hace de puente hacia el futuro modo 3D.
 
 **Novedades de la v0.3**
 - **Dirección audiovisual por obra.** Cada obra tiñe un poco la luz de la sala al acercarte (su *aura*). Si activas el **sonido de sala**, que viene apagado, suena un ambiente propio y muy suave: mar, lluvia, grillos, un reloj… Los sonidos se generan con código (Web Audio): no hay archivos de audio ni derechos de terceros.
@@ -21,7 +26,7 @@ y abre http://localhost:5500/. Abrir `index.html` con doble clic también deber�
 | `index.html` | Portada, recorrido (`<ol>`), epílogo, visor (`<dialog>`), reloj, botones de sonido, pie | HTML semántico, `<dialog>`, `aria-pressed`, precarga de fuentes |
 | `styles.css` | Tokens, `@font-face`, retícula de 12 columnas, sistema de luz con variables, animaciones, visor | Variables CSS, `clamp()`, grid, `@keyframes`, `prefers-reduced-motion`, View Transitions |
 | `exhibition.js` | **Configuración**: colección, horas, luz de la sala y las 8 obras (con sonido, aura y detalles) | Arrays y objetos; separar datos y código |
-| `app.js` | Fichas, **el día pasa**, aura por obra, obras que se iluminan, visor con transición, **mirar de cerca**, botones de sonido | DOM, eventos, `requestAnimationFrame`, interpolación, `IntersectionObserver`, View Transitions, Pointer Events, transformaciones |
+| `app.js` | Fichas, **el día pasa**, aura por obra, obras que se iluminan, visor con transición, **mirar de cerca**, sonido, **modo paseo**, **luz que responde**, **umbral** | DOM, eventos, `requestAnimationFrame`, interpolación, `IntersectionObserver`, View Transitions, Pointer Events, transformaciones |
 | `ambience.js` | Motor de sonido: 8 "recetas" de ambiente generadas con ruido y osciladores | Web Audio API: nodos, filtros, LFO, envolventes, fundidos |
 | `fonts/` | Fraunces (subconjunto latino, WOFF2) + licencia OFL | Tipografía web autoalojada |
 
@@ -72,6 +77,11 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - [x] Sin desbordamiento horizontal a 375 px y 1440 px. En móvil, al pulsar un detalle la imagen vuelve a la vista.
 - [x] Los 16 detalles caen sobre lo que nombran (revisados uno a uno con capturas).
 - [x] Los 8 ambientes se ejecutan sin errores (🟡 sin escucharlos: el navegador de pruebas no tiene altavoces; **pendiente de que el fundador los escuche y ajuste volúmenes**).
+- [x] v0.4 · Umbral: es un `<dialog>` modal con foco inicial en "Entrar con sonido". Esc entra en silencio, el foco pasa al título y el scroll queda bloqueado detrás. Contraste de 8:1 y 15:1.
+- [x] v0.4 · Modo paseo: probado a 1440 y 375 px, sin desbordamiento. El visor se abre desde el paseo y devuelve el foco. Al desactivarlo, todo vuelve al diseño normal.
+- [x] v0.4 · Movimiento reducido: sin luz que sigue al ratón, sin inclinación, sin animación del umbral y sin giro en el paseo (que solo encaja las obras). Revisado en el código, 🟡 sin emular.
+- [ ] Pendiente: probar en un móvil real la inclinación (Android sin permiso; iPhone pide permiso al entrar).
+- [ ] Mejora posible: en móvil los botones de abajo quedan como iconos (el nombre sigue disponible para lectores de pantalla); valorar si se entienden.
 - [ ] Pendiente: lector de pantalla real (NVDA).
 - [ ] Pendiente: Lighthouse (LCP) y rendimiento del fondo `fixed` repintado al hacer scroll en móviles modestos.
 - [ ] Pendiente: probar en Firefox y Safari (transición del visor, Web Audio, pellizco en iPhone).

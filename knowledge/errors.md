@@ -41,3 +41,8 @@ Formato: síntoma · causa · solución · verificado (sí/no).
 - **Causa:** Commons limita los anchos de las miniaturas. En nuestras pruebas, 500 px falló en 2 obras y 2560 px dio error 400, mientras que 960, 1280, 1920 y 3840 px funcionaron.
 - **Solución:** usar solo 960/1280/1920 (y 3840 al hacer zoom, si el original es tan grande).
 - **Verificado:** sí, 2026-12-05. 🟡 La lista exacta de anchos admitidos no está documentada aquí.
+
+## E-009 · En el panel de pruebas las animaciones iban a 1 fotograma por segundo
+- **Causa:** el navegador del panel ralentiza `requestAnimationFrame` (a 1 fps en las pruebas). No es un fallo de la página.
+- **Solución:** no medir fluidez ahí; comprobar los valores con scripts y la fluidez en un navegador normal. Además, el suavizado de la luz ya depende del tiempo y no de los fotogramas.
+- **Verificado:** sí (2026-12-05), midiendo los fotogramas por segundo con un script.

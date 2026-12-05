@@ -79,6 +79,15 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Límite:** sin paso de *build*, el HTML de las obras se genera con JS (sin JS no se ven). Se resolverá en la Fase 3.
 - **Estado:** vigente.
 
+## D-015 · 2026-12-05 · Inmersión sin 3D: umbral, luz que responde y modo paseo (opcional)
+- **Decisión del fundador:** más inmersión. Elegidos: umbral de entrada, luz que responde y caminar por la sala. Descartado por ahora: partículas de polvo.
+- **Criterios:**
+  - Todo es opcional o reversible: el paseo se activa con un botón y el sonido se elige al entrar.
+  - El umbral no bloquea enlaces directos y no se repite en la misma pestaña.
+  - Con movimiento reducido no hay giros ni seguimiento.
+- **Motivo:** sensación de lugar sin coste de 3D en el equipo de referencia. El modo paseo ensaya el lenguaje del futuro modo 3D.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

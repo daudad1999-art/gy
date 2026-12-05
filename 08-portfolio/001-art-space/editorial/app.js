@@ -5,7 +5,9 @@
   3. Ilumina cada obra cuando llegas a ella.
   4. Visor (<dialog>) con transición miniatura → obra y navegación por teclado.
   5. Dirección audiovisual: cada obra tiñe la luz y tiene su sonido (opcional).
-  6. Enlace directo a una obra (#slug).
+  6. La luz responde al ratón o a la inclinación del móvil.
+  7. Umbral: la puerta de la sala (entrar con sonido o en silencio).
+  8. Enlace directo a una obra (#slug).
 */
 (function () {
   "use strict";
@@ -154,8 +156,10 @@
     let best = -1;
     let bestC = 0;
     const aura = [0, 0, 0];
+    const offsets = []; // distancia con signo al centro, en pantallas (modo paseo)
     Array.from(gallery.children).forEach((item, index) => {
       const box = item.getBoundingClientRect();
+      offsets[index] = (box.top + box.height / 2 - center) / window.innerHeight;
       const c = clamp(1 - Math.abs(box.top + box.height / 2 - center) / reach, 0, 1);
       if (c === 0) return;
       total += c;
@@ -169,7 +173,25 @@
       strength: bestC,
       aura: total > 0 ? aura.map((v) => v / total) : aura,
       ambience: bestC >= AMBIENCE_FROM ? works[best].ambience : null,
+      offsets,
     };
+  }
+
+  /*
+    Modo paseo: cada obra ocupa una pantalla. --d es su distancia al centro
+    (−1 = ya la pasaste, 0 = la tienes delante, 1 = viene). El CSS la gira y
+    la aleja según --d, como un cuadro en la pared lateral de un pasillo que
+    se vuelve hacia ti al llegar y se queda atrás al seguir caminando.
+  */
+  let walking = false;
+
+  function walk(offsets) {
+    offsets.forEach((d, index) => {
+      const v = clamp(d, -1, 1);
+      const item = gallery.children[index];
+      item.style.setProperty("--d", v.toFixed(3));
+      item.style.setProperty("--ad", Math.abs(v).toFixed(3));
+    });
   }
 
   function updateDay() {
@@ -188,6 +210,7 @@
 
     // Cada obra tiñe un poco la luz cuando está cerca del centro de la pantalla
     const near = nearestWork();
+    if (walking) walk(near.offsets);
     if (near.strength > 0) light = mix(light, near.aura, AURA_MIX * near.strength);
     light = light.map(Math.round);
     Ambience.play(viewer.open ? works[current].ambience : near.ambience);
@@ -573,18 +596,147 @@
     comparten estado; el audio solo arranca tras un clic del visitante.
   */
   const soundButtons = Array.from(document.querySelectorAll("[data-sound]"));
+
+  function setSound(on) {
+    Ambience.setEnabled(on);
+    soundButtons.forEach((b) => b.setAttribute("aria-pressed", String(on)));
+  }
+
   if (Ambience.supported) {
     soundButtons.forEach((button) => {
       button.hidden = false;
-      button.addEventListener("click", () => {
-        const on = !Ambience.isEnabled();
-        Ambience.setEnabled(on);
-        soundButtons.forEach((b) => b.setAttribute("aria-pressed", String(on)));
-      });
+      button.addEventListener("click", () => setSound(!Ambience.isEnabled()));
     });
   }
 
-  /* ---------- 6. Enlaces ---------- */
+  /* ---------- 5b. Modo paseo ---------- */
+  const walkButton = document.querySelector("[data-walk]");
+  if (walkButton) {
+    walkButton.hidden = false;
+    walkButton.addEventListener("click", () => {
+      // Mantenemos a la vista la obra que estaba más cerca del centro
+      const before = nearestWork().offsets;
+      const anchor = before.reduce((best, d, i) => (Math.abs(d) < Math.abs(before[best]) ? i : best), 0);
+      walking = !walking;
+      root.classList.toggle("is-walking", walking);
+      walkButton.setAttribute("aria-pressed", String(walking));
+      if (!walking) gallery.querySelectorAll(".work").forEach((item) => item.style.removeProperty("--d"));
+      if (Math.abs(before[anchor]) < 1) gallery.children[anchor].scrollIntoView({ block: "center" });
+      requestDay();
+    });
+  }
+
+  /* ---------- 6. La luz responde a ti ---------- */
+  /*
+    look.x y look.y (de −1 a 1) dicen hacia dónde "mira" el visitante:
+    posición del ratón o inclinación del móvil. El CSS desplaza un poco el
+    foco de luz hacia ahí y las sombras de los cuadros hacia el lado contrario.
+    Se suaviza (lerp) para que la luz "persiga" al visitante sin brusquedad.
+  */
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };
+  let lookFrame = 0;
+  let lookTime = 0;
+
+  function easeLook(now) {
+    // Suavizado por tiempo, no por fotograma: igual a 60 Hz que a 144 Hz
+    const dt = lookTime ? Math.min(now - lookTime, 100) : 16.7;
+    lookTime = now;
+    const k = 1 - Math.pow(0.94, dt / 16.7);
+    look.x = lerp(look.x, look.tx, k);
+    look.y = lerp(look.y, look.ty, k);
+    root.style.setProperty("--look-x", look.x.toFixed(3));
+    root.style.setProperty("--look-y", look.y.toFixed(3));
+    const moving = Math.abs(look.x - look.tx) + Math.abs(look.y - look.ty) > 0.002;
+    lookFrame = moving ? requestAnimationFrame(easeLook) : 0;
+    if (!moving) lookTime = 0;
+  }
+
+  function setLook(x, y) {
+    look.tx = clamp(x, -1, 1);
+    look.ty = clamp(y, -1, 1);
+    if (!lookFrame) lookFrame = requestAnimationFrame(easeLook);
+  }
+
+  // Inclinación del móvil: gamma = izquierda/derecha; beta = adelante/atrás
+  // (sostenido a unos 45°)
+  function onTilt(event) {
+    if (event.gamma === null) return;
+    setLook(event.gamma / 25, (event.beta - 45) / 25);
+  }
+
+  let tiltOn = false;
+  function startTilt() {
+    if (tiltOn || reduceMotion.matches || !("DeviceOrientationEvent" in window)) return;
+    const permission = window.DeviceOrientationEvent.requestPermission;
+    if (typeof permission === "function") {
+      // iPhone: hay que pedir permiso, y solo se puede dentro de un clic
+      permission().then((state) => {
+        if (state === "granted") window.addEventListener("deviceorientation", onTilt);
+      }, () => {});
+    } else {
+      window.addEventListener("deviceorientation", onTilt);
+    }
+    tiltOn = true;
+  }
+
+  if (!reduceMotion.matches) {
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType !== "mouse") return;
+        setLook((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
+      },
+      { passive: true }
+    );
+    // Android y otros: la inclinación no necesita permiso
+    if (window.matchMedia("(pointer: coarse)").matches && !window.DeviceOrientationEvent?.requestPermission) startTilt();
+  }
+
+  /* ---------- 7. Umbral: la puerta de la sala ---------- */
+  /*
+    Antes de entrar, la sala está a oscuras. El visitante elige entrar con
+    sonido o en silencio: ese clic es el "gesto" que los navegadores exigen
+    para el audio y para la inclinación en iPhone. No aparece si llega con un
+    enlace directo a una obra o si ya entró en esta pestaña.
+  */
+  const threshold = document.querySelector("[data-threshold]");
+  const ENTERED = "artspace-entered";
+  const remember = {
+    get: () => { try { return sessionStorage.getItem(ENTERED); } catch (e) { return "1"; } },
+    set: () => { try { sessionStorage.setItem(ENTERED, "1"); } catch (e) { /* sin almacenamiento */ } },
+  };
+
+  function enter(withSound) {
+    remember.set();
+    if (withSound && Ambience.supported) setSound(true);
+    startTilt();
+    const open = () => {
+      threshold.close();
+      root.classList.remove("is-waiting");
+      document.querySelector(".intro__title").focus({ preventScroll: true });
+    };
+    if (reduceMotion.matches) open();
+    else {
+      threshold.classList.add("is-leaving");
+      setTimeout(open, 1100); // = lo que dura la salida en styles.css (7b)
+    }
+  }
+
+  if (threshold && !location.hash && !remember.get()) {
+    root.classList.add("is-waiting");
+    threshold.showModal();
+    threshold.querySelectorAll("[data-enter]").forEach((button) => {
+      button.addEventListener("click", () => enter(button.dataset.enter === "sound"));
+    });
+    if (!Ambience.supported) threshold.querySelector('[data-enter="sound"]').hidden = true;
+    // Esc: entrar en silencio
+    threshold.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      enter(false);
+    });
+  }
+
+  /* ---------- 8. Enlaces ---------- */
 
   function openFromHash() {
     const index = works.findIndex((w) => "#" + w.slug === location.hash);

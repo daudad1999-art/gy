@@ -72,7 +72,8 @@ body {
   color: var(--ink);
   /* La luz de la sala: su posición y color dependen de la hora */
   background:
-    radial-gradient(ellipse 95% 75% at var(--sun-x) var(--sun-y),
+    radial-gradient(ellipse 95% 75%
+      at calc(var(--sun-x) + var(--look-x, 0) * 7%) calc(var(--sun-y) + var(--look-y, 0) * 5%),
       rgb(var(--light-rgb) / var(--light-a)), transparent 72%) fixed,
     var(--wall);
   font-family: var(--sans);
@@ -118,7 +119,8 @@ a:hover { color: var(--light); }
 }
 .skip-link:focus { top: 1rem; }
 
-main:focus { outline: none; }
+main:focus,
+.intro__title:focus { outline: none; } /* destinos de foco, no controles */
 
 .eyebrow {
   margin: 0;
@@ -179,7 +181,7 @@ main:focus { outline: none; }
   background: #e6e0d5;
   box-shadow:
     0 1px 2px rgb(40 25 10 / 0.12),
-    var(--shadow-x) var(--shadow-y) var(--shadow-blur) -14px rgb(40 25 10 / 0.45);
+    calc(var(--shadow-x) - var(--look-x, 0) * 12px) calc(var(--shadow-y) - var(--look-y, 0) * 6px) var(--shadow-blur) -14px rgb(40 25 10 / 0.45);
 }
 .intro__detail figcaption { margin-top: 0.75rem; font-size: var(--step--1); color: var(--muted); }
 
@@ -216,7 +218,7 @@ main:focus { outline: none; }
   /* Sombra de cuadro colgado: su dirección y longitud dependen de la hora */
   box-shadow:
     0 1px 2px rgb(40 25 10 / 0.12),
-    var(--shadow-x) var(--shadow-y) var(--shadow-blur) -14px rgb(40 25 10 / 0.45);
+    calc(var(--shadow-x) - var(--look-x, 0) * 12px) calc(var(--shadow-y) - var(--look-y, 0) * 6px) var(--shadow-blur) -14px rgb(40 25 10 / 0.45);
 }
 
 .work__image { width: 100%; aspect-ratio: var(--ratio); object-fit: cover; }
@@ -343,15 +345,33 @@ main:focus { outline: none; }
   cursor: pointer;
 }
 .sound[hidden] { display: none; }
-.sound--page {
+.controls {
   position: fixed;
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+}
+.sound--page {
   color: var(--ink);
   background: rgb(var(--wall-rgb) / 0.82);
   backdrop-filter: blur(8px);
   box-shadow: 0 0 0 1px rgb(29 27 24 / 0.12);
+}
+/* Icono del modo paseo: dos marcos en perspectiva */
+.control__icon {
+  width: 14px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 1px;
+  transform: perspective(20px) rotateY(-25deg);
+}
+.control[aria-pressed="true"] .control__icon { transform: none; }
+@media (max-width: 30rem) {
+  /* En móvil, solo el icono: el nombre sigue disponible para lectores de pantalla */
+  .controls .sound { padding-inline: 0.85rem; font-size: 0; gap: 0; }
+  .controls .sound > span { font-size: var(--step--1); }
 }
 .sound--viewer {
   position: absolute;
@@ -400,8 +420,7 @@ main:focus { outline: none; }
     transform: translateY(32px);
     transition:
       filter 1.6s var(--ease-light),
-      transform 1.2s var(--ease-out),
-      box-shadow 0.6s var(--ease-out);
+      transform 1.2s var(--ease-out);
   }
   .js .work__caption > * { opacity: 0; transform: translateY(12px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
   .js .work.is-lit .work__frame { filter: none; transform: none; }
@@ -429,6 +448,118 @@ main:focus { outline: none; }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
+}
+
+/* 7b. Umbral: la puerta de la sala ----------------------------------------- */
+.threshold {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--room);
+  color: var(--room-ink);
+}
+.threshold[open] { display: grid; place-items: center; }
+.threshold::backdrop { background: var(--room); }
+
+/* La luz que se cuela por debajo de la puerta */
+.threshold::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(36rem, 80vw);
+  height: 40vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgb(255 190 120 / 0.28), transparent 70%);
+  pointer-events: none;
+}
+
+.threshold__inner { position: relative; z-index: 1; width: min(100% - 2.5rem, 34rem); text-align: center; }
+.threshold__eyebrow { color: var(--room-muted); }
+.threshold__title {
+  margin: var(--space-s) 0 0;
+  font-family: var(--serif);
+  font-size: clamp(3rem, 1.5rem + 6vw, 6.5rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.threshold__title em { font-style: italic; }
+.threshold__text { margin: var(--space-m) auto 0; max-width: 28ch; font-family: var(--serif); font-size: var(--step-1); line-height: 1.4; }
+.threshold__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: var(--space-m); }
+.threshold__note { margin: var(--space-s) 0 0; font-size: var(--step--1); color: var(--room-muted); }
+.threshold :focus-visible { outline-color: #e3a46c; }
+
+.threshold .button--solid { background: var(--room-ink); color: var(--room); border-color: var(--room-ink); }
+.threshold .button--solid:hover { background: #fff; }
+
+/* Mientras la puerta está cerrada, la portada espera para "encenderse" al entrar */
+.is-waiting .intro * { animation-play-state: paused !important; }
+.is-waiting { overflow: hidden; } /* sin scroll detrás de la puerta */
+
+@media (prefers-reduced-motion: no-preference) {
+  .threshold__inner > * { animation: fade-up 1.2s var(--ease-out) both; }
+  .threshold__inner > :nth-child(2) { animation-delay: 0.15s; }
+  .threshold__inner > :nth-child(3) { animation-delay: 0.3s; }
+  .threshold__inner > :nth-child(n + 4) { animation-delay: 0.5s; }
+  .threshold::after { animation: door-light 5s var(--ease-light) infinite alternate; }
+  /* Al entrar: la luz de la puerta crece y la sala oscura se desvanece */
+  .threshold.is-leaving { opacity: 0; transition: opacity 0.6s var(--ease-light) 0.45s; }
+  .threshold.is-leaving::after { animation: none; height: 120vh; width: 140vw; opacity: 1; transition: height 0.9s var(--ease-light), width 0.9s var(--ease-light); }
+  .threshold.is-leaving .threshold__inner { opacity: 0; transition: opacity 0.4s; }
+  @keyframes door-light { from { opacity: 0.65; } to { opacity: 1; } }
+}
+
+/* 7c. Modo paseo: una obra por pantalla ------------------------------------ */
+.is-walking { scroll-snap-type: y proximity; }
+.is-walking .gallery { gap: 0; }
+.is-walking .work {
+  min-height: 100svh;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-s);
+  scroll-snap-align: center;
+  perspective: 1400px;
+}
+.is-walking .work .work__frame,
+.is-walking .work:nth-child(even) .work__frame,
+.is-walking .work--portrait .work__frame {
+  grid-column: 1;
+  grid-row: 1;
+  width: auto;
+  max-width: 100%;
+}
+.is-walking .work__image { width: auto; max-height: 68svh; }
+.is-walking .work .work__caption,
+.is-walking .work:nth-child(even) .work__caption,
+.is-walking .work--portrait .work__caption {
+  grid-column: 1;
+  grid-row: 2;
+  text-align: center;
+}
+.is-walking .work .work__cta { flex-direction: row; justify-content: center; }
+.is-walking .work__title { font-size: var(--step-1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /*
+    --d: distancia al centro (−1 … 1). La obra que viene está girada en la
+    pared lateral y más lejos; al llegar se vuelve hacia ti; al pasar, se
+    queda atrás girando hacia el otro lado. Sin transición: va pegada al scroll.
+  */
+  .js.is-walking .gallery .work .work__frame {
+    transform:
+      translateZ(calc(var(--ad, 0) * -380px))
+      rotateY(calc(var(--d, 0) * -32deg));
+    filter: brightness(calc(1 - var(--ad, 0) * 0.55));
+    transition: none;
+  }
+  .js.is-walking .gallery .work .work__caption > * { opacity: calc(1 - var(--ad, 0) * 2.2); transform: none; transition: none; }
 }
 
 /* 8. Visor (sala oscura) ---------------------------------------------------- */

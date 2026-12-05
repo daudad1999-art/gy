@@ -19,7 +19,7 @@
     <!-- EDITAR: portada (antetítulo, título en dos líneas, entradilla y datos) -->
     <div class="intro__text">
       <p class="eyebrow" data-hour="start">ART SPACE · Exposición online · 16:00</p>
-      <h1 class="intro__title">
+      <h1 class="intro__title" tabindex="-1">
         <span class="line"><span>Luz de</span></span>
         <span class="line"><span><em>tarde</em></span></span>
       </h1>
@@ -67,6 +67,20 @@
     </section>
   </main>
 
+  <!-- Umbral: la puerta de la sala. Solo aparece con JavaScript (app.js, sección 7) -->
+  <dialog class="threshold" data-threshold aria-labelledby="threshold-title" aria-describedby="threshold-text">
+    <div class="threshold__inner">
+      <p class="eyebrow threshold__eyebrow">ART SPACE · Sala 1</p>
+      <h2 class="threshold__title" id="threshold-title">Luz de <em>tarde</em></h2>
+      <p class="threshold__text" id="threshold-text" data-hour="start">La sala está a oscuras. Son las 16:00 y la tarde empieza a caer.</p>
+      <div class="threshold__actions">
+        <button type="button" class="button button--solid" data-enter="sound">Entrar con sonido</button>
+        <button type="button" class="button" data-enter="silent">Entrar en silencio</button>
+      </div>
+      <p class="threshold__note">El sonido es muy suave y puedes apagarlo cuando quieras.</p>
+    </div>
+  </dialog>
+
   <dialog class="viewer" data-viewer aria-labelledby="viewer-title">
     <div class="viewer__inner">
       <figure class="viewer__figure">
@@ -108,10 +122,15 @@
     <span class="clock__track"><span class="clock__sun"></span></span>
   </div>
 
-  <!-- Sonido de sala: apagado por defecto; solo suena si el visitante lo pide -->
-  <button type="button" class="sound sound--page" data-sound aria-pressed="false" hidden>
-    <span class="sound__icon" aria-hidden="true"></span>Sonido de sala
-  </button>
+  <!-- Controles de la sala. Sonido: apagado por defecto. Paseo: una obra por pantalla, en perspectiva -->
+  <div class="controls">
+    <button type="button" class="sound sound--page control" data-walk aria-pressed="false" hidden>
+      <span class="control__icon" aria-hidden="true"></span>Modo paseo
+    </button>
+    <button type="button" class="sound sound--page" data-sound aria-pressed="false" hidden>
+      <span class="sound__icon" aria-hidden="true"></span>Sonido de sala
+    </button>
+  </div>
 
   <!-- EDITAR: créditos y licencias de imágenes, datos y textos -->
   <footer class="footer">
