@@ -18,6 +18,10 @@ Para que toda una ficha sea clicable sin confundir al lector de pantalla: un ún
 `showModal()` bloquea el resto de la página, cierra con Esc y lanza el evento `close`. Lo que falta hacerlo a mano: devolver el foco al elemento correcto al cerrar.
 **Aplicar:** usar `<dialog>` antes que construir modales con `<div>`.
 
+## 2026-12-05 · Accesibilidad · Marcar el idioma de las citas
+Un texto en otro idioma dentro de una página en español (p. ej. la línea de crédito de un museo) debe llevar `lang="en"`: el lector de pantalla cambia de voz y lo pronuncia bien. Mejor que traducir textos oficiales.
+**Aplicar:** siempre que citemos títulos, créditos o frases en otro idioma.
+
 ## 2026-12-05 · Licencias · "Datos abiertos" no significa que todo el contenido sea libre
 En la API del Art Institute of Chicago los datos son CC0 salvo el campo `description` (CC-BY). Hay que leer la licencia campo a campo.
 **Aplicar:** revisar el bloque de licencia de cada API antes de reutilizar textos.

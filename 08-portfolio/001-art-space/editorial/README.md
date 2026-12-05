@@ -23,7 +23,8 @@ Orden recomendado de lectura: `index.html` → `artworks.js` → `styles.css` �
 - **Concepto:** "cubo blanco con luz de tarde". Pared cálida, una única luz suave desde arriba a la izquierda (el degradado del fondo y las sombras de los cuadros vienen de ella), y las obras como único color.
 - **Tipografía:** fuentes del sistema (serif para títulos y textos de sala, sans para datos). Cero descargas y cero licencias; se revisará en la Fase 2.
 - **Recorrido:** una obra por "pared", alternando izquierda y derecha, como al caminar por una sala. Las obras verticales ocupan menos ancho.
-- **Visor:** sala oscura para mirar una obra sola, con su cartela.
+- **Portada:** a la izquierda el título; a la derecha un **detalle** de los *Almiares* de Monet, la obra que mejor resume el tema (luz baja de final de verano). Llena la mitad vacía con intención y enlaza a la obra completa.
+- **Visor:** sala oscura para mirar una obra sola, con su cartela. La línea de crédito del museo se cita en inglés original, aparte ("Procedencia") y marcada con `lang="en"`.
 - **Movimiento:** solo dos animaciones con función (la obra se acerca al pasar el ratón; el visor aparece con un fundido). Desactivadas con `prefers-reduced-motion`.
 
 ## Accesibilidad y calidad (comprobado el 2026-12-05)

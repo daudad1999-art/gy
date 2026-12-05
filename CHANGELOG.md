@@ -18,3 +18,4 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** exposición "Luz de tarde" (8 obras de dominio público, 1830–1906) en HTML/CSS/JS sin dependencias: recorrido alternado, visor `<dialog>` con teclado, enlace directo `#obra`, responsive, reduced motion.
 - **chore:** `tools/serve.ps1` (servidor local) y `.claude/launch.json`.
 - **docs:** decisiones D-009 y D-010; errores E-004 a E-006; tres lecciones nuevas.
+- **fix (VISION):** portada con detalle de Monet en la mitad derecha; datos de portada más legibles; procedencia del museo separada y marcada como inglés.

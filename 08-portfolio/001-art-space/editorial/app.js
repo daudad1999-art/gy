@@ -125,11 +125,20 @@
       ["Fecha", work.date],
       ["Técnica", work.medium],
       ["Origen", work.origin],
-      ["Colección", "Art Institute of Chicago — " + work.credit],
+      ["Colección", "Art Institute of Chicago"],
       ["Imagen", work.image.license],
     ].forEach(([term, value]) => {
       ui.meta.append(el("dt", "", term), el("dd", "", value));
     });
+
+    // La línea de crédito es el texto oficial del museo: se cita en su idioma
+    // original y se marca con lang="en" para que los lectores de pantalla la
+    // pronuncien bien.
+    const creditValue = el("dd", "viewer__credit");
+    const credit = el("span", "", work.credit);
+    credit.lang = "en";
+    creditValue.append(credit);
+    ui.meta.append(el("dt", "", "Procedencia"), creditValue);
 
     ui.links.replaceChildren();
     const museum = el("a", "", "Ficha en el museo");
