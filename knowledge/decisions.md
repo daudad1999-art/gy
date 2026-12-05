@@ -108,6 +108,22 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Riesgo:** `-webkit-box-reflect` no existe en Firefox (allí no hay reflejo, sin romper nada); el coste del polvo en móviles modestos está pendiente de medir.
 - **Estado:** vigente.
 
+## D-018 · 2026-12-05 · HABITAT pasa a proyecto activo; ART SPACE queda en pausa
+- **Decisión del fundador:** empezar PROJECT 003 — HABITAT (fichas de vivienda inmersivas) para ofrecerlo a quienes publican en portales como Fotocasa o Idealista.
+- **Excepción a "un proyecto a la vez":** ART SPACE queda **en pausa**, no abandonado. Su v0.6 está en un commit y sus pendientes (escuchar ambientes, NVDA, Lighthouse) siguen en `STATE.md`.
+- **Matiz comercial:** los portales son el canal, no el cliente. Los clientes son promotoras, inmobiliarias de lujo y estudios. La demo usa una vivienda **ficticia** y una marca propia; no imita ningún portal.
+- **Estado:** vigente.
+
+## D-019 · 2026-12-05 · HABITAT v0.1: maqueta en CSS 3D con sol aproximado, sin dependencias
+- **Elección:**
+  - Maqueta generada desde `house.js` (estancias y muros en metros) con planos CSS 3D.
+  - Sombras como polígonos (envolvente convexa) con `clip-path`.
+  - Sol con un modelo simplificado (40° N, 3 fechas, hora oficial).
+- **Motivo:** Fase 1 del roadmap, 0 KB de librerías y reutiliza lo aprendido en ART SPACE. `house.js` es la plantilla comercial: una vivienda nueva se monta sin tocar el código.
+- **Límite declarado en la página:** el sol es orientativo y no sustituye un estudio de soleamiento. No hay sombras entre volúmenes ni sobre fachadas, solo sobre la parcela.
+- **Alternativas:** Three.js + GLB desde Blender, con sombras reales → Fase 3. Se mantendrá `house.js` como fuente de datos.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

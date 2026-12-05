@@ -1,9 +1,11 @@
 # STATE.md
 
-**Última actualización:** 2026-12-05 · **Fase:** 1 (fundamentos) · **Proyecto activo:** PROJECT 001 — ART SPACE · **Rama:** `bootstrap/v1`
+**Última actualización:** 2026-12-05 · **Fase:** 1 (fundamentos) · **Proyecto activo:** PROJECT 003 — HABITAT (ART SPACE en pausa, D-018) · **Rama:** `bootstrap/v1`
 
 ## Siguiente acción
-➡️ **Activar GitHub Pages** (el fundador, en Settings → Pages; v0.6 lista) y que el fundador **escuche los 8 ambientes** y diga si alguno sobra o suena fuerte. Después: estudio del código (orden en su README) y **Sesión 001 — Git y GitHub**. Pendientes de calidad: NVDA, Lighthouse, Firefox/Safari.
+➡️ **HABITAT:** que el fundador pruebe la demo (`habitat-demo`, puerto 5501) y elija la siguiente pieza: investigación de mercado (5 competidores y precios), dossier comercial de una página o v0.2 de la demo. Pendientes de calidad de HABITAT: revisión PROOF, NVDA, Lighthouse, Firefox/Safari y un móvil real.
+
+**ART SPACE (en pausa):** activar GitHub Pages (el fundador, en Settings → Pages; v0.6 lista) y que el fundador **escuche los 8 ambientes** y diga si alguno sobra o suena fuerte. Después: estudio del código (orden en su README) y **Sesión 001 — Git y GitHub**. Pendientes de calidad: NVDA, Lighthouse, Firefox/Safari.
 
 ## Hecho (comprobado)
 - Repositorio público `daudad1999-art/gy` clonado en `C:\Users\User\Projects\gy`; rama `bootstrap/v1` subida a GitHub.
@@ -14,7 +16,13 @@
 - SCOUT: benchmark del estudio de referencia dverso → `07-inspiration/studios/dverso/` (2026-12-05).
 - ART SPACE · modo editorial → `08-portfolio/001-art-space/editorial/`: v0.1, v0.2 ("el día pasa"), v0.3 (sonido y aura por obra, mirar de cerca, plantilla `exhibition.js`), v0.4 (umbral, luz que responde, modo paseo), v0.5 (pasillo 3D, contemplación, pasos y eco, entrar paseando) y v0.6 (ventana al atardecer, paredes teñidas, haz de luz y polvo, materiales) (2026-12-05).
 
+- HABITAT · demo v0.1 "Casa Albar" → `08-portfolio/003-habitat/demo/`: maqueta CSS 3D, 3 vistas, sol por fecha y hora, sombras, horas de sol por estancia. Probada a 375/768/1280/1920 px, con teclado y formulario (2026-12-05).
+
 ## Pendiente
+- [ ] HABITAT: revisión PROOF, NVDA, Lighthouse, Firefox/Safari, móvil real.
+- [ ] HABITAT: investigación de mercado en `09-market-research/habitat/` (competidores: tours 360°, planos 3D, renders; precios).
+- [ ] HABITAT: dossier comercial de una página. **No contactar a nadie sin aprobación del fundador.**
+- [ ] HABITAT v0.2 (ideas): fecha libre, comparar dos horas, vistas guardadas por estancia, plano con cotas.
 - [x] ART SPACE · modo editorial V0.1 construido y probado en el navegador (2026-12-05): 375 px y 1280 px, teclado, foco, enlace `#obra`.
 - [x] ART SPACE v0.3: auditoría propia de accesibilidad (encabezados, nombres, alt, contraste, foco) y pruebas a 375/1440 px (2026-12-05).
 - [ ] ART SPACE: escuchar y ajustar los 8 ambientes (el fundador); NVDA; Lighthouse; Firefox/Safari.

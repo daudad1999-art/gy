@@ -74,3 +74,16 @@ Dentro de un contexto `preserve-3d`, el navegador ordena por profundidad real. U
 
 ## 2026-12-05 · Leer variables CSS desde JS en cada fotograma
 `getComputedStyle()` obliga al navegador a recalcular estilos: dentro de un bucle de animación es caro. Si la variable la escribió el propio JS con `element.style.setProperty`, se lee gratis con `element.style.getPropertyValue("--var")`. Regla: JS calcula y guarda; lo que JS escribió, JS lo lee de su propia copia.
+
+## 2026-12-05 · CSS 3D · Una maqueta de arquitectura con planos CSS
+Con la convención "plano del div = planta, +Z = altura":
+- Suelos: `translate3d(x, y, z)`.
+- Muros: `translate3d(x1, y1, z) rotateZ(ángulo del tramo) rotateX(90deg)` con `transform-origin: 0 0`. El alto del div se convierte en altura.
+- Cámara: `rotateX(inclinación) rotateZ(giro)` sobre el mundo. Con inclinación 0 se obtiene la planta cenital gratis.
+- Ocultar una planta: `opacity` en las caras (hojas), nunca en el grupo, porque `opacity < 1` en un `preserve-3d` lo aplana.
+
+**Aplicar:** HABITAT, cualquier escena "de cajas" (OBJECT LAB: embalaje).
+
+## 2026-12-05 · Geometría · Sombra de un bloque = envolvente convexa
+La sombra en el suelo de un prisma de huella rectangular y altura `h` es la envolvente convexa de la huella y de la huella desplazada `−dirSol · h / tan(altura)`. Ocho puntos, algoritmo de cadena monótona y un `clip-path: polygon()`.
+**Aplicar:** sombras baratas sin WebGL; también sirve para comprobar las sombras de Three.js en la Fase 3.

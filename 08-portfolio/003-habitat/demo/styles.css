@@ -1,0 +1,320 @@
+/*
+  HABITAT · demo "Casa Albar"
+
+  Idea firma: UNA MAQUETA BLANCA CON UN SOL QUE PUEDES MOVER.
+  app.js construye la maqueta en CSS 3D a partir de house.js y, con cada hora,
+  escribe variables CSS (cielo, luz de cada cara, sombras). El CSS solo pinta.
+*/
+
+/* 0. Tipografía (Fraunces, OFL: fonts/OFL.txt) -------------------------- */
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/fraunces-latin.woff2") format("woff2");
+  font-weight: 300 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 1. Tokens ------------------------------------------------------------ */
+:root {
+  --paper: #f3efe7;
+  --paper-2: #ebe5d9;
+  --ink: #1f1d1a;        /* 15:1 sobre papel */
+  --muted: #5d574e;      /* 6.4:1 */
+  --accent: #a4471f;     /* 5.5:1 — terracota */
+  --line: #d6cec0;
+
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --step-4: clamp(2.6rem, 2rem + 3vw, 4.5rem);
+
+  /* Escena: app.js cambia estos valores con la hora */
+  --sky-top: #cfdde3;
+  --sky-bottom: #f3ece0;
+  --shade: #5f6878;      /* color hacia el que se oscurecen las caras en sombra */
+  --sun-rgb: 255 196 120;
+  --shadow-a: 0.28;
+
+  /* Materiales de la maqueta */
+  --m-card: #fbf9f4;
+  --m-floor: #e8dfcf;
+  --m-wet: #dfe3e2;
+  --m-service: #e2dccf;
+  --m-outdoor: #d8cfbd;
+  --m-ground: #bcc3a2;
+  --m-water: #86b3b9;
+  --m-tree: #7f8c5c;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--step-0)/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.1; margin: 0 0 .6em; letter-spacing: -0.01em; }
+p { margin: 0 0 1em; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 20;
+  background: var(--ink); color: var(--paper); padding: .6rem 1rem; text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+.small { font-size: var(--step--1); color: var(--muted); }
+
+/* 2. Barra de demo y cabecera ------------------------------------------ */
+.demo-bar {
+  background: var(--ink); color: var(--paper);
+  font-size: var(--step--1); text-align: center; padding: .45rem 1rem;
+}
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem clamp(1rem, 3vw, 2rem);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.brand { font-weight: 600; letter-spacing: .14em; text-decoration: none; font-size: var(--step--1); }
+.brand span { font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.top ul { display: flex; gap: clamp(.75rem, 2vw, 1.5rem); list-style: none; margin: 0; padding: 0; font-size: var(--step--1); }
+.top nav a { text-decoration: none; padding: .25rem 0; }
+.top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* 3. Maquetación: escenario fijo a la izquierda, contenido a la derecha --- */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.stage { position: relative; padding: 0 0 1rem; background: var(--paper-2); }
+.content { padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem); max-width: 40rem; }
+.content:focus { outline: none; }
+
+@media (min-width: 1024px) {
+  .layout { grid-template-columns: minmax(0, 1.35fr) minmax(24rem, 1fr); }
+  .stage {
+    position: sticky; top: 3.1rem; height: calc(100svh - 3.1rem);
+    display: flex; flex-direction: column;
+  }
+  .stage__view { flex: 1; height: auto !important; }
+}
+
+/* 4. Escenario --------------------------------------------------------- */
+.stage__view {
+  position: relative; height: 62svh; min-height: 22rem;
+  overflow: hidden; touch-action: none; cursor: grab;
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+  transition: background-color .6s;
+}
+.stage__view.is-dragging { cursor: grabbing; }
+.stage__view:focus-visible { outline-offset: -4px; }
+.stage__hint { margin: .5rem 1rem 0; font-size: var(--step--1); color: var(--muted); }
+
+.scene {
+  position: absolute; inset: 0;
+  perspective: 2600px;
+  perspective-origin: 50% 35%;
+}
+/* El mundo: centro en el medio del escenario; cámara = inclinación + giro */
+.world {
+  position: absolute; left: 50%; top: 52%;
+  width: 0; height: 0;
+  transform-style: preserve-3d;
+  transform: scale(var(--s, 1)) rotateX(var(--tilt, 58deg)) rotateZ(var(--rot, -28deg)) translate3d(var(--cx, 0px), var(--cy, 0px), 0);
+  transition: transform .7s var(--ease);
+}
+.is-dragging .world { transition: none; }
+
+.grp { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transition: transform .7s var(--ease); }
+
+/* Cara genérica: plano posicionado por app.js con translate3d + giros */
+.f {
+  position: absolute; left: 0; top: 0;
+  transform-origin: 0 0;
+  background: color-mix(in oklab, var(--mat), var(--shade) calc((1 - var(--lit, 1)) * 100%));
+  transition: opacity .45s, height .6s var(--ease), background-color .3s;
+}
+.f--ground { --mat: var(--m-ground); }
+.f--deck { --mat: var(--m-outdoor); background-image: repeating-linear-gradient(90deg, transparent 0 19px, rgb(0 0 0 / .06) 19px 20px); }
+.f--path { --mat: var(--m-outdoor); }
+.f--water {
+  --mat: var(--m-water);
+  background-image: linear-gradient(135deg, rgb(255 255 255 / .35), transparent 60%);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / .7);
+}
+.f--pergola {
+  background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--m-card), var(--shade) calc((1 - var(--lit, 1)) * 100%)) 0 3px, transparent 3px 14px);
+}
+.f--roof { --mat: var(--m-card); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+.f--tree {
+  --mat: var(--m-tree); border-radius: 50%;
+  box-shadow: inset -6px -8px 14px rgb(0 0 0 / .18);
+}
+.f--trunk { --mat: #8a7a64; }
+
+/* Suelos de estancias */
+.f--room {
+  --mat: var(--m-floor);
+  display: grid; place-items: center;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .07);
+}
+.f--room[data-kind="wet"] { --mat: var(--m-wet); }
+.f--room[data-kind="service"] { --mat: var(--m-service); }
+.f--room[data-kind="outdoor"] { --mat: var(--m-outdoor); }
+.f--room::after { /* mancha de sol que entra por las ventanas */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at var(--sun-at, 50% 50%), rgb(var(--sun-rgb) / .75), transparent 70%);
+  opacity: 0; transition: opacity .4s;
+}
+.f--room.is-sunlit::after { opacity: var(--sun-k, .8); }
+.f--room.is-selected { box-shadow: inset 0 0 0 3px var(--accent); }
+.f--room.is-selected::before {
+  content: ""; position: absolute; inset: 0; background: rgb(164 71 31 / .14);
+}
+.f--room span {
+  position: relative; z-index: 1;
+  font: 600 9px/1.1 var(--sans); letter-spacing: .02em; color: #4a443b;
+  text-align: center; padding: 2px; pointer-events: none;
+}
+.is-night .f--room:not([data-kind="outdoor"]) { --mat: #f0c98f; }
+
+/* Muros */
+.f--wall { --mat: var(--m-card); height: var(--wh); box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .12); }
+.f--int { --mat: #f3f0ea; }
+.f--glass {
+  background: linear-gradient(to top, rgb(150 190 205 / .55), rgb(205 225 232 / .35));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6);
+}
+.is-night .f--glass { background: rgb(255 205 130 / .7); }
+.f--rail { height: 20px; background: rgb(255 255 255 / .35); box-shadow: inset 0 -2px 0 rgb(0 0 0 / .25), inset 0 2px 0 rgb(255 255 255 / .8); }
+
+/* Sombras proyectadas (polígonos con clip-path) */
+.f--shadow { background: rgb(28 32 46 / var(--shadow-a)); pointer-events: none; transition: none; }
+.f--shadow.is-soft { background: rgb(28 32 46 / calc(var(--shadow-a) * .45)); }
+
+/* Plantas ocultas (se elevan y desvanecen) */
+.grp.is-hidden { pointer-events: none; }
+.grp.is-hidden .f { opacity: 0; }
+.f--roof.is-off, .f--pergola.is-off { opacity: 0; }
+
+/* Rótulo de estancia seleccionada y brújula */
+.stage__label {
+  position: absolute; left: 1rem; bottom: 1rem; margin: 0; max-width: calc(100% - 7rem);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  padding: .5rem .75rem; font-size: var(--step--1); border-left: 3px solid var(--accent);
+}
+.stage__label:empty { display: none; }
+.compass { position: absolute; right: 1rem; top: 1rem; width: 4.25rem; height: 4.25rem; }
+.compass__ring { fill: color-mix(in srgb, var(--paper) 85%, transparent); stroke: var(--line); }
+.compass__n { fill: var(--ink); }
+.compass__label { font: 600 13px var(--sans); fill: var(--ink); }
+.compass__sun { fill: rgb(var(--sun-rgb)); stroke: var(--accent); stroke-width: 2; }
+#compass-rot { transition: transform .7s var(--ease); }
+
+/* 5. Controles --------------------------------------------------------- */
+.controls { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: end; padding: .75rem 1rem 0; }
+.seg { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0; }
+.seg legend { font-size: var(--step--1); color: var(--muted); padding: 0; margin-bottom: .25rem; width: 100%; }
+.seg button, .rotate button {
+  border: 1px solid var(--ink); background: transparent; padding: .45rem .8rem; min-height: 2.5rem;
+  cursor: pointer; font-size: var(--step--1);
+}
+.seg button + button { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
+.seg--wide { margin: 1.25rem 0 1rem; }
+.rotate { display: flex; gap: .4rem; }
+.rotate button { min-width: 2.75rem; font-size: 1.1rem; line-height: 1; }
+
+.hour { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-items: center; }
+.hour label { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); }
+.hour output { font: 400 var(--step-2)/1 var(--serif); color: var(--ink); margin-left: .5rem; font-variant-numeric: tabular-nums; }
+.hour input { width: 100%; accent-color: var(--accent); min-height: 2.5rem; }
+
+.btn, .btn-ghost {
+  border: 1px solid var(--ink); padding: .65rem 1.1rem; cursor: pointer; min-height: 2.75rem;
+}
+.btn { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--accent); border-color: var(--accent); }
+.btn-ghost { background: transparent; font-size: var(--step--1); }
+.btn-ghost[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* 6. Contenido --------------------------------------------------------- */
+.hero { padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hero h1 { font-size: var(--step-4); margin-bottom: .3em; }
+.lede { font-size: var(--step-1); line-height: 1.45; }
+.price { font: 400 var(--step-2)/1 var(--serif); margin: 1.25rem 0; }
+.facts, .spec { margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 1rem; }
+.facts dt, .spec dt { font-size: var(--step--1); color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; }
+
+.block { padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
+.block h2 { font-size: var(--step-2); }
+.sun-readout { min-height: 3.2em; margin-top: 1rem; }
+.sun-readout strong { font-weight: 600; }
+
+.spec div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.spec dd { margin: 0; }
+@media (max-width: 30rem) { .spec div { grid-template-columns: 1fr; gap: .1rem; } }
+
+/* Lista de estancias */
+.rooms__floor { font: 600 var(--step--1)/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1.5rem 0 .5rem; }
+.rooms__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.room-btn {
+  display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; width: 100%;
+  text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  padding: .8rem .5rem .8rem .75rem; cursor: pointer; border-left: 3px solid transparent;
+}
+.room-btn:hover { background: var(--paper-2); }
+.room-btn[aria-pressed="true"] { border-left-color: var(--accent); background: var(--paper-2); }
+.room-btn__name { font-weight: 600; }
+.room-btn__m2 { font-variant-numeric: tabular-nums; }
+.room-btn__meta, .room-btn__note { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); }
+.room-btn__note { display: none; color: var(--ink); }
+.room-btn[aria-pressed="true"] .room-btn__note { display: block; }
+.sun-badge { color: var(--accent); font-weight: 600; }
+
+.block--pro { background: var(--paper-2); margin: 2.5rem calc(-1 * clamp(1rem, 4vw, 3rem)); padding: 2.5rem clamp(1rem, 4vw, 3rem); border: 0; }
+.ticks { padding-left: 1.1rem; margin: 0; }
+.ticks li { margin: .3rem 0; }
+
+/* Formulario */
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+.field select { width: 100%; min-width: 0; }
+.field label { font-size: var(--step--1); font-weight: 600; }
+.field input, .field select, .field textarea {
+  border: 1px solid var(--muted); background: #fffdf9; padding: .65rem .75rem; min-height: 2.75rem; border-radius: 0;
+}
+.field [aria-invalid="true"] { border-color: var(--accent); border-width: 2px; }
+.form .btn { justify-self: start; }
+.form__status { min-height: 1.5em; margin: 0; }
+
+.foot { padding: 2rem 0 3rem; font-size: var(--step--1); color: var(--muted); }
+
+/* 7. Movimiento reducido ------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .world, .grp, .f, #compass-rot, .f--room::after { transition: none !important; }
+}
+
+@media (max-width: 40rem) {
+  .top nav { display: none; }
+}

@@ -52,3 +52,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** haz de luz con polvo en suspensión (`canvas`, 80 motas, 30 fps, se pausa fuera del pasillo, con la pestaña oculta y con movimiento reducido).
 - **feat:** materiales: yeso, paneles y zócalo, vetas del parquet (ruido SVG) y reflejo de las obras en el suelo.
 - **docs:** D-017, una lección, README v0.6.
+
+## 2026-12-05 — HABITAT · demo v0.1 "Casa Albar"
+- **chore:** HABITAT pasa a proyecto activo; ART SPACE en pausa (D-018).
+- **docs:** `08-portfolio/003-habitat/SPEC.md` y `README.md` (brief, mercado, propuesta comercial).
+- **feat:** demo `003-habitat/demo/`: maqueta CSS 3D generada desde `house.js`, vistas Maqueta, Exterior y Planta, giro con arrastre, botones y teclado, sol aproximado (3 fechas y hora), sombras en la parcela, horas de sol por estancia, noche, ficha técnica y formulario de demostración.
+- **chore:** vista previa `habitat-demo` (puerto 5501) en `.claude/launch.json`.
+- **docs:** D-018, D-019 y dos lecciones (maqueta CSS 3D, sombra por envolvente convexa).

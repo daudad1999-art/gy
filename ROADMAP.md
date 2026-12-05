@@ -21,9 +21,9 @@ Hito de control al final de cada fase: si los fundamentos no están claros, se r
 Técnicas del benchmark que entran en cada fase: [LEARNING-ROADMAP.md](07-inspiration/studios/dverso/LEARNING-ROADMAP.md).
 
 ## Medio plazo — 3 a 12 meses (Nivel 2: Estudio creativo)
-1. ART SPACE terminado (en curso durante los 90 días).
+1. ART SPACE terminado (en pausa desde el 2026-12-05, D-018).
 2. PROJECT 002 — OBJECT LAB, con KURA como caso de estudio.
-3. PROJECT 003 — HABITAT.
+3. PROJECT 003 — HABITAT (**activo desde el 2026-12-05**: demo v0.1; objetivo, ofrecerlo a promotoras e inmobiliarias que publican en portales).
 4. PROJECT 004 — GASTRO EXPERIENCE (ventaja propia: experiencia en gastronomía).
 5. Web de portfolio y primeros clientes.
 
