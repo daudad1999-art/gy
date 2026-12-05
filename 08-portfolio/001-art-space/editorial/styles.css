@@ -632,14 +632,29 @@ main:focus,
   -webkit-box-reflect: Chrome, Edge y Safari; en Firefox simplemente no hay reflejo.
 */
 .is-corridor .work__frame {
+  /* Discreto: la madera encerada es mate, así que el reflejo es tenue y se apaga pronto */
   -webkit-box-reflect: below calc(var(--eye) * 2 - var(--work-w) * var(--r, 0.75))
-    linear-gradient(transparent 50%, rgb(0 0 0 / 0.2));
+    linear-gradient(transparent 58%, rgb(0 0 0 / 0.13));
+  /*
+    Sombras de contacto. La luz baja del lucernario, así que la sombra cae
+    hacia abajo y pegada al cuadro: un canto oscuro (el grosor del bastidor),
+    una sombra corta y nítida y otra larga y muy difusa.
+  */
+  box-shadow:
+    0 0 0 1px rgb(45 30 18 / 0.32),
+    0 3px 4px -1px rgb(35 22 12 / 0.3),
+    0 28px 42px -24px rgb(35 22 12 / 0.5);
 }
-.is-corridor .work { --work-w: min(56vw, 640px); }
-.is-corridor .work--portrait { --work-w: min(32vw, 380px); }
+
+/*
+  Escala de las obras: el ancho real (size en exhibition.js) decide su tamaño,
+  comprimido con una raíz cuadrada (app.js) para que la estampa de Hokusai
+  (38 cm) siga siendo legible junto al lienzo de Seurat (3 m).
+*/
+.is-corridor .work { --work-w: calc(var(--scale, 1) * min(30vw, 380px)); }
+.is-corridor .work--portrait { --scale: 0.8; } /* si la obra no trae tamaño */
 @media (max-width: 48rem) {
-  .is-corridor .work { --work-w: 78vw; }
-  .is-corridor .work--portrait { --work-w: 58vw; }
+  .is-corridor .work { --work-w: clamp(42vw, calc(var(--scale, 1) * 62vw), 88vw); }
 }
 .corridor > * { position: absolute; display: block; }
 
@@ -654,30 +669,53 @@ main:focus,
 /*
   Suelo de tablas. Capas, de arriba abajo:
   1. Resplandor de la obra más cercana (app.js: --glow-x/y/rgb/a).
-  2. Mancha de luz de la ventana del fondo (fija: está "lejos").
-  3. Juntas transversales y longitudinales de las tablas (avanzan con --cam).
-  4. Vetas de la madera: ruido SVG estirado a lo largo de las tablas.
-  5. Luz general de la tarde y color de la madera.
+  2. Brillo de la ventana: una estela estrecha que viene del fondo, como el
+     reflejo de una ventana en un suelo encerado (mate, así que difuso).
+  3. Oclusión ambiental: el suelo se oscurece un poco junto a las paredes.
+  4. Tablas (SVG): siete tablas de tonos distintos con las juntas de los
+     extremos desfasadas, como un parquet real (avanzan con --cam).
+  5. Vetas de la madera: ruido SVG estirado a lo largo de las tablas.
+  6. Luz general de la tarde y color de la madera.
 */
-.corridor__floor {
+.corridor__floor,
+.corridor__ceiling {
   left: calc(50% - var(--half));
   top: calc(44% + var(--eye));
   width: calc(var(--half) * 2);
   height: var(--len);
   transform-origin: 50% 0;
   transform: translateZ(700px) rotateX(-90deg);
-  background:
-    radial-gradient(ellipse 34% 700px at var(--glow-x, 50%) var(--glow-y, -2000px), rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 70%),
-    radial-gradient(ellipse 26% 900px at 50% 4300px, rgb(var(--sky-low, 255 196 128) / 0.5), transparent 70%),
-    repeating-linear-gradient(to bottom, transparent 0 498px, rgb(70 45 25 / 0.1) 498px 500px),
-    repeating-linear-gradient(to right, transparent 0 46px, rgb(70 45 25 / 0.16) 46px 48px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='960'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.004' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.12  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    linear-gradient(rgb(var(--light-rgb) / 0.22), rgb(var(--light-rgb) / 0.22)),
-    #c7aa86;
-  background-size: auto, auto, auto, auto, 240px 960px, auto, auto;
-  background-position: 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 0;
   -webkit-mask-image: linear-gradient(to bottom, #000 12%, transparent 88%);
   mask-image: linear-gradient(to bottom, #000 12%, transparent 88%);
+}
+.corridor__floor {
+  background:
+    radial-gradient(ellipse 34% 700px at var(--glow-x, 50%) var(--glow-y, -2000px), rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 70%),
+    radial-gradient(ellipse 9% 2600px at 50% 5200px, rgb(var(--sky-low, 255 196 128) / 0.42), transparent 72%),
+    linear-gradient(to right, rgb(50 30 15 / 0.26), transparent 7% 93%, rgb(50 30 15 / 0.26)),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='336' height='720'><g fill='rgb(90,55,25)'><rect x='0' width='48' height='720' fill-opacity='.07'/><rect x='96' width='48' height='720' fill-opacity='.11'/><rect x='192' width='48' height='720' fill-opacity='.03'/><rect x='240' width='48' height='720' fill-opacity='.09'/></g><rect x='48' width='48' height='720' fill='rgb(255,240,215)' fill-opacity='.06'/><rect x='288' width='48' height='720' fill='rgb(255,240,215)' fill-opacity='.04'/><g fill='rgb(60,38,20)' fill-opacity='.2'><rect x='0' y='0' width='48' height='2'/><rect x='48' y='260' width='48' height='2'/><rect x='96' y='520' width='48' height='2'/><rect x='144' y='130' width='48' height='2'/><rect x='192' y='390' width='48' height='2'/><rect x='240' y='650' width='48' height='2'/><rect x='288' y='210' width='48' height='2'/></g><g fill='rgb(70,45,25)' fill-opacity='.17'><rect x='46' width='2' height='720'/><rect x='94' width='2' height='720'/><rect x='142' width='2' height='720'/><rect x='190' width='2' height='720'/><rect x='238' width='2' height='720'/><rect x='286' width='2' height='720'/><rect x='334' width='2' height='720'/></g></svg>"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='960'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.004' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.12  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(rgb(var(--light-rgb) / 0.2), rgb(var(--light-rgb) / 0.2)),
+    #c4a580;
+  background-size: auto, auto, auto, 336px 720px, 240px 960px, auto, auto;
+  background-position: 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 calc(var(--cam, 0) * -1px), 0 0, 0 0;
+}
+
+/*
+  Techo con lucernario: una franja de cielo a lo largo del pasillo deja
+  caer la luz natural que ilumina las paredes desde arriba. Vigas cada
+  1000 px (una por obra). Más oscuro que las paredes: recibe menos luz.
+*/
+.corridor__ceiling {
+  top: calc(44% + var(--eye) - var(--wall-h));
+  background:
+    linear-gradient(to right, transparent calc(50% - 92px), rgb(255 251 242 / 0.9) calc(50% - 58px) calc(50% + 58px), transparent calc(50% + 92px)),
+    linear-gradient(to right, transparent calc(50% - 150px), rgb(var(--sky-low, 238 230 212) / 0.45) 50%, transparent calc(50% + 150px)),
+    repeating-linear-gradient(to bottom, transparent 0 940px, rgb(60 45 30 / 0.1) 940px 1000px),
+    linear-gradient(to right, rgb(50 35 20 / 0.2), transparent 9% 91%, rgb(50 35 20 / 0.2)),
+    linear-gradient(rgb(70 55 40 / 0.1), rgb(70 55 40 / 0.1)),
+    rgb(var(--wall-rgb));
+  background-position: 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 0, 0 0;
 }
 
 /*
@@ -695,21 +733,27 @@ main:focus,
   height: var(--wall-h);
   transform-origin: 0 50%;
   transform: translateZ(700px) rotateY(90deg);
+  /* Bañado de pared: un abanico de luz que baja del lucernario sobre cada obra.
+     Se repite cada 2000 px (las obras alternan de pared) y avanza con --cam */
+  --wash: radial-gradient(ellipse 34% 78% at 50% 0, rgb(var(--light-rgb) / 0.42), rgb(var(--light-rgb) / 0.12) 55%, transparent 80%);
   background:
     radial-gradient(ellipse 520px 60% at var(--glow-x, -2000px) 46%, rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 72%),
-    linear-gradient(to top, rgb(60 45 30 / 0.35) 0 12px, transparent 12px),
-    repeating-linear-gradient(to right, transparent 0 996px, rgb(40 25 10 / 0.12) 996px 1000px),
+    var(--wash),
+    linear-gradient(to bottom, rgb(50 35 20 / 0.16), transparent 70px),
+    linear-gradient(to top, rgb(60 45 30 / 0.35) 0 12px, rgb(50 35 20 / 0.14) 12px, transparent 90px),
+    repeating-linear-gradient(to right, transparent 0 996px, rgb(40 25 10 / 0.1) 996px 1000px),
     linear-gradient(to right, rgb(60 40 20 / 0.16), rgb(60 40 20 / 0.03) 55%),
-    linear-gradient(to bottom, rgb(var(--light-rgb) / 0.12), transparent 60%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.22 -0.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
     rgb(var(--wall-rgb));
-  background-size: auto, auto, auto, auto, auto, 300px 300px, auto;
-  background-position: 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0;
+  background-size: auto, 2000px 100%, auto, auto, auto, auto, 300px 300px, auto;
+  background-repeat: no-repeat, repeat-x, no-repeat, no-repeat, repeat, no-repeat, repeat, no-repeat;
+  background-position: 0 0, calc(var(--wash-x) - var(--cam, 0) * 1px) 0, 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0;
   -webkit-mask-image: linear-gradient(to right, #000 8%, transparent 90%);
   mask-image: linear-gradient(to right, #000 8%, transparent 90%);
 }
-.corridor__wall--left { left: calc(50% - var(--half)); }
-.corridor__wall--right { left: calc(50% + var(--half)); }
+/* Centro del abanico = posición de las obras de esa pared: 1700 px − 1000 px (media baldosa) en la izquierda; 2700 − 1000 en la derecha */
+.corridor__wall--left { left: calc(50% - var(--half)); --wash-x: 700px; }
+.corridor__wall--right { left: calc(50% + var(--half)); --wash-x: 1700px; }
 
 /* Las obras: app.js calcula su posición y giro en cada fotograma */
 .is-corridor .gallery {
@@ -724,24 +768,45 @@ main:focus,
   position: absolute;
   left: 50%;
   top: 44%;
-  width: min(56vw, 640px);
+  width: var(--work-w);
   display: block;
   will-change: transform, opacity;
 }
-.is-corridor .work--portrait { width: min(32vw, 380px); }
-@media (max-width: 48rem) {
-  .is-corridor .work { width: 78vw; }
-  .is-corridor .work--portrait { width: 58vw; }
-}
 .js.is-corridor .gallery .work .work__frame { filter: none; transform: none; }
-.is-corridor .work__caption {
+
+/*
+  Cartela de sala: una tarjeta clara colgada bajo la obra, en su mismo plano
+  (gira con ella). Texto alineado a la izquierda, jerarquía editorial:
+  número en versalitas → título en Fraunces → autor y fecha → acción.
+  El fondo propio garantiza el contraste AA aunque detrás esté el suelo.
+*/
+.is-walking.is-corridor .gallery .work .work__caption {
   position: absolute;
   top: 100%;
-  left: -20%;
-  right: -20%;
-  padding-top: 1.1rem;
+  left: 50%;
+  width: min(23rem, 86vw);
+  margin-top: 1.6rem;
+  padding: 0.85rem 1.1rem 0.95rem;
+  translate: -50% 0;
+  text-align: left;
+  background: rgb(var(--wall-rgb) / 0.95);
+  box-shadow: 0 0 0 1px rgb(45 30 18 / 0.08), 0 6px 14px -8px rgb(35 22 12 / 0.35);
 }
-.is-corridor .work__number { font-size: var(--step-0); }
+.is-corridor .work__number {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-style: normal;
+  letter-spacing: 0.16em;
+}
+.is-corridor .work__title {
+  margin-top: 0.3rem;
+  font-weight: 380;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.is-corridor .work__meta { margin-top: 0.3rem; font-size: var(--step--1); letter-spacing: 0.01em; }
+.is-walking.is-corridor .work .work__cta { justify-content: flex-start; margin-top: 0.7rem; font-size: 0.72rem; }
 
 /* 7e. Detenerse ante la obra ---------------------------------------------- */
 .work__note { display: none; }
@@ -755,16 +820,36 @@ main:focus,
 }
 .is-walking .work.is-focus .work__meta,
 .is-walking .work.is-focus .work__cta { display: none; }
-/* Foco sobre la obra */
-.is-walking .work.is-focus .work__frame {
+/* Foco sobre la obra (paseo sencillo) */
+.is-walking:not(.is-corridor) .work.is-focus .work__frame {
   box-shadow:
     0 0 0 1px rgb(255 240 220 / 0.5),
     0 30px 120px rgb(var(--light-rgb) / 0.6);
 }
-/* La sala se oscurece alrededor: en el pasillo, suelo, paredes y las demás obras */
-.is-contemplating .corridor > *,
-.is-contemplating .corridor__end { filter: brightness(0.38); }
+/*
+  En el pasillo, la sala se oscurece con una sola capa (el velo) que queda
+  por debajo de las obras: como un foco de teatro, deja un óvalo de luz en
+  la obra y un charco tenue en el suelo. El haz y el polvo quedan por encima,
+  así que la luz de la ventana sigue viéndose en la penumbra.
+*/
+.corridor__veil { display: none; }
+.is-corridor .corridor__veil {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 24% 9% at 50% 86%, rgb(255 236 205 / 0.1), transparent 70%),
+    radial-gradient(ellipse min(34vw, 420px) 40% at 50% 44%, rgb(14 10 7 / 0.3), rgb(14 10 7 / 0.84) 100%);
+}
+.is-contemplating .corridor__veil { opacity: 1; }
 .is-contemplating.is-corridor .work:not(.is-focus) .work__frame { filter: brightness(0.3); }
+/* La cartela se vuelve oscura con la sala */
+.is-contemplating.is-corridor .gallery .work.is-focus .work__caption {
+  background: rgb(21 19 15 / 0.6);
+  box-shadow: 0 0 0 1px rgb(255 240 220 / 0.08);
+}
 /* En el paseo sencillo, una capa oscura detrás de la obra */
 body::after {
   content: "";
@@ -782,9 +867,9 @@ body::after {
 .is-contemplating .work.is-focus .work__number { color: var(--room-muted); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .corridor > *,
-  .corridor__end,
+  .corridor__veil { transition: opacity 1.6s var(--ease-light); }
   .is-corridor .work__frame { transition: filter 1.2s var(--ease-light); }
+  .is-corridor .work__caption { transition: background-color 1.2s var(--ease-light), color 1.2s var(--ease-light); }
   .is-walking .work__frame { transition: filter 1.2s var(--ease-light), box-shadow 1.2s var(--ease-light); }
   body::after { transition: opacity 1.2s var(--ease-light), visibility 1.2s; }
   .is-walking .work.is-focus .work__note { animation: fade-up 1s var(--ease-out) both; }

@@ -152,6 +152,20 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Alternativas:** SunCalc (BSD-2, Agafonkin), con una precisión parecida → descartada por no añadir dependencias en la Fase 1 y por el valor de aprendizaje. Se puede usar como segunda referencia en las pruebas.
 - **Estado:** vigente.
 
+## D-022 · 2026-12-05 · Refinamiento visual del pasillo (Creative Refinement V0.2)
+- **Encargo del fundador:** subir la calidad visual (luz, materiales, sombras, reflejos, escala, tipografía, cámara y contemplación) sin reconstruir la escena.
+- **Elección:**
+  - Luz cenital natural: techo con lucernario y bañado de pared, en vez de más efectos.
+  - Escala por tamaño real comprimida con √ancho.
+  - Cartela con fondo propio.
+  - Cámara amortiguada por tiempo (τ = 170 ms).
+  - Velo único para la contemplación.
+- **Descartado:**
+  - Desenfoque de profundidad: `filter: blur` en planos grandes es caro con 6 GB de VRAM.
+  - Viñeta permanente y movimiento de cabeza: no tienen función clara (lista VISION).
+- **Motivo:** cada cambio responde a la luz física de la sala (de arriba y del fondo) y no añade peso de descarga. El rendimiento mejora: el modo contemplación ya no repinta los planos con `filter`.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

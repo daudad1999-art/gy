@@ -5,7 +5,7 @@
 ## Siguiente acción
 ➡️ **HABITAT:** posicionamiento decidido (D-020): **estudios de arquitectura** como prioridad (variante "proyecto") e **inmobiliarias de lujo con villa singular** como segunda línea (variante "venta"). Siguiente: el fundador hace **3 conversaciones** (2 estudios y 1 inmobiliaria) con `09-market-research/habitat/GUION-ESTUDIOS.md`. **Cálculo solar real hecho** (`demo/sun.js`, 31/31 frente a timeanddate, D-021). Siguiente pieza técnica, cuando lleguen las conversaciones: aleros y vuelos en `house.js`, con su sombra. Diferenciar el aspecto de la demo antes de enseñarla fuera. Pendientes de calidad de HABITAT: revisión PROOF, NVDA, Lighthouse, Firefox/Safari y un móvil real.
 
-**ART SPACE (en pausa):** activar GitHub Pages (el fundador, en Settings → Pages; v0.6 lista) y que el fundador **escuche los 8 ambientes** y diga si alguno sobra o suena fuerte. Después: estudio del código (orden en su README) y **Sesión 001 — Git y GitHub**. Pendientes de calidad: NVDA, Lighthouse, Firefox/Safari.
+**ART SPACE (en pausa):** activar GitHub Pages (el fundador, en Settings → Pages; v0.7 lista) y que el fundador **escuche los 8 ambientes** y diga si alguno sobra o suena fuerte. Después: estudio del código (orden en su README) y **Sesión 001 — Git y GitHub**. Pendientes de calidad: NVDA, Lighthouse, Firefox/Safari.
 
 ## Hecho (comprobado)
 - Repositorio público `daudad1999-art/gy` clonado en `C:\Users\User\Projects\gy`; rama `bootstrap/v1` subida a GitHub.
@@ -14,7 +14,7 @@
 - Sistema de memoria, estructura de carpetas, roadmap de 90 días, especificación de ART SPACE y Sesión 001.
 - SCOUT: tendencias de Higgsfield → `06-ai-workflows/higgsfield/TRENDS-2026-12.md` (2026-12-04).
 - SCOUT: benchmark del estudio de referencia dverso → `07-inspiration/studios/dverso/` (2026-12-05).
-- ART SPACE · modo editorial → `08-portfolio/001-art-space/editorial/`: v0.1, v0.2 ("el día pasa"), v0.3 (sonido y aura por obra, mirar de cerca, plantilla `exhibition.js`), v0.4 (umbral, luz que responde, modo paseo), v0.5 (pasillo 3D, contemplación, pasos y eco, entrar paseando) y v0.6 (ventana al atardecer, paredes teñidas, haz de luz y polvo, materiales) (2026-12-05).
+- ART SPACE · modo editorial → `08-portfolio/001-art-space/editorial/`: v0.1, v0.2 ("el día pasa"), v0.3 (sonido y aura por obra, mirar de cerca, plantilla `exhibition.js`), v0.4 (umbral, luz que responde, modo paseo), v0.5 (pasillo 3D, contemplación, pasos y eco, entrar paseando), v0.6 (ventana al atardecer, paredes teñidas, haz de luz y polvo, materiales) y v0.7 (refinamiento visual: luz cenital, materiales, escala real, cartelas, cámara con inercia, contemplación) (2026-12-05).
 
 - HABITAT · demo v0.1 "Casa Albar" → `08-portfolio/003-habitat/demo/`: maqueta CSS 3D, 3 vistas, sol por fecha y hora, sombras, horas de sol por estancia. Probada a 375/768/1280/1920 px, con teclado y formulario (2026-12-05).
 
@@ -28,6 +28,7 @@
 - [x] ART SPACE · modo editorial V0.1 construido y probado en el navegador (2026-12-05): 375 px y 1280 px, teclado, foco, enlace `#obra`.
 - [x] ART SPACE v0.3: auditoría propia de accesibilidad (encabezados, nombres, alt, contraste, foco) y pruebas a 375/1440 px (2026-12-05).
 - [ ] ART SPACE: escuchar y ajustar los 8 ambientes (el fundador); NVDA; Lighthouse; Firefox/Safari.
+- [ ] ART SPACE v0.7: medir la fluidez real (60 fps) en el HP OMEN y en un móvil; comparar antes/después en la web publicada. Componente reutilizable en `02-ui-components/css-3d-corridor/`.
 - [ ] ART SPACE: imágenes locales en la plantilla (cuando haya un encargo real) y versión sin JavaScript (Fase 3, con build).
 - Herramienta nueva: `tools/serve.ps1` (servidor local sin instalar nada) y `.claude/launch.json` para la vista previa.
 - [ ] `origin/main` tiene un commit propio (`3f479d1 Initial commit`, solo `README.md`). Al fusionar `bootstrap/v1` en `main` habrá un **conflicto en README.md** → ejercicio de la Sesión 002.

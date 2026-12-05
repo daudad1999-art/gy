@@ -98,3 +98,9 @@ HABITAT v0.1 se construyó antes de buscar competidores. Después apareció Medi
 - Un "fallo" puede estar en la definición, no en el cálculo. Con el sol bajo el horizonte, cada fuente aplica la refracción de forma distinta. Lo comprobamos razonando aparte: la puesta coincidía y el sol baja unos 10° por hora.
 
 **Aplicar:** cualquier cálculo físico o financiero que el cliente vaya a creerse (soleamiento, cuotas, consumos).
+
+## 2026-12-05 · Amortiguado exponencial por tiempo (cámara con inercia)
+`x += (destino − x) · (1 − e^(−dt/τ))` llega igual a 30, 60 o 144 fps porque depende del tiempo, no de los fotogramas. τ es el "peso": 170 ms da una cámara que sigue al dedo sin sentirse lenta. El bucle se pide solo mientras falta camino (`return moving`), así que en reposo no consume nada.
+
+## 2026-12-05 · Oscurecer una escena: una capa, no un filtro por elemento
+`filter: brightness()` sobre planos grandes obliga a volver a pintarlos en cada cambio. Una sola capa semitransparente encima, animando solo su `opacity` (que la GPU compone sin repintar), da el mismo resultado. Además, con un degradado radial se convierte en un foco.

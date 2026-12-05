@@ -91,6 +91,9 @@
     img.height = work.image.height;
     img.style.setProperty("--ratio", work.image.width + " / " + work.image.height);
     item.style.setProperty("--r", (work.image.height / work.image.width).toFixed(4)); // alto/ancho, para el reflejo
+    // Escala en el pasillo: raíz cuadrada del ancho real en metros. Respeta el
+    // orden de tamaños (Seurat > Monet > Hokusai) sin que lo pequeño desaparezca.
+    if (work.size) item.style.setProperty("--scale", clamp(Math.sqrt(work.size[1] / 100), 0.62, 1.75).toFixed(3));
     img.loading = index < 2 ? "eager" : "lazy";
     img.decoding = "async";
     frame.append(img);
@@ -215,6 +218,20 @@
   let lastCam = 0;
   let travel = 0;       // distancia caminada desde el último paso (sonido)
 
+  /*
+    Cámara con inercia: el scroll fija el destino (camTarget) y la cámara lo
+    alcanza con un amortiguado exponencial que depende del tiempo, no de los
+    fotogramas: k = 1 − e^(−dt/τ). Así la rueda del ratón, que avanza a
+    saltos, se convierte en un paseo continuo a 60 fps o a 144 fps.
+    pull: acercamiento lento a la obra al detenerse ante ella (0 → 1).
+  */
+  const CAM_TAU = 170;   // ms: cuanto más alto, más "peso" tiene la cámara
+  const PULL_TAU = 900;  // ms: el acercamiento al contemplar es más lento
+  const PULL = 90;       // px que te acercas a la obra al contemplarla
+  let camTarget = 0;
+  let camTime = 0;
+  let pull = 0;
+
   // u: tramos de pasillo hasta el punto de mirar (−: viene; +: ya pasó)
   const workDistance = (index) => (cam - ((index + 1) * SPACING - VIEW)) / SPACING;
   const smoothstep = (t) => t * t * (3 - 2 * t);
@@ -231,8 +248,19 @@
   const floor = document.querySelector(".corridor__floor");
   const WALL_START = 700; // los planos empiezan 700 px por delante de la cámara (styles.css 7d)
 
-  function placeWorks() {
-    cam = corridorProgress() * works.length * SPACING;
+  // Devuelve true mientras la cámara (o el acercamiento) siga en movimiento
+  function placeWorks(now) {
+    camTarget = corridorProgress() * works.length * SPACING;
+    const dt = camTime ? Math.min(now - camTime, 100) : 16.7;
+    camTime = now;
+    cam += (camTarget - cam) * (1 - Math.exp(-dt / CAM_TAU));
+    if (Math.abs(camTarget - cam) < 0.3) cam = camTarget;
+    const pullTarget = focused >= 0 ? 1 : 0;
+    pull += (pullTarget - pull) * (1 - Math.exp(-dt / PULL_TAU));
+    if (Math.abs(pullTarget - pull) < 0.002) pull = pullTarget;
+    const moving = cam !== camTarget || pull !== pullTarget;
+    if (!moving) camTime = 0;
+
     root.style.setProperty("--cam", cam.toFixed(1));
     // Cuánto te has acercado al fondo: la ventana crece un poco
     root.style.setProperty("--approach", (cam / (works.length * SPACING)).toFixed(4));
@@ -270,10 +298,11 @@
     }
 
     Array.from(gallery.children).forEach((item, index) => {
-      const z = cam - (index + 1) * SPACING;     // respecto a la cámara
+      const near = index === pulled ? pull : 0;
+      const z = cam - (index + 1) * SPACING + PULL * smoothstep(near); // respecto a la cámara
       const u = workDistance(index);
       const side = index % 2 === 0 ? -1 : 1;     // pares a la izquierda
-      const onWall = smoothstep(clamp(Math.abs(u) * 1.3, 0, 1)); // 0 = te mira, 1 = en la pared
+      const onWall = smoothstep(clamp(Math.abs(u) * 1.3, 0, 1)) * (1 - near); // 0 = te mira, 1 = en la pared
       const x = side * (wall - 60) * onWall;
       const angle = -side * 78 * onWall;
       // Aparece desde la penumbra del fondo y desaparece al pasar a tu lado
@@ -293,6 +322,7 @@
       travel = 0;
       if (!viewer.open) Ambience.step();
     }
+    return moving;
   }
 
   function clearPlacement() {
@@ -395,12 +425,14 @@
   const STILL_MS = 2200;
   let stillTimer = 0;
   let focused = -1;
+  let pulled = -1; // última obra contemplada: se aleja suavemente al reanudar el paseo
 
   function endContemplation() {
     if (focused < 0) return;
     gallery.children[focused].classList.remove("is-focus");
     root.classList.remove("is-contemplating");
     focused = -1;
+    requestDay(); // la obra vuelve a su sitio con suavidad
   }
 
   function watchStillness(offsets) {
@@ -413,9 +445,10 @@
     if (Math.abs(offsets[index]) > 0.15 || viewer.open) return;
     stillTimer = setTimeout(() => {
       if (!walking || viewer.open || focused === index) return;
-      focused = index;
+      focused = pulled = index;
       gallery.children[index].classList.add("is-focus");
       root.classList.add("is-contemplating");
+      requestDay(); // empieza el acercamiento
     }, STILL_MS);
   }
 
@@ -425,13 +458,14 @@
       const target = ((index + 1) * SPACING - VIEW) / (works.length * SPACING);
       const range = stage.offsetHeight - window.innerHeight;
       window.scrollTo({ top: stage.offsetTop + target * range, behavior: "auto" });
-      lastCam = cam = target * works.length * SPACING; // saltar no cuenta como pasos
+      lastCam = cam = camTarget = target * works.length * SPACING; // saltar: sin pasos ni inercia
+      camTime = 0;
     } else {
       gallery.children[index].scrollIntoView({ block: "center" });
     }
   }
 
-  function updateDay() {
+  function updateDay(now) {
     ticking = false;
     const max = root.scrollHeight - window.innerHeight;
     const p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
@@ -445,8 +479,9 @@
     const wall = mix(a.wall, b.wall, t).map(Math.round);
     let light = mix(a.light, b.light, t);
 
+    // Mientras la cámara se desliza, pedimos otro fotograma
+    if (corridor && placeWorks(typeof now === "number" ? now : performance.now())) requestDay();
     // Cada obra tiñe un poco la luz cuando está cerca del centro de la pantalla
-    if (corridor) placeWorks();
     const near = nearestWork();
     if (walking) watchStillness(near.offsets);
     if (near.strength > 0) light = mix(light, near.aura, AURA_MIX * near.strength);

@@ -17,6 +17,7 @@
    - `details`: abre la imagen, busca 2–3 detalles y anota su posición en % (x desde la izquierda, y desde arriba). Un `zoom` de 2,5–4 funciona bien.
    - `ambience`: elige uno de los 8 ambientes (`sea`, `surf`, `rain`, `park`, `vibrato`, `room`, `field`, `pond`).
    - `aura`: un color tomado de la obra, en RGB.
+   - `size`: tamaño real [alto, ancho] en cm, de la ficha del museo. Decide la escala de la obra en el pasillo.
 4. **Ajusta `hours` y `light`** si la exposición cuenta otro momento del día (`sky` es el cielo de la ventana del pasillo). Por ejemplo, de 07:00 a 11:00, con un sol que sube de derecha a izquierda.
 5. **Edita los textos `EDITAR` de `index.html`.**
 6. **Prueba con el servidor local** (`tools/serve.ps1`) y repasa la lista de calidad del README.

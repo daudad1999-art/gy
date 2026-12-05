@@ -1,8 +1,17 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.6)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.7)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.7 — refinamiento visual**
+- **Arquitectura y luz natural.** El pasillo tiene techo con lucernario: una franja de cielo que baña de luz cada obra desde arriba (un abanico de luz en la pared, desplazado con el paseo). Hay penumbra en las uniones de suelo, techo y paredes (oclusión ambiental).
+- **Materiales.** El parquet tiene tablas de tonos distintos y juntas desfasadas. El suelo refleja la ventana con una estela difusa, como la madera encerada.
+- **Sombras y reflejos.** Cada cuadro tiene canto, sombra de contacto y penumbra hacia abajo, coherentes con la luz cenital. El reflejo en el suelo es más tenue.
+- **Escala real.** El tamaño de cada obra sale de sus medidas reales (`size` en `exhibition.js`, de la API del museo): el Seurat de 3 m domina; el Hokusai de 38 cm es íntimo.
+- **Cartela de sala.** Bajo cada obra hay una tarjeta con jerarquía editorial (número, título en Fraunces, autor y fecha). Tiene fondo propio para mantener el contraste AA.
+- **Cámara con inercia.** El scroll marca el destino y la cámara lo alcanza con suavidad (amortiguado exponencial por tiempo). La rueda del ratón ya no avanza a saltos.
+- **Contemplación como un foco de teatro.** Al detenerte, la obra se acerca despacio, la sala cae en penumbra con un óvalo de luz sobre el cuadro, y el haz de la ventana sigue visible. Ahora es una sola capa, más barata que filtrar cada plano.
 
 **Novedades de la v0.6 — un fondo más sensible**
 - **Ventana al atardecer.** Al fondo del pasillo hay una ventana en arco. Su cielo cambia con la hora: azul de tarde a las 16:00, naranja a las 18:00 y violeta a las 20:30, y el sol baja por ella. Crece a medida que te acercas.
@@ -104,6 +113,7 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - [x] v0.5 · Pasillo probado a 780 y 375 px, sin desbordamiento. El visor se abre desde el pasillo y al cerrarlo vuelves delante de la obra. Al tabular hasta una obra, caminas hasta ella. Al desactivar el paseo, todo vuelve al diseño normal. Sin errores en la consola.
 - [x] v0.5 · Contemplación: el texto pasa a claro sobre la sala oscurecida (contraste ≥ 8:1).
 - [x] v0.6 · Fondo probado a 780 y 375 px: el cielo de la ventana cambia con la hora (16:00 → 20:30), las paredes toman el aura de la obra cercana, el polvo se dibuja en el haz y no hay errores en la consola. **Pendiente de verificar:** fluidez real en el PC y en el móvil (la vista previa no sirve para medirla, E-009).
+- [x] v0.7 · Probado a 1280 y 375 px: techo, bañado de pared y cartelas visibles; contemplación con acercamiento (la obra pasa de z −220 a −130); cámara con inercia (un salto de 400 px se completa en ~1 s); visor, paseo on/off y caminar con el teclado siguen funcionando; contraste de la cartela ≥ 4,8:1; sin desbordamiento a 375 px; sin errores en la consola. **Pendiente de verificar:** fluidez real a 60 fps en el HP OMEN y en un móvil.
 - [ ] Pendiente: fluidez real del pasillo en el equipo de referencia y en un móvil modesto (el panel de pruebas va a 1 fps, ver E-009). Escuchar los pasos y el eco.
 - [ ] Pendiente: probar en un móvil real la inclinación (Android sin permiso; iPhone pide permiso al entrar).
 - [ ] Mejora posible: en móvil los botones de abajo quedan como iconos (el nombre sigue disponible para lectores de pantalla); valorar si se entienden.

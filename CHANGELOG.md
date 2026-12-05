@@ -73,3 +73,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** la demo usa la ubicación de `house.js` (`location`, `northOffset`), atajos de fecha (21 dic, 21 mar, 21 jun) y cualquier día del año. Las horas de sol por estancia se calculan para la fecha elegida.
 - **test:** `demo/sun-test.html`: 31/31 comprobaciones frente a timeanddate.com (Madrid, 2026).
 - **docs:** D-021 y una lección sobre validar contra una fuente externa.
+
+## 2026-12-05 — ART SPACE · "Luz de tarde" v0.7 (refinamiento visual)
+- **feat:** techo con lucernario, bañado de luz cenital sobre cada obra y oclusión ambiental en las uniones.
+- **feat:** parquet con tablas de tonos distintos y juntas desfasadas; estela de la ventana en el suelo; reflejo de las obras más tenue.
+- **feat:** sombras de contacto coherentes con la luz cenital; escala de cada obra según su tamaño real (`size`, API del Instituto de Arte de Chicago, CC0).
+- **feat:** cartela de sala con jerarquía editorial y contraste AA; cámara con inercia; contemplación con acercamiento lento y velo de foco (sustituye el `filter` sobre los planos).
+- **docs:** D-022, dos lecciones, README v0.7, componente `02-ui-components/css-3d-corridor/`.

@@ -43,6 +43,7 @@ window.EXHIBITION = {
       slug          identificador para el enlace directo (#slug), sin espacios
       title, originalTitle, artist, date, medium, origin, credit
       museumId      número de la obra en el museo (para museumUrl)
+      size          tamaño real, [alto, ancho] en cm (sin marco). Da la escala en el pasillo
       ambience      sonido de sala: sea, surf, rain, park, vibrato, room, field, pond
       aura          tinte de luz propio de la obra (RGB)
       details       "Mirar de cerca": x, y en % de la imagen; zoom = aumento
@@ -61,6 +62,7 @@ window.EXHIBITION = {
       origin: "Japón",
       credit: "Clarence Buckingham Collection",
       museumId: 24645,
+      size: [25.4, 37.6],
       // Mirar de cerca: x, y en % de la imagen; zoom = aumento
       details: [
         { x: 46, y: 29, zoom: 3, label: "Las garras de la ola", note: "La espuma termina en dedos que se cierran sobre las barcas. Es el blanco del papel, sin pintar." },
@@ -88,6 +90,7 @@ window.EXHIBITION = {
       origin: "Francia",
       credit: "Mr. and Mrs. Lewis Larned Coburn Memorial Collection",
       museumId: 14598,
+      size: [75.8, 102.5],
       // Mirar de cerca: x, y en % de la imagen; zoom = aumento
       details: [
         { x: 20, y: 73, zoom: 3, label: "Pescadores en la orilla", note: "Unas pocas pinceladas bastan para las figuras: Monet pinta la escena, no los retratos." },
@@ -115,6 +118,7 @@ window.EXHIBITION = {
       origin: "Francia",
       credit: "Charles H. and Mary F. S. Worcester Collection",
       museumId: 20684,
+      size: [212.2, 276.2],
       // Mirar de cerca: x, y en % de la imagen; zoom = aumento
       details: [
         { x: 20, y: 87, zoom: 3, label: "El adoquín mojado", note: "Cada piedra tiene un pequeño brillo arriba: así se pinta una calle mojada sin pintar el agua." },
@@ -142,6 +146,7 @@ window.EXHIBITION = {
       origin: "Francia",
       credit: "Helen Birch Bartlett Memorial Collection",
       museumId: 27992,
+      size: [207.5, 308.1],
       // Mirar de cerca: x, y en % de la imagen; zoom = aumento
       details: [
         { x: 75, y: 82, zoom: 4, label: "El mono", note: "De cerca la escena se deshace en puntos; a distancia, el ojo los mezcla y aparece el animal." },
@@ -169,6 +174,7 @@ window.EXHIBITION = {
       origin: "Países Bajos",
       credit: "Joseph Winterbotham Collection",
       museumId: 80607,
+      size: [41, 32.5],
       // Mirar de cerca: x, y en % de la imagen; zoom = aumento
       details: [
         { x: 34, y: 37, zoom: 3, label: "La mirada", note: "Verde en los ojos, rojo en los párpados: colores opuestos uno junto a otro para que vibren." },
@@ -196,6 +202,7 @@ window.EXHIBITION = {
       origin: "Países Bajos",
       credit: "Helen Birch Bartlett Memorial Collection",
       museumId: 28560,
+      size: [73.6, 92.3],
       // Mirar de cerca: x, y en % de la imagen; zoom = aumento
       details: [
         { x: 31, y: 14, zoom: 3, label: "La ventana", note: "La única entrada de luz exterior, y aun así es un verde plano, sin sol." },
@@ -223,6 +230,7 @@ window.EXHIBITION = {
       origin: "Francia",
       credit: "Gift of Arthur M. Wood, Sr. in memory of Pauline Palmer Wood",
       museumId: 64818,
+      size: [60, 100.5],
       // Mirar de cerca: x, y en % de la imagen; zoom = aumento
       details: [
         { x: 83, y: 40, zoom: 3, label: "El borde encendido", note: "El sol bajo enciende solo el contorno del almiar: una línea naranja entre la sombra y el cielo." },
@@ -250,6 +258,7 @@ window.EXHIBITION = {
       origin: "Francia",
       credit: "Mr. and Mrs. Martin A. Ryerson Collection",
       museumId: 16568,
+      size: [89.9, 94.1],
       // Mirar de cerca: x, y en % de la imagen; zoom = aumento
       details: [
         { x: 60, y: 75, zoom: 3.5, label: "Una flor", note: "Dos o tres toques de rosa y blanco sobre el verde. No hay dibujo: solo color." },
