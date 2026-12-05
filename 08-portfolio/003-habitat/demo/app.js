@@ -37,6 +37,7 @@
     date: `${YEAR}-03-21`, // AAAA-MM-DD en la zona horaria del proyecto
     hour: 11,
     selected: null,
+    note: null, // nota "Por qué así" activa
   };
 
   /* ------------------------------------------------------------------ */
@@ -441,10 +442,71 @@
 
   function updateLabel() {
     const r = roomById[state.selected];
-    $("#stage-label").textContent = r
-      ? `${r.name} · ${r.m2} m² · sol ${r.ranges} (${dateLabel(state.date)})`
-      : "";
+    const n = noteById[state.note];
+    const roomTxt = r ? `${r.name} · ${r.m2} m² · sol ${r.ranges} (${dateLabel(state.date)})` : "";
+    $("#stage-label").textContent = n ? `Por qué así: ${n.title} — ${fmt(state.hour)}, ${dateLabel(state.date)}` : roomTxt;
   }
+
+  /* ------------------------------------------------------------------ */
+  /* 5b. "Por qué así": notas del proyecto, comprobadas con el cálculo   */
+  /* ------------------------------------------------------------------ */
+  const NOTES = H.notes || [];
+  const noteById = Object.fromEntries(NOTES.map((n) => [n.id, n]));
+
+  // ¿Dice la verdad la nota? Compara "expect" con el cálculo del sol en ese momento
+  function checkNote(n) {
+    const room = roomById[n.room];
+    if (!n.expect || !room) return null;
+    const k = roomSun(room, sunAt(`${YEAR}-${n.date}`, n.hour));
+    return (k > 0) === n.expect.sun;
+  }
+
+  function renderNotes() {
+    const ol = $("#notes");
+    if (!ol) return;
+    ol.innerHTML = "";
+    for (const n of NOTES) {
+      const room = roomById[n.room];
+      const ok = checkNote(n);
+      if (ok === false) console.warn(`[HABITAT] La nota "${n.id}" no coincide con el cálculo del sol.`);
+      const li = document.createElement("li");
+      li.className = "note";
+      li.dataset.note = n.id;
+      li.innerHTML = `
+        <h3>${n.title}</h3>
+        <p>${n.text}</p>
+        <p class="note__meta">${dateLabel(`${YEAR}-${n.date}`)} · ${fmt(n.hour)}${room ? " · " + room.name : ""}</p>
+        ${ok === null ? "" : `<p class="note__check ${ok ? "is-ok" : "is-ko"}">${ok
+          ? "✓ El cálculo del sol lo confirma."
+          : "⚠ El cálculo del sol no lo confirma: revisar la nota o el proyecto."}</p>`}
+        <button type="button" class="btn-ghost" data-go-note="${n.id}" aria-pressed="false">Verlo en la maqueta</button>`;
+      ol.appendChild(li);
+    }
+  }
+
+  function goToNote(id) {
+    const n = noteById[id];
+    if (!n) return;
+    stop();
+    setDate(`${YEAR}-${n.date}`, { keepNote: true });
+    state.hour = n.hour;
+    hour.value = n.hour;
+    if (n.room) select(n.room);
+    setView(n.view || "maqueta");
+    state.note = id;
+    markNote();
+    applySun();
+    if (innerWidth < 1024) view.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+
+  function markNote() {
+    $$(".note").forEach((li) => {
+      const on = li.dataset.note === state.note;
+      li.classList.toggle("is-active", on);
+      li.querySelector("[data-go-note]").setAttribute("aria-pressed", String(on));
+    });
+  }
+  const clearNote = () => { if (state.note) { state.note = null; markNote(); updateLabel(); } };
 
   /* ------------------------------------------------------------------ */
   /* 6. Cámara y vistas                                                 */
@@ -512,7 +574,7 @@
     if (!drag) return;
     if (drag.moved < 4) {
       const room = drag.target.closest && drag.target.closest("[data-room]");
-      if (room) select(room.dataset.room, { fromStage: true });
+      if (room) { clearNote(); select(room.dataset.room, { fromStage: true }); }
     }
     view.classList.remove("is-dragging");
     drag = null;
@@ -535,8 +597,9 @@
 
   // Fecha: atajos (21 dic, 21 mar, 21 jun) o cualquier día
   const dateInput = $("#date");
-  function setDate(d) {
+  function setDate(d, { keepNote = false } = {}) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    if (!keepNote) clearNote();
     state.date = d;
     dateInput.value = d;
     $$("[data-preset]").forEach((x) => x.setAttribute("aria-pressed", String(d.slice(5) === x.dataset.preset)));
@@ -551,7 +614,7 @@
   $$("#compass-rot path, #compass-rot text").forEach((el) => el.setAttribute("transform", `rotate(${-(H.northOffset || 0)})`));
 
   const hour = $("#hour");
-  hour.addEventListener("input", () => { state.hour = Number(hour.value); applySun(); });
+  hour.addEventListener("input", () => { clearNote(); state.hour = Number(hour.value); applySun(); });
 
   // Reproducir el día: avanza ~1,5 h por segundo hasta las 23:00
   const play = $("#play");
@@ -568,6 +631,7 @@
   function stop() { cancelAnimationFrame(raf); raf = 0; last = 0; play.setAttribute("aria-pressed", "false"); play.textContent = "Reproducir el día"; }
   play.addEventListener("click", () => {
     if (raf) return stop();
+    clearNote();
     if (state.hour >= 22.9) state.hour = 6;
     play.setAttribute("aria-pressed", "true");
     play.textContent = "Pausar";
@@ -577,6 +641,7 @@
   $("#rooms").addEventListener("click", (e) => {
     const b = e.target.closest(".room-btn");
     if (!b) return;
+    clearNote();
     select(b.dataset.room);
     // En pantallas estrechas la maqueta no está a la vista: llevarla a la vista
     if (innerWidth < 1024) view.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
@@ -602,6 +667,11 @@
   /* 8. Arranque                                                        */
   /* ------------------------------------------------------------------ */
   renderRooms();
+  renderNotes();
+  $("#notes").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-go-note]");
+    if (b) goToNote(b.dataset.goNote);
+  });
   applyCamera();
   applySun();
   fit();

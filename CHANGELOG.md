@@ -87,3 +87,8 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** la lectura dice qué estancias están "protegidas por aleros o pérgola" en ese momento; la lista marca "a la sombra del alero".
 - **fix:** "Escalera y despensa" no tenía hueco al norte aunque la ficha lo decía; el ventanal sur se divide entre el salón y la cocina.
 - **docs:** D-022 y dos lecciones (derivar en vez de duplicar; VSA).
+
+## 2026-12-06 — HABITAT · notas "Por qué así"
+- **feat:** sección "Por qué así" con 5 notas del arquitecto definidas en `house.js` (`notes`). "Verlo en la maqueta" lleva a su fecha, hora, vista, nivel y estancia, y la etiqueta de la maqueta muestra la nota activa.
+- **feat:** el cálculo del sol comprueba cada nota y la página muestra si se cumple.
+- **docs:** D-023, README, SPEC y una lección.

@@ -112,3 +112,7 @@ Las listas `windows: ["N", "S"]` de cada estancia repetían información que ya 
 ## 2026-12-06 · Arquitectura · Ángulo de sombra vertical (VSA)
 Para saber si un alero protege un hueco: `tan VSA = tan(altura del sol) / cos(γ)`, con γ el ángulo horizontal entre el sol y la normal de la fachada. La sombra del alero llega hasta `z_alero − vuelo · tan VSA`. Es la herramienta clásica de los arquitectos (transportador de sombras) y en código son tres líneas.
 **Aplicar:** HABITAT (aleros, lamas, pérgolas); argumento de venta para estudios.
+
+## 2026-12-06 · Producto · Que el texto se compruebe a sí mismo
+Una nota de venta ("la pérgola corta el sol de verano") es una afirmación sobre la geometría. Si la página la comprueba con el mismo cálculo que dibuja la maqueta, cambiar un alero o una fecha no puede dejar el texto diciendo algo falso sin que nadie se entere.
+**Aplicar:** todo texto de HABITAT que hable de sol, vistas o medidas lleva su `expect` y se verifica al cargar la página.

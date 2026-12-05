@@ -179,6 +179,17 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Límites:** no hay sombras de aleros ni de pérgola en el suelo exterior; no se proyecta la mancha de sol dentro de la estancia; no hay sombras arrojadas entre volúmenes sobre los huecos (la planta alta sobre la terraza, los árboles).
 - **Estado:** vigente.
 
+## D-023 · 2026-12-06 · Notas "Por qué así" comprobadas por el cálculo
+- **Contexto:** la variante "proyecto" (D-020) necesita que el estudio explique sus decisiones. Un texto suelto puede afirmar algo que la geometría no cumple.
+- **Elección:**
+  - Las notas van en `house.js` (`notes`). Cada una tiene estancia, fecha, hora, vista y `expect: { sun }`.
+  - Van en una sección propia, "Por qué así", con un botón "Verlo en la maqueta" que lleva al momento exacto. Mover la hora o la fecha suelta la nota.
+  - La página comprueba cada nota con `roomSunInfo` y muestra "✓ El cálculo del sol lo confirma" o un aviso visible.
+- **Descartado:** notas emergentes al llegar a una fecha y hora, como proponía la SPEC. Aparecen sin aviso y no se ven si no se mueve el control. Una lista además es más accesible.
+- **Comprobado (2026-12-06):** las 5 notas de Casa Albar coinciden con el cálculo y la navegación funciona a 1280 y 375 px.
+- **Aviso:** este archivo tiene dos entradas numeradas D-022 (ART SPACE y HABITAT). Se mantienen así para no romper referencias; la D-022 de HABITAT es la del 2026-12-06.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

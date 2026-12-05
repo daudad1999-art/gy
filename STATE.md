@@ -1,9 +1,9 @@
 # STATE.md
 
-**Última actualización:** 2026-12-05 · **Fase:** 1 (fundamentos) · **Proyecto activo:** PROJECT 003 — HABITAT (ART SPACE en pausa, D-018) · **Rama:** `bootstrap/v1`
+**Última actualización:** 2026-12-06 · **Fase:** 1 (fundamentos) · **Proyecto activo:** PROJECT 003 — HABITAT (ART SPACE en pausa, D-018) · **Rama:** `bootstrap/v1`
 
 ## Siguiente acción
-➡️ **HABITAT:** posicionamiento decidido (D-020): **estudios de arquitectura** como prioridad (variante "proyecto") e **inmobiliarias de lujo con villa singular** como segunda línea (variante "venta"). Siguiente: el fundador hace **3 conversaciones** (2 estudios y 1 inmobiliaria) con `09-market-research/habitat/GUION-ESTUDIOS.md`. **Cálculo solar real hecho** (`demo/sun.js`, 31/31 frente a timeanddate, D-021). **Aleros y huecos reales hechos** (D-022). Siguiente pieza técnica: notas del arquitecto ("por qué así"), comparar dos momentos y la variante "proyecto" frente a "venta". Diferenciar el aspecto de la demo antes de enseñarla fuera. Pendientes de calidad de HABITAT: revisión PROOF, NVDA, Lighthouse, Firefox/Safari y un móvil real.
+➡️ **HABITAT:** posicionamiento decidido (D-020): **estudios de arquitectura** como prioridad (variante "proyecto") e **inmobiliarias de lujo con villa singular** como segunda línea (variante "venta"). Siguiente: el fundador hace **3 conversaciones** (2 estudios y 1 inmobiliaria) con `09-market-research/habitat/GUION-ESTUDIOS.md`. **Cálculo solar real hecho** (`demo/sun.js`, 31/31 frente a timeanddate, D-021). **Aleros y huecos reales hechos** (D-022). **Notas "Por qué así" hechas** (D-023, 5/5 confirmadas por el cálculo). Siguiente pieza técnica: comparar dos momentos y la variante "proyecto" frente a "venta". Diferenciar el aspecto de la demo antes de enseñarla fuera. Pendientes de calidad de HABITAT: revisión PROOF, NVDA, Lighthouse, Firefox/Safari y un móvil real.
 
 **ART SPACE (en pausa):** activar GitHub Pages (el fundador, en Settings → Pages; v0.7 lista) y que el fundador **escuche los 8 ambientes** y diga si alguno sobra o suena fuerte. Después: estudio del código (orden en su README) y **Sesión 001 — Git y GitHub**. Pendientes de calidad: NVDA, Lighthouse, Firefox/Safari.
 

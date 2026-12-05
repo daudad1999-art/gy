@@ -281,6 +281,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .spec dd { margin: 0; }
 @media (max-width: 30rem) { .spec div { grid-template-columns: 1fr; gap: .1rem; } }
 
+/* Por qué así */
+.notes { list-style: none; margin: 1.25rem 0 0; padding: 0; counter-reset: note; }
+.note { counter-increment: note; position: relative; padding: 1rem 0 1rem 2.6rem; border-top: 1px solid var(--line); }
+.note::before {
+  content: counter(note); position: absolute; left: 0; top: 1.05rem;
+  font: 400 var(--step-1)/1 var(--serif); color: var(--accent);
+}
+.note h3 { font: 400 var(--step-1)/1.25 var(--serif); margin: 0 0 .35rem; }
+.note p { margin: 0 0 .6rem; }
+.note__meta { font-size: var(--step--1); color: var(--muted); margin: 0 0 .6rem; }
+.note__check { font-size: var(--step--1); margin: 0 0 .6rem; }
+.note__check.is-ok { color: #2d6a3a; }   /* 5.9:1 sobre papel */
+.note__check.is-ko { color: var(--accent); font-weight: 600; }
+.note.is-active { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--accent); }
+.note .btn-ghost { padding: .45rem .9rem; min-height: 2.5rem; }
+
 /* Lista de estancias */
 .rooms__floor { font: 600 var(--step--1)/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1.5rem 0 .5rem; }
 .rooms__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }

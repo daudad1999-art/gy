@@ -123,6 +123,28 @@ window.HOUSE = {
     trees: [[-3, 2, 4.5], [21, 15, 5], [-3, 17, 4], [21.5, 4, 4.5], [17.5, 21, 5.5], [5, -3, 4]]
   },
 
+  // "Por qué así": decisiones del proyecto explicadas al cliente.
+  // Cada nota lleva a un momento (date "MM-DD", hour decimal) y a una estancia.
+  // "expect" es lo que la nota AFIRMA sobre el sol: la página lo comprueba con el
+  // cálculo y avisa si no se cumple (sun: true = entra sol directo; false = no entra).
+  notes: [
+    { id: "pergola-invierno", title: "La pérgola deja pasar el sol de invierno",
+      text: "En diciembre el sol va bajo y pasa por debajo de las lamas: llega hasta el fondo del salón y lo calienta sin gastar energía.",
+      room: "salon", date: "12-21", hour: 13.25, view: "maqueta", expect: { sun: true } },
+    { id: "pergola-verano", title: "…y corta el de verano",
+      text: "En junio, a mediodía, el sol está casi encima de la casa. Las lamas de la pérgola, de 3,5 m de fondo, lo frenan antes de que toque el ventanal: el salón se queda en sombra.",
+      room: "salon", date: "06-21", hour: 14.25, view: "exterior", expect: { sun: false } },
+    { id: "voladizo-cocina", title: "Un voladizo de 1,2 m sobre la cocina",
+      text: "Es más corto que la pérgola a propósito: la cocina todavía recibe sol a mediodía en marzo, cuando aún apetece, y deja de recibirlo con el sol alto del verano.",
+      room: "cocina", date: "03-21", hour: 13.25, view: "maqueta", expect: { sun: true } },
+    { id: "estudio-manana", title: "El estudio, con luz de mañana",
+      text: "La ventana al este recoge el primer sol del día incluso en invierno. Por la tarde, a la hora de pantallas, ya no deslumbra.",
+      room: "estudio", date: "12-21", hour: 9.5, view: "maqueta", expect: { sun: true } },
+    { id: "dorm3-norte", title: "Un dormitorio al norte, a propósito",
+      text: "Luz estable y sin sol directo en las mañanas de verano: el dormitorio más fresco de la casa.",
+      room: "dorm3", date: "06-21", hour: 10, view: "maqueta", expect: { sun: false } }
+  ],
+
   // Bloques que proyectan sombra: huella y altura total (m)
   shadowCasters: [
     { x: 0, y: 0, w: 18, d: 10, h: 3.2 },
