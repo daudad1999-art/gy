@@ -12,7 +12,7 @@
 - Sistema de memoria, estructura de carpetas, roadmap de 90 días, especificación de ART SPACE y Sesión 001.
 - SCOUT: tendencias de Higgsfield → `06-ai-workflows/higgsfield/TRENDS-2026-12.md` (2026-12-04).
 - SCOUT: benchmark del estudio de referencia dverso → `07-inspiration/studios/dverso/` (2026-12-05).
-- ART SPACE · modo editorial → `08-portfolio/001-art-space/editorial/`: v0.1, v0.2 ("el día pasa") y v0.3 (sonido y aura por obra, mirar de cerca, plantilla `exhibition.js`) , v0.4 (umbral, luz que responde, modo paseo) y v0.5 (pasillo 3D, contemplación, pasos y eco, entrar paseando) (2026-12-05).
+- ART SPACE · modo editorial → `08-portfolio/001-art-space/editorial/`: v0.1, v0.2 ("el día pasa"), v0.3 (sonido y aura por obra, mirar de cerca, plantilla `exhibition.js`), v0.4 (umbral, luz que responde, modo paseo) y v0.5 (pasillo 3D, contemplación, pasos y eco, entrar paseando) (2026-12-05).
 
 ## Pendiente
 - [x] ART SPACE · modo editorial V0.1 construido y probado en el navegador (2026-12-05): 375 px y 1280 px, teclado, foco, enlace `#obra`.
