@@ -68,7 +68,7 @@ y abrir `http://localhost:5501/`.
 ### Material comercial (`comercial/`, 2026-12-06)
 | Archivo | Qué es | ¿Se envía? |
 |---|---|---|
-| `dossier.html` + `captura-demo.jpg` | Dossier A4 para estudios, **sin precios**. Huecos `[ ]` para contacto y enlace. PDF: Imprimir → Guardar como PDF, márgenes "Ninguno", gráficos de fondo. | Sí, **después** de la conversación |
+| `dossier.html` + `captura-demo.jpg` | Dossier A4 para estudios, **sin precios**. Huecos `[ ]` para contacto y enlace (demo: https://daudad1999-art.github.io/gy/habitat/). PDF: Imprimir → Guardar como PDF, márgenes "Ninguno", gráficos de fondo. | Sí, **después** de la conversación |
 | `MENSAJES.md` | Borradores: estudio en frío, estudio por un conocido, inmobiliaria, recordatorio y seguimiento. | Los envía el fundador |
 | `PRECIOS.md` | Paquetes de partida 🔵 (Esencial 1.200 €, Proyecto 2.400 €, Villa 1.900 €) y de dónde salen. | **No**, interno |
 

@@ -64,7 +64,7 @@ Aquí sí van el dossier (`dossier.html` → PDF) y el enlace a la demo. Sigue s
 >
 > Muchas gracias por el rato de hoy. Me llevo sobre todo [una cosa concreta que dijeron].
 >
-> Te dejo la demo para que la explores con calma: [enlace a la demo]. Es una casa ficticia (Casa Albar); con un proyecto vuestro, la maqueta, los materiales y las notas serían las vuestras. Te adjunto también un resumen de una página.
+> Te dejo la demo para que la explores con calma: https://daudad1999-art.github.io/gy/habitat/. Es una casa ficticia (Casa Albar); con un proyecto vuestro, la maqueta, los materiales y las notas serían las vuestras. Te adjunto también un resumen de una página.
 >
 > Si en algún proyecto próximo te encaja probarlo, me encantaría hacerlo con vosotros.
 >
@@ -74,7 +74,7 @@ Aquí sí van el dossier (`dossier.html` → PDF) y el enlace a la demo. Sigue s
 ---
 
 ## Antes de enviar (lista del fundador)
-- [ ] La demo tiene un enlace propio. Hoy solo funciona en local; publicarla (por ejemplo, en GitHub Pages) necesita tu permiso.
+- [x] La demo tiene enlace propio: https://daudad1999-art.github.io/gy/habitat/ (2026-12-06).
 - [ ] Rellenar contacto y enlace en `dossier.html` y guardar el PDF (Imprimir → Guardar como PDF, márgenes "Ninguno", gráficos de fondo activados).
 - [ ] Personalizar una frase por destinatario con algo comprobado.
 - [ ] Rellenar la ficha del guion el mismo día de cada conversación.

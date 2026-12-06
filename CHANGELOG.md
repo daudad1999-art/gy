@@ -123,3 +123,6 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** enlaces directos a un momento (`?view=…&hour=…&date=…&rot=…`) y modo captura `?shot` (sin transiciones ni brújula).
 - **refactor:** la cámara WebGL usa una vista rígida y lleva la escala a la proyección; luz con menos relleno para que las sombras contrasten.
 - **chore:** vista previa `habitat-comercial` (puerto 5502).
+
+## 2026-12-06 — HABITAT · demo publicada (D-028)
+- **chore:** rama `gh-pages` solo con la demo; publicada en https://daudad1999-art.github.io/gy/habitat/. `bootstrap/v1` sigue sin subir.

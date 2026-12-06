@@ -247,3 +247,12 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 **Por qué Three.js y no WebGL a mano:** sombras, PBR y gestión de texturas son semanas de trabajo; Three.js es el estándar (12 M descargas semanales), con licencia MIT y activo.
 **Alternativas descartadas:** CDN en tiempo de ejecución (depender de un tercero en la demo de un cliente); Babylon.js (más pesado); un modelo GLB (exige Blender: Fase 2).
 **Coste:** unos 1.600 draw calls (una caja por pieza de muro y montante). Va a 60 fps en el navegador de pruebas; en un móvil real está sin medir. Mejora pendiente: fusionar geometrías por material.
+
+## D-028 · 2026-12-06 · Publicar la demo de HABITAT desde una rama `gh-pages` aparte
+**Contexto:** el fundador autoriza publicar la demo ("Sí, publícala") para tener un enlace que enviar. El repositorio es público y `bootstrap/v1` ya contiene `comercial/PRECIOS.md` (precios internos) y `MENSAJES.md`, que no deben ser públicos.
+**Decisión:**
+- Rama huérfana `gh-pages` (sin historia común) con **solo** la copia de `demo/` en `habitat/`, un `index.html` que redirige a `habitat/`, `.nojekyll` y un README. `bootstrap/v1` **no se sube**.
+- Se sirve desde la raíz de `gh-pages`: https://daudad1999-art.github.io/gy/habitat/. Si ART SPACE se publica después, irá a otra carpeta (`art-space/`) en la misma rama.
+- Para actualizar: copiar `demo/` sobre `habitat/` en esa rama, hacer commit y subir (con permiso).
+**Alternativas descartadas:** publicar `bootstrap/v1` o `main` con Pages (expone los documentos internos); Netlify o Vercel (otra cuenta y otro servicio sin necesidad).
+**Pendiente:** mover lo interno (`comercial/PRECIOS.md`, `MENSAJES.md`) fuera del repositorio público, o hacer el repositorio privado, **antes** del próximo push de `bootstrap/v1`. Lo decide el fundador.
