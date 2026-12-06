@@ -116,3 +116,7 @@ Para saber si un alero protege un hueco: `tan VSA = tan(altura del sol) / cos(γ
 ## 2026-12-06 · Producto · Que el texto se compruebe a sí mismo
 Una nota de venta ("la pérgola corta el sol de verano") es una afirmación sobre la geometría. Si la página la comprueba con el mismo cálculo que dibuja la maqueta, cambiar un alero o una fecha no puede dejar el texto diciendo algo falso sin que nadie se entere.
 **Aplicar:** todo texto de HABITAT que hable de sol, vistas o medidas lleva su `expect` y se verifica al cargar la página.
+
+## 2026-12-06 · Rendimiento · No repintar lo que no cambia
+Al reproducir el día se escribía `--lit` en las 224 caras en cada fotograma. Con sombras difuminadas (`box-shadow` con blur) cada escritura obliga a repintar: 38 fps. Redondear la luz a escalones de 0,02 (no se nota) y escribirla solo si cambia la deja en 60 fps. Para medirlo, desactivar cada efecto con una hoja de estilo inyectada y comparar los fps: así se ve qué cuesta.
+**Aplicar:** cualquier animación dirigida por variables CSS (HABITAT, ART SPACE): cuantizar y comparar con el valor anterior antes de escribir.

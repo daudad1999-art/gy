@@ -92,3 +92,11 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** sección "Por qué así" con 5 notas del arquitecto definidas en `house.js` (`notes`). "Verlo en la maqueta" lleva a su fecha, hora, vista, nivel y estancia, y la etiqueta de la maqueta muestra la nota activa.
 - **feat:** el cálculo del sol comprueba cada nota y la página muestra si se cumple.
 - **docs:** D-023, README, SPEC y una lección.
+
+## 2026-12-06 — HABITAT · maqueta de estudio (interfaz e inmersión)
+- **feat:** zócalo con canto, olivos, cipreses y arbustos (`trees` con especie y `shrubs` en `house.js`); sombras de árbol alargadas según el sol.
+- **feat:** materiales (roble, piedra, madera, caliza, vidrio con montantes, piscina con borde), oclusión de contacto y canto oscuro en los muros cortados.
+- **feat:** vista **Despiece** (plantas separadas con guías) y postes de la pérgola en Exterior.
+- **feat:** rótulos de estancia sobre la maqueta, proyectados con `DOMMatrix` (clic = seleccionar; compactos en móvil y en Despiece) y hora junto a la maqueta.
+- **perf:** luz por caras en escalones y escrita solo si cambia: de 38 a 60 fps al reproducir el día.
+- **docs:** D-024, README, STATE y una lección.

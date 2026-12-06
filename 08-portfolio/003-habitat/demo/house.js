@@ -115,12 +115,27 @@ window.HOUSE = {
     }
   ],
 
-  // Exterior: porche con pérgola, terraza de piedra, piscina y árboles
+  // Canto del zócalo de la maqueta (m): el terreno se ve como una pieza de maqueta de estudio
+  plinth: 1.2,
+
+  // Exterior: porche con pérgola, terraza de madera, piscina y vegetación
   site: {
     deck: { x: 0, y: 10, w: 15, d: 4.5 },
     pool: { x: 3, y: 16, w: 11, d: 4 },
     path: { x: 10.5, y: -5, w: 2, d: 5 },
-    trees: [[-3, 2, 4.5], [21, 15, 5], [-3, 17, 4], [21.5, 4, 4.5], [17.5, 21, 5.5], [5, -3, 4]]
+    // Árboles: [x, y, altura, especie]  especie = "olive" (olivo) | "cypress" (ciprés)
+    trees: [
+      [-3, 2, 4.5, "olive"], [21, 15, 4.5, "olive"], [-3, 17, 4, "olive"], [17.5, 21, 4.8, "olive"],
+      [-4.5, -3.5, 7, "cypress"], [-2, -3.7, 6.4, "cypress"], [3, -3.6, 7.4, "cypress"], [6, -3.7, 6.8, "cypress"],
+      [16, -3.6, 7, "cypress"], [19, -3.7, 6.5, "cypress"], [22.5, -3.4, 7.2, "cypress"],
+      [22.5, 4, 6.6, "cypress"], [22.5, 8, 7, "cypress"]
+    ],
+    // Arbustos bajos (romero, lavanda): [x, y, radio]
+    shrubs: [
+      [1, 17, 0.8], [1.2, 19, 0.7], [15.6, 17, 0.8], [16, 19, 0.9],
+      [9.6, -1, 0.6], [9.6, -3, 0.6], [13.4, -1, 0.6], [13.4, -3, 0.6],
+      [19.6, 1.2, 0.8], [19.6, 7, 0.9], [6, 23, 1], [10, 23.4, 0.9], [-4, 23, 1.1], [23, 23, 1]
+    ]
   },
 
   // "Por qué así": decisiones del proyecto explicadas al cliente.

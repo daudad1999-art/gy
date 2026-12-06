@@ -51,12 +51,18 @@
         </svg>
         <p class="stage__label" id="stage-label" aria-hidden="true"></p>
       </div>
-      <p class="stage__hint" id="view-hint">Arrastra para girar · flechas del teclado con la maqueta enfocada</p>
+      <div class="stage__sun">
+        <label for="hour-stage">Hora <output id="hour-stage-out" for="hour-stage">11:00</output></label>
+        <input type="range" id="hour-stage" min="6" max="23" step="0.25" value="11">
+        <span class="stage__date" id="stage-date"></span>
+      </div>
+      <p class="stage__hint" id="view-hint">Arrastra para girar · flechas del teclado con la maqueta enfocada · pulsa una estancia para verla</p>
 
       <div class="controls" id="controls">
         <fieldset class="seg">
           <legend>Vista</legend>
           <button type="button" data-view="maqueta" aria-pressed="true">Maqueta</button>
+          <button type="button" data-view="despiece" aria-pressed="false">Despiece</button>
           <button type="button" data-view="exterior" aria-pressed="false">Exterior</button>
           <button type="button" data-view="planta" aria-pressed="false">Planta</button>
         </fieldset>

@@ -190,6 +190,23 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Aviso:** este archivo tiene dos entradas numeradas D-022 (ART SPACE y HABITAT). Se mantienen así para no romper referencias; la D-022 de HABITAT es la del 2026-12-06.
 - **Estado:** vigente.
 
+## D-024 · 2026-12-06 · HABITAT con aspecto de maqueta de estudio, sin salir de CSS 3D
+- **Encargo del fundador:** mejorar la interfaz y la inmersión a partir de 4 referencias: maqueta con materiales y vegetación, despiece interactivo, simulación solar e interfaz editorial.
+- **Elección (sin dependencias nuevas):**
+  - Zócalo con canto y sombra de apoyo.
+  - Vegetación mediterránea estilizada: olivo, ciprés y arbustos.
+  - Materiales en CSS: roble, piedra, madera, caliza, vidrio con montantes y piscina con borde.
+  - "Poché" oscuro en el canto de los muros cortados, como en un plano de sección.
+  - Vista **Despiece**: planta alta +4,5 m y cubierta +3 m, con guías.
+  - Rótulos de estancia en una capa 2D, colocados proyectando el centro de cada estancia con la matriz real del mundo (`DOMMatrix`) y la misma perspectiva. Así el texto se ve nítido, no lo tapan los muros y sigue a la cámara durante las transiciones.
+  - Control de hora junto a la maqueta, sincronizado con el de la sección "La luz".
+- **Descartado:**
+  - Render fotorrealista o Three.js: es la Fase 3 (SPEC §4) y añadiría una dependencia y peso.
+  - Rótulos en 3D dentro de la escena: texto borroso y problemas de profundidad con los muros.
+  - Sombras difuminadas con `filter: blur` o `box-shadow` en caras que cambian de luz: medido, bajaban a 38 fps.
+- **Rendimiento:** la luz de cada cara va en escalones de 0,02 y solo se escribe si cambia. Al reproducir el día: 38 → 60 fps (Chromium, 1280 px).
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

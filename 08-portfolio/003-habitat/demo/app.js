@@ -117,14 +117,36 @@
   world.style.setProperty("--cx", -CX * U + "px");
   world.style.setProperty("--cy", -CY * U + "px");
 
+  // Plano vertical que sube desde (x, y, z) a lo largo del ángulo "ang" (grados)
+  const vplane = (parent, cls, x, y, z, ang, w, h, extra = "") =>
+    face(parent, cls, w, h, `translate3d(${x * U}px, ${y * U}px, ${z}px) rotateZ(${ang}deg) rotateX(90deg) ${extra}`);
+  const dirN = (a) => ({ x: Math.sin(rad(a)), y: -Math.cos(rad(a)) }); // normal de un plano girado "a" grados
+
   // Suelo, accesos, terraza y piscina
   const site = document.createElement("div");
   site.className = "grp";
   world.appendChild(site);
+
+  // Zócalo: el terreno es una pieza de maqueta con canto, sombra de apoyo y sus cuatro caras
+  const P = H.plot, T = H.plinth ?? 1.2;
+  // (con face y no flat: no depende de la luz, así su sombra difuminada no se repinta)
+  face(site, "f--base-shadow", P.w * U, P.d * U, `translate3d(${P.x * U}px, ${P.y * U}px, ${-T * U}px)`);
+  const pc = { x: P.x + P.w / 2, y: P.y + P.d / 2 };
+  [[P.x, P.y, P.x + P.w, P.y], [P.x + P.w, P.y, P.x + P.w, P.y + P.d],
+   [P.x + P.w, P.y + P.d, P.x, P.y + P.d], [P.x, P.y + P.d, P.x, P.y]].forEach(([x1, y1, x2, y2]) => {
+    const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+    const mx = (x1 + x2) / 2 - pc.x, my = (y1 + y2) / 2 - pc.y, l = Math.hypot(mx, my);
+    const el = vplane(site, "f--plinth", x1, y1, -T * U, ang, Math.hypot(x2 - x1, y2 - y1) * U, T * U);
+    faces.push({ el, type: "wall", n: { x: mx / l, y: my / l } });
+  });
+
   flat(site, "f--ground", H.plot, 0);
   flat(site, "f--path", H.site.path, 1);
   flat(site, "f--deck", H.site.deck, 1);
   flat(site, "f--water", H.site.pool, 1.5);
+  // Oclusión de contacto alrededor de la casa (la planta baja apoya en el terreno)
+  const fp = H.shadowCasters[0];
+  face(site, "f--ao", fp.w * U, fp.d * U, `translate3d(${fp.x * U}px, ${fp.y * U}px, 1.2px)`);
 
   // Capa de sombras (un polígono por bloque, recortado con clip-path)
   const shadowEls = H.shadowCasters.map((c) => {
@@ -132,22 +154,39 @@
       `translate3d(${H.plot.x * U}px, ${H.plot.y * U}px, 2px)`);
     return { el, c };
   });
-  const treeShadowEls = H.site.trees.map(([x, y, h]) => {
-    const el = face(site, "f--shadow", 3.4 * U, 3.4 * U, "");
-    el.style.borderRadius = "50%";
-    return { el, x, y, h };
+  // Sombras de árboles: elipse que se alarga en la dirección contraria al sol
+  const treeShadowEls = H.site.trees.map(([x, y, h, kind = "olive"]) => {
+    const el = face(site, "f--shadow f--tree-shadow", U, U, "");
+    el.style.transformOrigin = "0 50%";
+    return { el, x, y, h, w: kind === "cypress" ? 1.2 : 3.8 };
   });
 
-  // Árboles: tronco (dos planos cruzados) y copa (tres discos)
-  for (const [x, y, h] of H.site.trees) {
-    for (const a of [0, 90]) {
-      const t = face(site, "f--trunk", 0.3 * U, (h - 1.6) * U,
-        `translate3d(${x * U}px, ${y * U}px, 0) rotateZ(${a}deg) rotateX(90deg) translateX(-50%)`);
-      faces.push({ el: t, type: "wall", n: { x: 0, y: 1 }, int: true });
+  // Vegetación mediterránea estilizada
+  //  · olivo: tronco corto y copa irregular de discos gris verdoso
+  //  · ciprés: tres planos verticales cruzados con silueta de llama
+  //  · arbusto: dos discos bajos
+  const BLOBS = [[0, 0, -1.3, 2.0], [-0.9, 0.6, -0.7, 1.4], [0.9, -0.5, -0.5, 1.5], [0.3, 0.9, -0.1, 1.1], [-0.5, -0.8, 0, 1.0]];
+  const RADII = ["48% 52% 45% 55% / 55% 45% 55% 45%", "60% 40% 55% 45% / 45% 55% 45% 55%", "45% 55% 60% 40% / 50% 60% 40% 50%"];
+  for (const [x, y, h, kind = "olive"] of H.site.trees) {
+    if (kind === "cypress") {
+      for (const a of [0, 60, 120]) {
+        const el = vplane(site, "f--cypress", x, y, 0, a, 1.3 * U, h * U, "translateX(-50%)");
+        faces.push({ el, type: "wall", n: dirN(a), int: true });
+      }
+      continue;
     }
-    [[h - 1.8, 1.5], [h - 0.9, 1.8], [h, 1.1]].forEach(([z, r]) => {
-      flat(site, "f--tree", { x: x - r, y: y - r, w: 2 * r, d: 2 * r }, z * U);
+    for (const a of [0, 90]) {
+      const t = vplane(site, "f--trunk", x, y, 0, a, 0.35 * U, (h - 1.3) * U, "translateX(-50%)");
+      faces.push({ el: t, type: "wall", n: dirN(a), int: true });
+    }
+    BLOBS.forEach(([dx, dy, dz, r], i) => {
+      const el = flat(site, "f--olive", { x: x + dx - r, y: y + dy - r, w: 2 * r, d: 2 * r }, (h + dz) * U);
+      el.style.borderRadius = RADII[i % RADII.length];
     });
+  }
+  for (const [x, y, r] of H.site.shrubs || []) {
+    flat(site, "f--shrub", { x: x - r, y: y - r, w: 2 * r, d: 2 * r }, 0.35 * U);
+    flat(site, "f--shrub is-top", { x: x - r * 0.65, y: y - r * 0.7, w: r * 1.3, d: r * 1.3 }, 0.7 * U);
   }
 
   // Plantas
@@ -175,12 +214,16 @@
 
     // Muros: cada tramo se dibuja en piezas con altura natural (--h) y base (--z0).
     // La vista "Maqueta" las recorta a 1,1 m con --wh (ver styles.css).
+    // floor.wallPieces guarda base y altura de cada pieza opaca: applyCamera decide si se ve
+    // su canto superior (el "poché" del corte, como en un plano de sección).
+    floor.wallPieces = [];
     const wallPiece = (cls, x1, y1, ang, len, zb, h) => {
       const el = face(g, `f--wall ${cls}`, len * U, 0,
         `translate3d(${x1 * U}px, ${y1 * U}px, ${z0}px) rotateZ(${ang}deg) rotateX(90deg) translateY(${zb * U}px)`);
       el.style.height = "";
       el.style.setProperty("--z0", zb * U + "px");
       el.style.setProperty("--h", h * U + "px");
+      if (cls !== "f--glass" && cls !== "f--rail") floor.wallPieces.push({ el, zb, top: zb + h });
       return el;
     };
     const outward = (x1, y1, x2, y2) => {
@@ -233,8 +276,22 @@
       const xs2 = [a1, a2, a1 + n.x * o.depth, a2 + n.x * o.depth];
       const ys2 = [b1, b2, b1 + n.y * o.depth, b2 + n.y * o.depth];
       const r = { x: Math.min(...xs2), y: Math.min(...ys2), w: Math.max(...xs2) - Math.min(...xs2), d: Math.max(...ys2) - Math.min(...ys2) };
-      return flat(g, o.transmit ? "f--pergola" : "f--roof", r, (floor.z + o.z) * U);
-    });
+      const els = [flat(g, o.transmit ? "f--pergola" : "f--roof f--slab", r, (floor.z + o.z) * U)];
+      // Pérgola: postes de madera en el borde exterior, uno cada ~4,5 m
+      if (o.transmit) {
+        const len = Math.hypot(a2 - a1, b2 - b1), nPosts = Math.max(2, Math.round(len / 4.5) + 1);
+        for (let i = 0; i < nPosts; i++) {
+          const t = i / (nPosts - 1);
+          const px = a1 + (a2 - a1) * t + n.x * (o.depth - 0.15), py = b1 + (b2 - b1) * t + n.y * (o.depth - 0.15);
+          for (const a of [0, 90]) {
+            const el = vplane(g, "f--post", px, py, z0, a, 0.18 * U, o.z * U, "translateX(-50%)");
+            faces.push({ el, type: "wall", n: dirN(a), int: true });
+            els.push(el);
+          }
+        }
+      }
+      return els;
+    }).flat();
 
     if (floor.roof) {
       floor.roofEl = flat(g, "f--roof", floor.roof, (floor.z + floor.height) * U);
@@ -245,6 +302,71 @@
 
   const allRooms = H.floors.flatMap((f) => f.rooms);
   const roomById = Object.fromEntries(allRooms.map((r) => [r.id, r]));
+
+  // Despiece: cada planta se separa LIFT metros de la de abajo y la cubierta otros ROOF_LIFT.
+  // Guías discontinuas en las esquinas de la planta alta muestran cómo encajan.
+  const LIFT = 4.5, ROOF_LIFT = 3;
+  const top = H.floors.at(-1);
+  const guides = document.createElement("div");
+  guides.className = "grp guides";
+  world.appendChild(guides);
+  if (top.roof) {
+    const R = top.roof, z1 = 1.1, z2 = top.z + top.height + LIFT * (H.floors.length - 1) + ROOF_LIFT;
+    for (const [x, y] of [[R.x, R.y], [R.x + R.w, R.y], [R.x + R.w, R.y + R.d], [R.x, R.y + R.d]]) {
+      for (const a of [0, 90]) vplane(guides, "f--guide", x, y, z1 * U, a, 1, (z2 - z1) * U, "translateX(-50%)");
+    }
+  }
+
+  // Rótulos de estancia: capa 2D sobre la escena. Cada rótulo se coloca proyectando el centro
+  // de su estancia con la matriz real del mundo (DOMMatrix), así sigue a la cámara incluso
+  // durante las transiciones y el texto se ve nítido (no se deforma en 3D).
+  const tagLayer = document.createElement("div");
+  tagLayer.className = "tags";
+  tagLayer.setAttribute("aria-hidden", "true");
+  view.appendChild(tagLayer);
+  for (const r of allRooms) {
+    const t = document.createElement("div");
+    t.className = "tag";
+    t.dataset.room = r.id;
+    t.innerHTML = `<span class="tag__pin"></span><span class="tag__txt">${r.name}<span class="tag__m2"> · ${r.m2} m²</span></span>`;
+    tagLayer.appendChild(t);
+    r.tag = t;
+  }
+
+  const PERSP = 2600; // igual que .scene { perspective } en styles.css
+  function placeTags() {
+    const show = state.view === "maqueta" || state.view === "despiece";
+    tagLayer.hidden = !show;
+    if (!show) return;
+    const W = view.clientWidth, Hh = view.clientHeight;
+    // Compacto (solo puntos; nombre al pasar o seleccionar): pantallas estrechas y Despiece
+    tagLayer.classList.toggle("is-compact", W < 560 || state.view === "despiece");
+    const ox = 0.5 * W, oy = 0.35 * Hh; // perspective-origin: 50% 35%
+    const wm = new DOMMatrix(getComputedStyle(world).transform);
+    floorGroups.forEach(({ g, floor }, fi) => {
+      const on = state.view === "despiece" || fi === state.floor;
+      const gt = getComputedStyle(g).transform;
+      const m = gt === "none" ? wm : wm.multiply(new DOMMatrix(gt));
+      for (const r of floor.rooms) {
+        r.tag.hidden = !on;
+        if (!on) continue;
+        const p = m.transformPoint(new DOMPoint((r.x + r.w / 2) * U, (r.y + r.d / 2) * U, floor.z * U + 4));
+        const X = world.offsetLeft + p.x, Y = world.offsetTop + p.y, f = PERSP / (PERSP - p.z);
+        r.tag.style.transform = `translate(${(ox + (X - ox) * f).toFixed(1)}px, ${(oy + (Y - oy) * f).toFixed(1)}px)`;
+      }
+    });
+  }
+  // Mientras dura una transición de cámara (0,7 s) se recolocan en cada fotograma
+  let tagRaf = 0, tagUntil = 0;
+  function followTags(ms = 800) {
+    tagUntil = performance.now() + ms;
+    if (tagRaf) return;
+    const step = () => {
+      placeTags();
+      tagRaf = performance.now() < tagUntil ? requestAnimationFrame(step) : 0;
+    };
+    step();
+  }
 
   /* ------------------------------------------------------------------ */
   /* 4. Luz: cielo, caras, sombras y estancias                          */
@@ -295,7 +417,10 @@
         if (f.int) dot = Math.abs(dot);
         lit = 0.6 + 0.4 * Math.max(0, dot * ce) * ramp;
       }
-      f.el.style.setProperty("--lit", lit.toFixed(3));
+      // Escalones de 0,02 (invisibles) y solo si cambia: así no se repintan todas las caras
+      // en cada fotograma al reproducir el día (medido: de ~38 a ~60 fps, ver lessons.md)
+      const q = (Math.round(lit * 50) / 50).toFixed(2);
+      if (f.q !== q) { f.q = q; f.el.style.setProperty("--lit", q); }
     }
 
     // Sombras proyectadas: envolvente de la huella y la huella desplazada
@@ -309,10 +434,15 @@
       const pts = corners.concat(corners.map(([x, y]) => [x + dx, y + dy]));
       el.style.clipPath = `polygon(${convexHull(pts).map(([x, y]) => px(x, y)).join(", ")})`;
     }
+    // Árboles: elipse desde el pie del árbol hasta la sombra de la copa
+    const offLen = Math.hypot(off.x, off.y), offAng = (Math.atan2(off.y, off.x) * 180) / Math.PI;
     for (const t of treeShadowEls) {
-      const sx = t.x + off.x * (t.h - 0.8) - 1.7, sy = t.y + off.y * (t.h - 0.8) - 1.7;
-      t.el.style.transform = `translate3d(${sx * U}px, ${sy * U}px, 2px)`;
-      t.el.style.opacity = len ? 1 : 0;
+      if (!len) { t.el.style.opacity = 0; continue; }
+      const L = Math.max(t.w, offLen * t.h + t.w * 0.5);
+      t.el.style.width = L * U + "px";
+      t.el.style.height = t.w * U + "px";
+      t.el.style.transform = `translate3d(${(t.x - (t.w / 4) * Math.cos(rad(offAng))) * U}px, ${(t.y - (t.w / 4) * Math.sin(rad(offAng))) * U - (t.w * U) / 2}px, 2px) rotateZ(${offAng}deg)`;
+      t.el.style.opacity = 1;
     }
 
     // Estancias con sol ahora
@@ -322,6 +452,7 @@
       r.shadedNow = info.shaded;
       if (info.shaded) shaded.push(r.name);
       r.el.classList.toggle("is-sunlit", s > 0);
+      r.tag.classList.toggle("is-sunlit", s > 0 && !r.outdoor);
       if (s > 0) {
         r.el.style.setProperty("--sun-k", (0.45 + 0.5 * s).toFixed(2));
         r.el.style.setProperty("--sun-at", `${50 + 48 * d.x}% ${50 + 48 * d.y}%`);
@@ -339,6 +470,12 @@
     const hh = fmt(state.hour);
     $("#hour-out").value = hh;
     $("#hour").setAttribute("aria-valuetext", hh);
+    $("#hour-stage-out").value = hh;
+    if (Number($("#hour").value) !== state.hour) $("#hour").value = state.hour;
+    const hs = $("#hour-stage");
+    if (Number(hs.value) !== state.hour) hs.value = state.hour;
+    hs.setAttribute("aria-valuetext", hh);
+    $("#stage-date").textContent = dateLabel(state.date);
     const D = dayInfo();
     let txt;
     if (night) {
@@ -430,7 +567,10 @@
   function select(id, { fromStage = false } = {}) {
     state.selected = state.selected === id && fromStage ? null : id;
     const r = roomById[state.selected];
-    allRooms.forEach((x) => x.el.classList.toggle("is-selected", x.id === state.selected));
+    allRooms.forEach((x) => {
+      x.el.classList.toggle("is-selected", x.id === state.selected);
+      x.tag.classList.toggle("is-selected", x.id === state.selected);
+    });
     $$(".room-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.room === state.selected)));
     if (r) {
       if (state.view === "exterior") state.view = "maqueta";
@@ -513,32 +653,43 @@
   /* ------------------------------------------------------------------ */
   function applyCamera() {
     const ext = state.view === "exterior";
+    const exploded = state.view === "despiece";
+    world.dataset.view = state.view;
     world.style.setProperty("--rot", state.rot + "deg");
     world.style.setProperty("--tilt", state.tilt + "deg");
     $("#compass-rot").style.transform = `rotate(${state.rot}deg)`;
     if (!drag) fit();
 
     floorGroups.forEach(({ g, floor }, fi) => {
-      const hidden = !ext && fi > state.floor;
+      const hidden = !ext && !exploded && fi > state.floor;
       g.classList.toggle("is-hidden", hidden);
-      g.style.transform = hidden ? `translate3d(0, 0, ${5 * U}px)` : "";
-      // Muros seccionados a 1,1 m en Maqueta y Planta; completos en Exterior
-      g.style.setProperty("--wh", (ext ? floor.height : 1.1) * U + "px");
-      if (floor.roofEl) floor.roofEl.classList.toggle("is-off", !ext);
+      g.style.transform = hidden ? `translate3d(0, 0, ${5 * U}px)` : exploded && fi ? `translate3d(0, 0, ${fi * LIFT * U}px)` : "";
+      // Muros seccionados a 1,1 m en Maqueta, Planta y Despiece; completos en Exterior
+      const wh = ext ? floor.height : 1.1;
+      g.style.setProperty("--wh", wh * U + "px");
+      // Canto de corte visible solo en las piezas que llegan al plano de corte (o a su altura natural)
+      for (const p of floor.wallPieces) p.el.classList.toggle("has-cap", p.zb < wh - 1e-6);
+      if (floor.roofEl) {
+        floor.roofEl.classList.toggle("is-off", !ext && !exploded);
+        floor.roofEl.classList.toggle("is-lifted", exploded);
+      }
     });
     H.floors.forEach((f) => (f.overhangEls || []).forEach((el) => el.classList.toggle("is-off", !ext)));
+    guides.classList.toggle("is-on", exploded);
 
     $$("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
     $$("[data-floor]").forEach((b) => {
-      b.setAttribute("aria-pressed", String(!ext && Number(b.dataset.floor) === state.floor));
-      b.disabled = ext;
+      b.setAttribute("aria-pressed", String(!ext && !exploded && Number(b.dataset.floor) === state.floor));
+      b.disabled = ext || exploded;
     });
+    followTags();
   }
 
   function setView(v) {
     state.view = v;
     if (v === "planta") { state.tilt = 0; state.rot = 0; }
     else if (v === "exterior") { state.tilt = 64; }
+    else if (v === "despiece") { state.tilt = 56; }
     else { state.tilt = 58; }
     applyCamera();
   }
@@ -546,8 +697,14 @@
   function fit() {
     const w = view.clientWidth, h = view.clientHeight;
     const depth = 0.5 + 0.5 * Math.cos(rad(state.tilt)); // la inclinación acorta el fondo
-    const s = clamp(Math.min(w / (H.plot.w * U * 0.95), h / (H.plot.d * U * depth)), 0.4, 1.7);
+    // En Despiece la maqueta crece en altura (unos 14 m): se reserva sitio para ella
+    const tall = state.view === "despiece" ? 14 * U * Math.sin(rad(state.tilt)) * 0.55 : 0;
+    // Margen para que se vea la maqueta entera, con el canto del zócalo
+    // (al girar, lo que ocupa la parcela se acerca a su diagonal)
+    const diag = Math.hypot(H.plot.w, H.plot.d) * U;
+    const s = clamp(Math.min(w / (diag * 0.98), h / (diag * depth * 1.05 + tall)), 0.35, 1.7);
     world.style.setProperty("--s", s.toFixed(3));
+    world.style.setProperty("--wy", state.view === "despiece" ? "62%" : "52%");
   }
 
   /* ------------------------------------------------------------------ */
@@ -613,8 +770,13 @@
   // Brújula: la flecha N marca el norte geográfico, girado respecto al plano si northOffset ≠ 0
   $$("#compass-rot path, #compass-rot text").forEach((el) => el.setAttribute("transform", `rotate(${-(H.northOffset || 0)})`));
 
+  // Dos controles de hora sincronizados: el de la sección "La luz" y el de la maqueta
+  // (en móvil la maqueta y la sección quedan lejos; así se mueve el sol sin perder la casa de vista)
   const hour = $("#hour");
-  hour.addEventListener("input", () => { clearNote(); state.hour = Number(hour.value); applySun(); });
+  const hourStage = $("#hour-stage");
+  for (const input of [hour, hourStage]) {
+    input.addEventListener("input", () => { clearNote(); stop(); state.hour = Number(input.value); applySun(); });
+  }
 
   // Reproducir el día: avanza ~1,5 h por segundo hasta las 23:00
   const play = $("#play");
@@ -675,5 +837,5 @@
   applyCamera();
   applySun();
   fit();
-  new ResizeObserver(fit).observe(view);
+  new ResizeObserver(() => { fit(); followTags(100); }).observe(view);
 })();

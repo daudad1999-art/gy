@@ -35,12 +35,21 @@ y abrir `http://localhost:5501/`.
 - ✅ Sol: `sun-test.html`, 31/31 comprobaciones frente a timeanddate.com (D-021). También probado el 25 de octubre (cambio de hora) en la propia demo.
 - ✅ Sol en estancias por geometría (D-022): cada hueco con su antepecho, su dintel y su alero, mediante el ángulo de sombra vertical. Comprobado el 21 dic (entra sol al sur), el 21 jun (aleros y pérgola protegen) y el 21 mar (la cocina sí, el salón no).
 - ✅ Notas "Por qué así" (D-023): las 5 notas de Casa Albar pasan su comprobación con el cálculo del sol ("✓ El cálculo del sol lo confirma"). "Verlo en la maqueta" cambia la fecha, la hora, la vista, el nivel y la estancia; mover la hora o la fecha suelta la nota. Probado a 375 px sin desbordamiento (2026-12-06).
+- ✅ Aspecto de maqueta de estudio (D-024), comprobado el 2026-12-06:
+  - zócalo con canto, olivos, cipreses y arbustos;
+  - materiales (madera, caliza, piscina con borde) y canto oscuro en los muros cortados;
+  - vista **Despiece** con las plantas separadas;
+  - rótulos de estancia sobre la maqueta (clic = seleccionar);
+  - hora junto a la maqueta.
+  
+  Va a 60 fps al reproducir el día a 1280 px (antes de optimizar, 38). A 375 px los rótulos van en modo compacto y no hay desbordamiento.
 - ⚠️ Límites: los aleros no proyectan sombra en el suelo exterior, la mancha de sol interior no se proyecta con exactitud y no hay sombras entre volúmenes sobre los huecos.
 - ⏳ Pendiente: NVDA, Lighthouse, Firefox y Safari, rendimiento en un móvil real y revisión PROOF.
 
 ### Cómo montar otra vivienda
 1. Dibuja la planta en metros (x = este, y = sur, origen en la esquina noroeste).
 2. En `house.js`, sustituye `location`, `rooms`, `walls` (con antepecho y dintel de cada hueco), `overhangs`, `site`, `notes` y `shadowCasters`. Las ventanas de cada estancia se deducen solas.
+   Árboles: `[x, y, altura, "olive" | "cypress"]`; arbustos: `[x, y, radio]`; `plinth` = canto del zócalo en metros.
    Cada nota lleva `room`, `date` ("MM-DD"), `hour`, `view` y `expect: { sun: true | false }`. Si el cálculo contradice una nota, la página la marca con un aviso y lo registra en la consola: hay que corregir la nota o el proyecto antes de enseñarla.
 3. En `index.html`, cambia los bloques `EDITAR` (nombre, precio, datos y ficha).
 
