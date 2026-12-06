@@ -57,3 +57,12 @@ Formato: síntoma · causa · solución · verificado (sí/no).
   - Suelo con `rotateX(-90deg)` y paredes con `rotateY(90deg)`.
   - Comprobar cada plano por separado, pintándolo de rojo.
 - **Verificado:** sí (2026-12-05), con capturas.
+
+## E-011 · HABITAT WebGL: "no hay sombras" (2026-12-06)
+- **Síntoma:** la escena Three.js se veía sin sombras proyectadas.
+- **Causas (dos):**
+  - Tras cambiar el encuadre de la cámara de sombras (`left/right/top/bottom`) faltaba `shadow.camera.updateProjectionMatrix()`: se quedaba el encuadre por defecto de ±5 m.
+  - Las sombras sí se dibujaban, pero a las 11:00 caían detrás de los árboles desde la cámara, y la textura de tierra es oscura y la luz de relleno era alta: no contrastaban.
+- **Cómo se encontró:** por descarte. Una escena mínima con la misma luz sí tenía sombras; un material blanco liso en el terreno las hizo visibles.
+- **Solución:** `updateProjectionMatrix()`, relleno más bajo (hemisférica 0,15–0,55), sol a 4,2 y terreno aclarado (color lineal > 1).
+- **Verificado:** sí (2026-12-06), con capturas a varias horas.

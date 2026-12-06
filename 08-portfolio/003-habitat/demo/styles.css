@@ -543,3 +543,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .moment, .stage__moment, .has-reveal .reveal { transition: none !important; }
   .is-story .stage__view { animation: none; }
 }
+
+/* 9. Capa WebGL (D-026) ------------------------------------------------
+   scene3d.js dibuja la misma casa con materiales reales en un <canvas> bajo la
+   maqueta CSS. Cuando las texturas han cargado, la CSS se vuelve invisible pero
+   sigue ahí: recibe los clics y sirve para colocar los rótulos. */
+.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; opacity: 0; transition: opacity .9s var(--ease); }
+.scene { transition: opacity .9s var(--ease); }
+.has-webgl .gl { opacity: 1; }
+.has-webgl .scene { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .gl, .scene { transition: none; } }

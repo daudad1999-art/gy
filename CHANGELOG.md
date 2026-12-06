@@ -105,3 +105,8 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** recorrido por scroll en el que avanza el día (6 momentos, hora y cámara continuas, hechos de sol calculados); intro en la que la maqueta se construye mientras amanece; dirección editorial (horas grandes en serif, números de sección, aparición de textos); en móvil la maqueta se fija arriba durante el recorrido.
 - **docs:** D-025 y una lección.
 
+
+## 2026-12-06 — HABITAT · capa WebGL con texturas reales (D-026)
+- **feat:** `scene3d.js`: la misma casa en Three.js r187 con estuco, roble, madera de terraza, losas y tierra seca (Poly Haven, CC0), sombras reales (pérgola de lamas, árboles), carpintería, piscina con borde y ventanas encendidas de noche. La cámara copia la proyección CSS: el recorrido, la intro, los rótulos y los clics siguen igual. Respaldo CSS sin WebGL o con `?css`.
+- **chore:** primera dependencia del laboratorio (Three.js, MIT, hash verificado) y recursos de terceros registrados en el README de HABITAT.
+- **docs:** D-026, E-011 y dos lecciones.

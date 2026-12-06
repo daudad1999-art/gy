@@ -14,6 +14,9 @@ Carpeta `demo/`: HTML, CSS y JS sin dependencias.
 | `styles.css` | Diseño y materiales; la luz llega en variables CSS |
 | `index.html` | Textos de la vivienda (marcados con `EDITAR`), ficha y formulario de demostración |
 | `fonts/` | Fraunces (SIL OFL 1.1, uso comercial permitido), copia de la de ART SPACE |
+| `scene3d.js` | Capa WebGL (D-026): la misma casa con texturas reales, sombras suaves y luz física, con la cámara copiada de la maqueta CSS. Sin WebGL (o con `?css` en la URL) se queda la CSS |
+| `vendor/three/` | Three.js r187 |
+| `textures/` | 5 materiales de Poly Haven a 1K |
 
 **Probar en local:** vista previa `habitat-demo` en `.claude/launch.json`, o:
 ```powershell
@@ -44,6 +47,7 @@ y abrir `http://localhost:5501/`.
   
   Va a 60 fps al reproducir el día a 1280 px (antes de optimizar, 38). A 375 px los rótulos van en modo compacto y no hay desbordamiento.
 - ✅ Recorrido "Un día en la casa" (D-025), comprobado el 2026-12-06: cada uno de los 6 momentos centrado en pantalla da su hora (±4 min) y su vista; 58–60 fps desplazándose a 1280 y 375 px; a 375 px la maqueta queda fija arriba, sin salto de página ni desbordamiento; intro sin errores en la consola. El modo de movimiento reducido está revisado en el código, no emulado.
+- ✅ Capa WebGL (D-026), comprobada el 2026-12-06: coincide con la maqueta CSS (los rótulos caen en su estancia), Maqueta, Exterior, Despiece y noche; 60 fps en el recorrido a 1280 px (peor fotograma 17 ms) y a 375 px (calidad reducida: 1,25 px por píxel y sombras de 1024); `?css` deja la versión CSS; sin errores en la consola. ⏳ Sin medir en un móvil real ni en tu GTX 1660.
 - ⚠️ Límites: los aleros no proyectan sombra en el suelo exterior, la mancha de sol interior no se proyecta con exactitud y no hay sombras entre volúmenes sobre los huecos.
 - ⏳ Pendiente: NVDA, Lighthouse, Firefox y Safari, rendimiento en un móvil real y revisión PROOF.
 
@@ -60,3 +64,10 @@ y abrir `http://localhost:5501/`.
 - **Qué:** una ficha como esta por vivienda o promoción, enlazable desde el anuncio en el portal.
 - **Argumento:** la orientación y la luz son de lo primero que pregunta un comprador, y un anuncio con fotos no lo responde.
 - **Antes de contactar a nadie:** investigación de mercado (`09-market-research/`), dossier de una página y precios. Ningún envío sin aprobación del fundador.
+
+## Recursos de terceros (origen y licencia)
+| Recurso | Origen | Licencia | Comprobación |
+|---|---|---|---|
+| Three.js 0.187.0: `three.module.js`, `three.core.js`, `RoomEnvironment.js` | registry.npmjs.org/three (paquete oficial) | MIT (`vendor/three/LICENSE`) | sha1 `face29ee…2894` y sha512 iguales a los del registro (2026-12-06) |
+| Texturas 1K: `white_stucco_02`, `wood_floor`, `wood_floor_deck`, `rectangular_paving` (Dimitrios Savva) y `dry_ground_01` (Rob Tuytel) | polyhaven.com, api.polyhaven.com | CC0 (polyhaven.com/license: uso comercial, sin atribución obligatoria) | 2026-12-06 |
+| Fraunces | Google Fonts / Undercase Type | SIL OFL 1.1 | ART SPACE |

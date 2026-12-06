@@ -210,5 +210,8 @@
   <script src="house.js"></script>
   <script src="sun.js"></script>
   <script src="app.js"></script>
+  <!-- Capa WebGL (Three.js r187, MIT): materiales reales y sombras suaves. Sin WebGL, se queda la maqueta CSS -->
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+  <script type="module" src="scene3d.js"></script>
 </body>
 </html>

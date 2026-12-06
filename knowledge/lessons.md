@@ -124,3 +124,11 @@ Al reproducir el día se escribía `--lit` en las 224 caras en cada fotograma. C
 ## 2026-12-06 · Motion · Anclar el scroll al bloque, no al titular
 El recorrido interpolaba la hora con el centro de la hora escrita: con el momento centrado en pantalla, el titular decía 7:30 y la maqueta 7:57. Anclando al centro del texto completo, la hora coincide; y el momento activo es el más cercano (no "el último que pasó"), si no va uno por detrás por un píxel de redondeo.
 **Aplicar:** cualquier narrativa por scroll (HABITAT, ART SPACE): medir dónde lee el usuario y comprobar con un script que cada bloque centrado da su valor exacto.
+
+## 2026-12-06 · 3D · Una cámara WebGL que copia la cámara CSS
+Si una escena CSS 3D ya funciona (cámara, transiciones, clics, rótulos), no hace falta reescribirla para pasar a WebGL. Se puede reproducir su proyección: vista = espejo de y · traslado al ojo `(origen, perspective)` · matriz de `.world` · metros a px; proyección = perspectiva descentrada con foco `2·perspective/ancho`. La CSS queda invisible debajo y sigue recibiendo clics. Es el mismo enfoque que la mejora progresiva: primero lo que funciona en todas partes, encima lo mejor.
+**Aplicar:** ART SPACE (pasillo CSS 3D) cuando dé el salto a WebGL.
+
+## 2026-12-06 · 3D · Antes de buscar un fallo, comprobar que el efecto debería verse
+Pasé un rato buscando por qué "no había sombras" y había dos causas, una de ellas falsa alarma: la sombra caía detrás del objeto desde esa cámara y sobre un suelo oscuro. Una escena mínima y un material blanco liso lo aclaran en dos pasos.
+**Aplicar:** en 3D, aislar con una escena mínima y materiales planos antes de tocar parámetros.

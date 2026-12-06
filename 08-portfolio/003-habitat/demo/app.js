@@ -24,6 +24,11 @@
   const view = $("#view");
   const world = $("#world");
 
+  // Puente con la capa WebGL (scene3d.js, módulo que se carga después): avisos de cambio
+  const listeners = [];
+  const emit = (what) => listeners.forEach((fn) => fn(what));
+  let webgl = false;
+
   /* ------------------------------------------------------------------ */
   /* 1. Estado                                                          */
   /* ------------------------------------------------------------------ */
@@ -408,6 +413,8 @@
     const ce = Math.cos(rad(Math.max(sun.el, 0)));
     const se = Math.sin(rad(Math.max(sun.el, 0)));
     const ramp = clamp(sun.el / 8, 0, 1);
+    // Con la capa WebGL activa (scene3d.js) la luz y las sombras CSS no se ven: no se calculan
+    if (!webgl) {
     for (const f of faces) {
       let lit;
       if (night) lit = 0.5;
@@ -444,6 +451,7 @@
       t.el.style.transform = `translate3d(${(t.x - (t.w / 4) * Math.cos(rad(offAng))) * U}px, ${(t.y - (t.w / 4) * Math.sin(rad(offAng))) * U - (t.w * U) / 2}px, 2px) rotateZ(${offAng}deg)`;
       t.el.style.opacity = 1;
     }
+    } // fin de la luz CSS
 
     // Estancias con sol ahora
     const lit = [], shaded = [];
@@ -488,6 +496,7 @@
         (shaded.length ? ` Protegidas por aleros o pérgola: ${shaded.join(", ")}.` : "");
     }
     $("#sun-readout").innerHTML = txt;
+    emit("sun");
     $$(".room-btn").forEach((b) => {
       const r = roomById[b.dataset.room];
       b.querySelector(".sun-now").textContent = r.el.classList.contains("is-sunlit") ? " · sol ahora"
@@ -578,6 +587,7 @@
       applyCamera();
     }
     updateLabel();
+    emit("select");
   }
 
   function updateLabel() {
@@ -841,6 +851,7 @@
       b.disabled = ext || exploded;
     });
     followTags();
+    emit("camera");
   }
 
   function setView(v) {
@@ -999,6 +1010,13 @@
   applySun();
   fit();
   new ResizeObserver(() => { fit(); followTags(100); }).observe(view);
+  // Lo que necesita scene3d.js (solo lectura salvo setWebGL)
+  window.Habitat = {
+    H, state, U, PERSP, LIFT, ROOF_LIFT, view, world, sunAt, roomById,
+    onChange: (fn) => listeners.push(fn),
+    // Al activarse WebGL deja de calcularse la luz CSS; si se desactiva, se recalcula
+    setWebGL: (on) => { webgl = on; if (!on) applySun(); },
+  };
   $$(".block, .story__head").forEach((el) => el.classList.add("reveal"));
   renderStory(); // también llama a observeReveal()
   intro();

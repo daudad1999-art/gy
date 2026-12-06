@@ -222,3 +222,15 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 **Decisión:** salto 1 sin dependencias. Recorrido "Un día en la casa" (`house.js → story`): al desplazarse, la hora se interpola entre 6 momentos relativos a la salida, el mediodía y la puesta de la fecha elegida; la cámara gira con continuidad y cada momento fija vista y planta. La línea "Sol directo en…" de cada momento la escribe el cálculo, no el texto. Intro de ~3 s en la que la maqueta se construye mientras amanece (se salta con movimiento reducido y se cancela al tocar un control). Dirección editorial: horas y títulos en Fraunces 300 a gran escala, números de sección, aparición de textos al entrar en pantalla. En móvil, durante el recorrido la maqueta se fija arriba (44 svh) y se reserva su alto para que la página no salte.
 **Alternativas descartadas:** Three.js ahora (dependencia y curva de aprendizaje antes de tener la idea resuelta); librerías de scroll (GSAP/Lenis): no hacen falta para interpolar una hora.
 **Pendiente:** salto 2 (WebGL con luz horneada) en la Fase 3; presentar a Awwwards cuesta dinero y es publicar: lo decide el fundador.
+
+## D-026 · 2026-12-06 · Primera dependencia: Three.js r187 (capa WebGL de HABITAT) y texturas CC0
+**Contexto:** el fundador pide el salto 2 (texturas reales) y autoriza la descarga.
+**Decisión:**
+- Three.js `0.187.0` (MIT), descargado del registro oficial de npm y comprobado con su sha1 y su integridad sha512. Se guardan en `demo/vendor/three/` solo `three.module.js`, `three.core.js`, `RoomEnvironment.js` y `LICENSE`: 2,1 MB sin comprimir, unos 420 KB con gzip. La r187 ya no trae la versión minificada en npm.
+- 5 texturas de Poly Haven a 1K (CC0, comprobado en polyhaven.com/license): 9 archivos, 5,4 MB.
+- La capa WebGL (`scene3d.js`) se carga como módulo después de `app.js` y **no sustituye** a la maqueta CSS. La cámara reproduce la proyección CSS (perspective 2600 px, origen 50 % 35 %, matriz de `.world` en cada fotograma). Así siguen valiendo, sin reescribirlos, las transiciones, el giro, el recorrido, la intro, los rótulos y el clic en estancias.
+- Cuando cargan las texturas, la CSS se vuelve invisible (sigue recibiendo clics) y deja de calcular su luz.
+- Sin WebGL, o con `?css` en la URL, se queda la versión CSS.
+**Por qué Three.js y no WebGL a mano:** sombras, PBR y gestión de texturas son semanas de trabajo; Three.js es el estándar (12 M descargas semanales), con licencia MIT y activo.
+**Alternativas descartadas:** CDN en tiempo de ejecución (depender de un tercero en la demo de un cliente); Babylon.js (más pesado); un modelo GLB (exige Blender: Fase 2).
+**Coste:** unos 1.600 draw calls (una caja por pieza de muro y montante). Va a 60 fps en el navegador de pruebas; en un móvil real está sin medir. Mejora pendiente: fusionar geometrías por material.
