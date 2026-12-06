@@ -1,8 +1,12 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.8)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.9)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.9 — sala en penumbra**
+- **Toda la sala es como el final.** El pasillo está en penumbra desde la primera obra, con un tono más oscuro y cálido (sombra pardo-rojiza). Sobre cada obra cae un foco estrecho y bajo ella hay un charco de luz en el suelo: claroscuro, la obra es lo único que brilla. La ventana muestra un crepúsculo que se hace noche a lo largo del paseo.
+- Se configura en `exhibition.js`: `hours.night` igual a `hours.start`. Para volver a la tarde que se apaga, basta con poner otra hora (p. ej. "19:15").
 
 **Novedades de la v0.8 — otro nivel de inmersión**
 - **Sonido en el espacio.** Cada obra cercana suena desde su sitio (audio 3D con HRTF): la oyes en su pared, crece al acercarte y se queda atrás al pasar. Si giras la mirada, el sonido gira contigo. Mejor con auriculares.
@@ -122,6 +126,7 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - [x] v0.6 · Fondo probado a 780 y 375 px: el cielo de la ventana cambia con la hora (16:00 → 20:30), las paredes toman el aura de la obra cercana, el polvo se dibuja en el haz y no hay errores en la consola. **Pendiente de verificar:** fluidez real en el PC y en el móvil (la vista previa no sirve para medirla, E-009).
 - [x] v0.7 · Probado a 1280 y 375 px: techo, bañado de pared y cartelas visibles; contemplación con acercamiento (la obra pasa de z −220 a −130); cámara con inercia (un salto de 400 px se completa en ~1 s); visor, paseo on/off y caminar con el teclado siguen funcionando; contraste de la cartela ≥ 4,8:1; sin desbordamiento a 375 px; sin errores en la consola. **Pendiente de verificar:** fluidez real a 60 fps en el HP OMEN y en un móvil.
 - [x] v0.8 · Probado a 1280 y 375 px: mirar alrededor (yaw 9,2°, el punto de fuga se desplaza −146 px, coherente con las paredes); atravesar el cuadro (el Seurat cubre la pantalla, z = 469 px; Esc vuelve a la sala y no reinicia solo); noche a las 19:15 (velo gradual desde las 18:40, focos en las paredes); visor y paseo siguen funcionando; sin desbordamiento; sin errores en la consola con el sonido activado. **Pendiente de verificar de oído:** sonido en el espacio, clics y zumbido (no se pueden escuchar aquí). **Pendiente:** fluidez real en el HP OMEN y en un móvil.
+- [x] v0.9 · Penumbra desde el inicio probada a 1280 y 375 px: focos en las paredes, charcos en el suelo, sin desbordamiento y sin errores. Las cartelas mantienen su fondo claro, así que el contraste AA no cambia.
 - [ ] Pendiente: fluidez real del pasillo en el equipo de referencia y en un móvil modesto (el panel de pruebas va a 1 fps, ver E-009). Escuchar los pasos y el eco.
 - [ ] Pendiente: probar en un móvil real la inclinación (Android sin permiso; iPhone pide permiso al entrar).
 - [ ] Mejora posible: en móvil los botones de abajo quedan como iconos (el nombre sigue disponible para lectores de pantalla); valorar si se entienden.

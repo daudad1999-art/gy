@@ -692,14 +692,24 @@ main:focus,
      su versión nocturna (--shade, igual de oscura) con un foco cálido sobre
      cada obra (--wash). Se repintan una sola vez, en el clic.
   Las obras y sus cartelas quedan por encima: son lo único bien iluminado.
+
+  Penumbra (v0.9, decisión del fundador): la sala es así durante todo el
+  recorrido (hours.night = hours.start en exhibition.js). Sombra pardo-rojiza
+  y profunda, focos estrechos y cálidos sobre cada obra y un charco de luz
+  en el suelo bajo cada una: claroscuro, la obra es lo único que brilla.
 */
 .corridor { --shade: linear-gradient(transparent, transparent); }
-.is-night .corridor { --shade: linear-gradient(rgb(18 13 10 / 0.52), rgb(18 13 10 / 0.52)); }
+.is-night .corridor { --shade: linear-gradient(rgb(24 12 8 / 0.66), rgb(24 12 8 / 0.66)); }
 .is-night .corridor__wall {
-  --wash: radial-gradient(ellipse 21% 66% at 50% 0, rgb(255 212 158 / 0.7), rgb(255 192 132 / 0.18) 62%, transparent 82%);
+  --wash: radial-gradient(ellipse 17% 72% at 50% 0, rgb(255 196 138 / 0.8), rgb(240 160 105 / 0.2) 58%, transparent 80%);
+}
+/* Charcos de luz de los focos en el suelo, uno bajo cada obra (izquierda / derecha) */
+.is-night .corridor__floor {
+  --pool-l: radial-gradient(ellipse 24% 360px at 19% 50%, rgb(255 190 128 / 0.46), rgb(240 150 95 / 0.14) 55%, transparent 75%);
+  --pool-r: radial-gradient(ellipse 24% 360px at 81% 50%, rgb(255 190 128 / 0.46), rgb(240 150 95 / 0.14) 55%, transparent 75%);
 }
 .is-night .corridor__end,
-.is-night .corridor__window { filter: brightness(0.48); }
+.is-night .corridor__window { filter: brightness(0.4) saturate(1.15); }
 .is-night .corridor__window { box-shadow: none; }
 .corridor__dusk { display: none; }
 .is-corridor .corridor__dusk {
@@ -707,7 +717,7 @@ main:focus,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: rgb(18 13 10 / 0.52);
+  background: rgb(24 12 8 / 0.66); /* igual que --shade: el clic no cambia la oscuridad, solo enciende los focos */
   opacity: var(--dusk, 0);
 }
 .is-night .corridor__dusk { opacity: 0; }
@@ -753,6 +763,8 @@ main:focus,
 .corridor__floor {
   background:
     radial-gradient(ellipse 34% 700px at var(--glow-x, 50%) var(--glow-y, -2000px), rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 70%),
+    var(--pool-l, linear-gradient(transparent, transparent)),
+    var(--pool-r, linear-gradient(transparent, transparent)),
     var(--shade),
     radial-gradient(ellipse 9% 2600px at 50% 5200px, rgb(var(--sky-low, 255 196 128) / 0.42), transparent 72%),
     linear-gradient(to right, rgb(50 30 15 / 0.26), transparent 7% 93%, rgb(50 30 15 / 0.26)),
@@ -760,8 +772,8 @@ main:focus,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='960'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.004' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.12  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
     linear-gradient(rgb(var(--light-rgb) / 0.2), rgb(var(--light-rgb) / 0.2)),
     #c4a580;
-  background-size: auto, auto, auto, auto, 336px 720px, 240px 960px, auto, auto;
-  background-position: 0 0, 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 calc(var(--cam, 0) * -1px), 0 0, 0 0;
+  background-size: auto, 100% 2000px, 100% 2000px, auto, auto, auto, 336px 720px, 240px 960px, auto, auto;
+  background-position: 0 0, 0 calc(700px - var(--cam, 0) * 1px), 0 calc(1700px - var(--cam, 0) * 1px), 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 calc(var(--cam, 0) * -1px), 0 0, 0 0;
 }
 
 /*

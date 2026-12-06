@@ -132,3 +132,8 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** luz interior (manchas de sol con la sombra de la carpintería, relleno cálido, rebote en techos, luces de techo de noche), suelo hasta el horizonte con niebla y mobiliario de maqueta (`furniture` en `house.js`).
 - **feat:** enlaces directos `?view=dentro&room=…&look=rumbo,inclinación` y `?flyt=` para revisar el vuelo.
 - **docs:** D-029, README y dos lecciones.
+
+## 2026-12-07 — ART SPACE · "Luz de tarde" v0.9 (sala en penumbra)
+- **feat:** la sala está en penumbra durante todo el paseo (`hours.night` = `hours.start`): sombra más profunda y cálida, focos estrechos sobre cada obra y charcos de luz en el suelo bajo cada una.
+- **feat:** cielo de la ventana en crepúsculo que se hace noche.
+- **docs:** D-030, README v0.9.

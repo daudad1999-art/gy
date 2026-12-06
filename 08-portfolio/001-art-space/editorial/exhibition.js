@@ -18,8 +18,9 @@ window.EXHIBITION = {
   museumUrl: "https://www.artic.edu/artworks/{id}",
 
   // El día pasa: hora al empezar y al terminar el recorrido (HH:MM)
-  // night (opcional): a esta hora se apaga la luz natural y se encienden los focos de la sala
-  hours: { start: "16:00", end: "20:30", night: "19:15" },
+  // night (opcional): a esta hora se apaga la luz natural y se encienden los focos de la sala.
+  // Igual a start = la sala está en penumbra con focos durante todo el recorrido (decisión v0.9)
+  hours: { start: "16:00", end: "20:30", night: "16:00" },
 
   /*
     Luz de la sala en tres momentos del recorrido (t: 0 = inicio, 1 = final).
@@ -32,11 +33,11 @@ window.EXHIBITION = {
   */
   light: [
     { t: 0.0, wall: [243, 239, 231], light: [255, 232, 196], a: 0.38, sun: [8, -12], shadow: [8, 20, 36],
-      sky: [[150, 184, 216], [238, 230, 212]] },
+      sky: [[74, 78, 128], [222, 158, 124]] },
     { t: 0.55, wall: [242, 233, 218], light: [255, 190, 120], a: 0.5, sun: [60, -4], shadow: [-6, 22, 44],
-      sky: [[112, 142, 196], [255, 196, 128]] },
+      sky: [[52, 48, 98], [206, 120, 98]] },
     { t: 1.0, wall: [232, 224, 214], light: [238, 146, 118], a: 0.42, sun: [98, 18], shadow: [-26, 16, 56],
-      sky: [[64, 56, 116], [236, 136, 118]] },
+      sky: [[24, 22, 48], [128, 66, 74]] },
   ],
 
   /*
