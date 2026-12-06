@@ -110,3 +110,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** `scene3d.js`: la misma casa en Three.js r187 con estuco, roble, madera de terraza, losas y tierra seca (Poly Haven, CC0), sombras reales (pérgola de lamas, árboles), carpintería, piscina con borde y ventanas encendidas de noche. La cámara copia la proyección CSS: el recorrido, la intro, los rótulos y los clics siguen igual. Respaldo CSS sin WebGL o con `?css`.
 - **chore:** primera dependencia del laboratorio (Three.js, MIT, hash verificado) y recursos de terceros registrados en el README de HABITAT.
 - **docs:** D-026, E-011 y dos lecciones.
+
+## 2026-12-06 — ART SPACE · "Luz de tarde" v0.8 (otro nivel de inmersión)
+- **feat:** sonido en el espacio: cada obra cercana suena desde su pared (PannerNode HRTF, `Ambience.field`); el oyente gira con la mirada (`Ambience.listen`).
+- **feat:** mirar alrededor en el pasillo (±12° / ±6°) con el ratón o la inclinación del móvil; el mundo gira alrededor del ojo y lo lejano se desplaza con el punto de fuga.
+- **feat:** atravesar el cuadro: tras 5 s de contemplación, la obra llena la pantalla (imagen de 1920 px) y su ambiente sube; Esc o un paso devuelven a la sala.
+- **feat:** cae la noche (`hours.night`, 19:15): la luz natural se apaga poco a poco y, con un clic, se encienden focos cálidos sobre cada obra y suena el zumbido de la sala.
+- **docs:** D-027, dos lecciones, README v0.8, componente `css-3d-corridor` ampliado.

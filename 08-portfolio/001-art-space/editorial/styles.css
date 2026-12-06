@@ -661,10 +661,72 @@ main:focus,
 /* El fondo del pasillo: la luz de la tarde entra por ahí */
 .corridor__end {
   inset: 0;
+  /* Más grande que la pantalla: al mirar alrededor no se le ven los bordes */
+  scale: 1.5;
+  transform-origin: 50% 44%;
   background:
-    radial-gradient(ellipse 20% 28% at 50% 44%, rgb(var(--light-rgb) / 0.95), rgb(var(--light-rgb) / 0.3) 50%, transparent 80%),
+    radial-gradient(ellipse 13.3% 18.7% at 50% 44%, rgb(var(--light-rgb) / 0.95), rgb(var(--light-rgb) / 0.3) 50%, transparent 80%),
     rgb(var(--wall-rgb));
 }
+
+/*
+  Mirar alrededor (app.js 6: --yaw, --pitch, --vx, --vy). El mundo gira
+  alrededor del ojo: se lleva el ojo al origen (translateZ(P)), se gira y se
+  devuelve. Lo lejano solo se desplaza, como el punto de fuga.
+*/
+.is-corridor .corridor,
+.is-corridor .gallery {
+  transform-origin: 50% 44%;
+  transform: translateZ(900px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)) translateZ(-900px);
+}
+.is-corridor .corridor__end,
+.is-corridor .corridor__window,
+.is-corridor .corridor__beam,
+.is-corridor .corridor__dust { translate: var(--vx, 0px) var(--vy, 0px); }
+
+/*
+  7f. Cae la noche (app.js 2: --dusk y .is-night).
+  1. Antes de la hora, la luz natural se va: un velo oscuro crece (--dusk)
+     y el haz de la ventana se apaga. Solo cambia una opacidad: barato.
+  2. A la hora, clic: el velo desaparece y suelo, techo y paredes pasan a
+     su versión nocturna (--shade, igual de oscura) con un foco cálido sobre
+     cada obra (--wash). Se repintan una sola vez, en el clic.
+  Las obras y sus cartelas quedan por encima: son lo único bien iluminado.
+*/
+.corridor { --shade: linear-gradient(transparent, transparent); }
+.is-night .corridor { --shade: linear-gradient(rgb(18 13 10 / 0.52), rgb(18 13 10 / 0.52)); }
+.is-night .corridor__wall {
+  --wash: radial-gradient(ellipse 21% 66% at 50% 0, rgb(255 212 158 / 0.7), rgb(255 192 132 / 0.18) 62%, transparent 82%);
+}
+.is-night .corridor__end,
+.is-night .corridor__window { filter: brightness(0.48); }
+.is-night .corridor__window { box-shadow: none; }
+.corridor__dusk { display: none; }
+.is-corridor .corridor__dusk {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(18 13 10 / 0.52);
+  opacity: var(--dusk, 0);
+}
+.is-night .corridor__dusk { opacity: 0; }
+.is-corridor .corridor__beam { opacity: calc(1 - var(--dusk, 0)); }
+.is-night .corridor__beam { opacity: 0; }
+/* De noche, cada obra bajo su foco: canto iluminado y sombra más marcada */
+.is-night.is-corridor .work__frame {
+  box-shadow:
+    0 0 0 1px rgb(255 226 186 / 0.25),
+    0 3px 5px -1px rgb(10 6 3 / 0.5),
+    0 34px 46px -22px rgb(10 6 3 / 0.7);
+}
+
+/*
+  Atravesar el cuadro (app.js 2c, .is-immersed). La obra avanza hasta
+  llenar la pantalla; la cartela y el reflejo se retiran para no estorbar.
+*/
+.is-immersed .work.is-focus .work__caption { opacity: 0; }
+.is-immersed .work.is-focus .work__frame { -webkit-box-reflect: none; }
 
 /*
   Suelo de tablas. Capas, de arriba abajo:
@@ -691,14 +753,15 @@ main:focus,
 .corridor__floor {
   background:
     radial-gradient(ellipse 34% 700px at var(--glow-x, 50%) var(--glow-y, -2000px), rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 70%),
+    var(--shade),
     radial-gradient(ellipse 9% 2600px at 50% 5200px, rgb(var(--sky-low, 255 196 128) / 0.42), transparent 72%),
     linear-gradient(to right, rgb(50 30 15 / 0.26), transparent 7% 93%, rgb(50 30 15 / 0.26)),
     url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='336' height='720'><g fill='rgb(90,55,25)'><rect x='0' width='48' height='720' fill-opacity='.07'/><rect x='96' width='48' height='720' fill-opacity='.11'/><rect x='192' width='48' height='720' fill-opacity='.03'/><rect x='240' width='48' height='720' fill-opacity='.09'/></g><rect x='48' width='48' height='720' fill='rgb(255,240,215)' fill-opacity='.06'/><rect x='288' width='48' height='720' fill='rgb(255,240,215)' fill-opacity='.04'/><g fill='rgb(60,38,20)' fill-opacity='.2'><rect x='0' y='0' width='48' height='2'/><rect x='48' y='260' width='48' height='2'/><rect x='96' y='520' width='48' height='2'/><rect x='144' y='130' width='48' height='2'/><rect x='192' y='390' width='48' height='2'/><rect x='240' y='650' width='48' height='2'/><rect x='288' y='210' width='48' height='2'/></g><g fill='rgb(70,45,25)' fill-opacity='.17'><rect x='46' width='2' height='720'/><rect x='94' width='2' height='720'/><rect x='142' width='2' height='720'/><rect x='190' width='2' height='720'/><rect x='238' width='2' height='720'/><rect x='286' width='2' height='720'/><rect x='334' width='2' height='720'/></g></svg>"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='960'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.004' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.12  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
     linear-gradient(rgb(var(--light-rgb) / 0.2), rgb(var(--light-rgb) / 0.2)),
     #c4a580;
-  background-size: auto, auto, auto, 336px 720px, 240px 960px, auto, auto;
-  background-position: 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 calc(var(--cam, 0) * -1px), 0 0, 0 0;
+  background-size: auto, auto, auto, auto, 336px 720px, 240px 960px, auto, auto;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 calc(var(--cam, 0) * -1px), 0 0, 0 0;
 }
 
 /*
@@ -709,13 +772,14 @@ main:focus,
 .corridor__ceiling {
   top: calc(44% + var(--eye) - var(--wall-h));
   background:
+    var(--shade),
     linear-gradient(to right, transparent calc(50% - 92px), rgb(255 251 242 / 0.9) calc(50% - 58px) calc(50% + 58px), transparent calc(50% + 92px)),
     linear-gradient(to right, transparent calc(50% - 150px), rgb(var(--sky-low, 238 230 212) / 0.45) 50%, transparent calc(50% + 150px)),
     repeating-linear-gradient(to bottom, transparent 0 940px, rgb(60 45 30 / 0.1) 940px 1000px),
     linear-gradient(to right, rgb(50 35 20 / 0.2), transparent 9% 91%, rgb(50 35 20 / 0.2)),
     linear-gradient(rgb(70 55 40 / 0.1), rgb(70 55 40 / 0.1)),
     rgb(var(--wall-rgb));
-  background-position: 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 0, 0 0;
+  background-position: 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 0, 0 0;
 }
 
 /*
@@ -739,15 +803,16 @@ main:focus,
   background:
     radial-gradient(ellipse 520px 60% at var(--glow-x, -2000px) 46%, rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 72%),
     var(--wash),
+    var(--shade),
     linear-gradient(to bottom, rgb(50 35 20 / 0.16), transparent 70px),
     linear-gradient(to top, rgb(60 45 30 / 0.35) 0 12px, rgb(50 35 20 / 0.14) 12px, transparent 90px),
     repeating-linear-gradient(to right, transparent 0 996px, rgb(40 25 10 / 0.1) 996px 1000px),
     linear-gradient(to right, rgb(60 40 20 / 0.16), rgb(60 40 20 / 0.03) 55%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.22 -0.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
     rgb(var(--wall-rgb));
-  background-size: auto, 2000px 100%, auto, auto, auto, auto, 300px 300px, auto;
-  background-repeat: no-repeat, repeat-x, no-repeat, no-repeat, repeat, no-repeat, repeat, no-repeat;
-  background-position: 0 0, calc(var(--wash-x) - var(--cam, 0) * 1px) 0, 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0;
+  background-size: auto, 2000px 100%, auto, auto, auto, auto, auto, 300px 300px, auto;
+  background-repeat: no-repeat, repeat-x, no-repeat, no-repeat, no-repeat, repeat, no-repeat, repeat, no-repeat;
+  background-position: 0 0, calc(var(--wash-x) - var(--cam, 0) * 1px) 0, 0 0, 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0;
   -webkit-mask-image: linear-gradient(to right, #000 8%, transparent 90%);
   mask-image: linear-gradient(to right, #000 8%, transparent 90%);
 }
@@ -869,7 +934,7 @@ body::after {
 @media (prefers-reduced-motion: no-preference) {
   .corridor__veil { transition: opacity 1.6s var(--ease-light); }
   .is-corridor .work__frame { transition: filter 1.2s var(--ease-light); }
-  .is-corridor .work__caption { transition: background-color 1.2s var(--ease-light), color 1.2s var(--ease-light); }
+  .is-corridor .work__caption { transition: background-color 1.2s var(--ease-light), color 1.2s var(--ease-light), opacity 1.2s var(--ease-light); }
   .is-walking .work__frame { transition: filter 1.2s var(--ease-light), box-shadow 1.2s var(--ease-light); }
   body::after { transition: opacity 1.2s var(--ease-light), visibility 1.2s; }
   .is-walking .work.is-focus .work__note { animation: fade-up 1s var(--ease-out) both; }

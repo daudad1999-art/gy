@@ -207,6 +207,19 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Rendimiento:** la luz de cada cara va en escalones de 0,02 y solo se escribe si cambia. Al reproducir el día: 38 → 60 fps (Chromium, 1280 px).
 - **Estado:** vigente.
 
+## D-027 · 2026-12-06 · ART SPACE: inmersión con sonido 3D, mirada, entrar en la obra y noche
+- **Decisión del fundador:** "llegar a otro nivel de inmersión". Eligió las cuatro propuestas.
+- **Elección:**
+  - Audio espacial con el PannerNode nativo (HRTF), sin librerías.
+  - Mirada limitada a ±12°: suficiente para sentir el espacio sin marear ni dejar ver los bordes del decorado.
+  - Entrar en la obra solo tras 5 s de quietud extra, para que sea un premio a la contemplación y no un efecto.
+  - Noche como **cambio binario con clic**: un solo repintado de los planos. La transición gradual previa es un velo, que solo cambia de opacidad.
+- **Descartado:**
+  - Girar la cámara arrastrando en el móvil: choca con el scroll. Allí se usa la inclinación.
+  - Transición continua de los focos con `@property`: repintaría planos de 5200 px en cada fotograma.
+- **Riesgo:** con muchas obras cercanas, varios HRTF a la vez. Se limita a las de menos de 1,6 tramos (2–3 a la vez).
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

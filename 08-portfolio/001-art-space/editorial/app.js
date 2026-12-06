@@ -19,7 +19,7 @@
   if (!gallery || !viewer || works.length === 0) return;
 
   // Si ambience.js no carga, la exposición sigue funcionando en silencio
-  const Ambience = window.Ambience || { play() {}, step() {}, setEnabled() {}, isEnabled: () => false, supported: false };
+  const Ambience = window.Ambience || { play() {}, field() {}, listen() {}, setNight() {}, step() {}, setEnabled() {}, isEnabled: () => false, supported: false };
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -138,6 +138,10 @@
   };
   const START_MIN = toMinutes(config.hours.start);
   const END_MIN = toMinutes(config.hours.end);
+  // Cae la noche (opcional): hora en que se encienden los focos
+  const NIGHT_MIN = config.hours.night ? toMinutes(config.hours.night) : null;
+  let isNight = false;
+  let dusk = 0; // 0 = luz de tarde, 1 = la luz natural se ha ido (antes de encender los focos)
 
   // Las horas de la portada, el epílogo y el reloj salen de la configuración
   document.querySelectorAll("[data-hour]").forEach((node) => {
@@ -231,6 +235,19 @@
   let camTarget = 0;
   let camTime = 0;
   let pull = 0;
+  /*
+    Atravesar el cuadro: si sigues quieto durante la contemplación, la obra
+    avanza hacia ti hasta llenar la pantalla (deep: 0 → 1). La distancia
+    sale de la perspectiva: un plano a z px se ve s = P / (P − z) veces más
+    grande, así que para verlo s veces mayor hay que ponerlo en z = P − P/s.
+  */
+  const DEEP_TAU = 1500; // ms: entrar en el cuadro es lento
+  const PERSPECTIVE = 900; // = perspective de .stage__view (styles.css 7d)
+  let deep = 0;
+  let deepTarget = 0;
+  const PX_PER_M = 280; // escala del pasillo para el sonido: ~4 m de ancho
+  // Hacia dónde mira el visitante (de −1 a 1): ratón o inclinación (sección 6)
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };
 
   // u: tramos de pasillo hasta el punto de mirar (−: viene; +: ya pasó)
   const workDistance = (index) => (cam - ((index + 1) * SPACING - VIEW)) / SPACING;
@@ -258,8 +275,11 @@
     const pullTarget = focused >= 0 ? 1 : 0;
     pull += (pullTarget - pull) * (1 - Math.exp(-dt / PULL_TAU));
     if (Math.abs(pullTarget - pull) < 0.002) pull = pullTarget;
-    const moving = cam !== camTarget || pull !== pullTarget;
+    deep += (deepTarget - deep) * (1 - Math.exp(-dt / DEEP_TAU));
+    if (Math.abs(deepTarget - deep) < 0.002) deep = deepTarget;
+    const moving = cam !== camTarget || pull !== pullTarget || deep !== deepTarget;
     if (!moving) camTime = 0;
+    applyLook(); // al entrar en el cuadro, la mirada se va centrando
 
     root.style.setProperty("--cam", cam.toFixed(1));
     // Cuánto te has acercado al fondo: la ventana crece un poco
@@ -297,9 +317,18 @@
       floor.style.setProperty("--glow-a", (floorGlow.a * 0.7).toFixed(3));
     }
 
+    const sounds = [];
     Array.from(gallery.children).forEach((item, index) => {
       const near = index === pulled ? pull : 0;
-      const z = cam - (index + 1) * SPACING + PULL * smoothstep(near); // respecto a la cámara
+      let z = cam - (index + 1) * SPACING + PULL * smoothstep(near); // respecto a la cámara
+      const inside = index === pulled ? smoothstep(deep) : 0;
+      if (inside > 0) {
+        // Escala para cubrir la pantalla desde el punto de fuga (a 44 % de alto)
+        const w = item.offsetWidth;
+        const h = w * Number(item.style.getPropertyValue("--r") || 0.75);
+        const s = Math.max(window.innerWidth / w, (1.12 * window.innerHeight) / h) * 1.04;
+        z = lerp(z, PERSPECTIVE - PERSPECTIVE / s, inside);
+      }
       const u = workDistance(index);
       const side = index % 2 === 0 ? -1 : 1;     // pares a la izquierda
       const onWall = smoothstep(clamp(Math.abs(u) * 1.3, 0, 1)) * (1 - near); // 0 = te mira, 1 = en la pared
@@ -308,12 +337,27 @@
       // Aparece desde la penumbra del fondo y desaparece al pasar a tu lado
       const fadeIn = clamp((z + 4 * SPACING) / SPACING, 0, 1);
       const fadeOut = clamp(1 - (z + VIEW * 0.2) / (VIEW * 1.4), 0, 1);
-      const opacity = Math.min(fadeIn, fadeOut);
+      const opacity = inside > 0 ? 1 : Math.min(fadeIn, fadeOut);
       item.style.transform =
         "translate(-50%, -50%) translate3d(" + x.toFixed(1) + "px, 0, " + z.toFixed(1) + "px) rotateY(" + angle.toFixed(2) + "deg)";
       item.style.opacity = opacity.toFixed(3);
       item.style.pointerEvents = opacity > 0.5 ? "" : "none";
+
+      // Sonido en el espacio: las obras a menos de ~1,6 tramos suenan desde su pared
+      if (Math.abs(u) < 1.6) {
+        const focus = index === pulled ? deep : 0;
+        sounds.push({
+          id: index,
+          name: works[index].ambience,
+          x: (side * wall * (1 - focus)) / PX_PER_M,
+          y: 0.3,
+          z: Math.min(z, -40) / PX_PER_M,
+          // Dentro del cuadro, su ambiente crece y los demás se apagan
+          boost: index === pulled ? 1 + 1.4 * deep : 1 - 0.85 * deep,
+        });
+      }
     });
+    if (!viewer.open) Ambience.field(sounds);
 
     // Pasos: uno cada ~140 px de pasillo recorridos
     travel += Math.abs(cam - lastCam);
@@ -387,7 +431,7 @@
       m.x += m.vx * dt + (m.x - VANISH.x) * push * m.z;
       m.y += m.vy * dt + (m.y - VANISH.y) * push * m.z;
       if (m.x < -0.05 || m.x > 1.05 || m.y < -0.05 || m.y > 1.05) motes[i] = spawnMote(false);
-      const glow = 0.12 + 0.6 * inBeam(m.x, m.y);
+      const glow = (0.12 + 0.6 * inBeam(m.x, m.y)) * (1 - 0.8 * dusk); // sin sol, casi no se ve
       ctx.fillStyle = "rgba(" + rgb + "," + (glow * m.z).toFixed(3) + ")";
       ctx.beginPath();
       ctx.arc(m.x * w, m.y * h, (0.6 + 1.6 * m.z) * (w / dust.clientWidth), 0, Math.PI * 2);
@@ -423,16 +467,32 @@
     En cuanto vuelves a caminar, todo regresa.
   */
   const STILL_MS = 2200;
+  const DEEP_MS = 5000; // tras contemplar 5 s más, se entra en el cuadro (solo en el pasillo)
   let stillTimer = 0;
+  let deepTimer = 0;
   let focused = -1;
+  let focusCam = 0;
   let pulled = -1; // última obra contemplada: se aleja suavemente al reanudar el paseo
 
   function endContemplation() {
     if (focused < 0) return;
+    clearTimeout(deepTimer);
     gallery.children[focused].classList.remove("is-focus");
-    root.classList.remove("is-contemplating");
+    root.classList.remove("is-contemplating", "is-immersed");
     focused = -1;
+    deepTarget = 0;
     requestDay(); // la obra vuelve a su sitio con suavidad
+  }
+
+  function enterPainting(index) {
+    if (!corridor || focused !== index || viewer.open) return;
+    // Imagen grande: va a llenar la pantalla
+    const img = gallery.children[index].querySelector(".work__image");
+    img.srcset = srcset(works[index].image, 1920);
+    img.sizes = "100vw";
+    deepTarget = 1;
+    root.classList.add("is-immersed");
+    requestDay();
   }
 
   function watchStillness(offsets) {
@@ -441,16 +501,31 @@
     offsets.forEach((d, i) => {
       if (Math.abs(d) < Math.abs(offsets[index])) index = i;
     });
-    if (focused >= 0 && (focused !== index || Math.abs(offsets[focused]) > 0.15)) endContemplation();
-    if (Math.abs(offsets[index]) > 0.15 || viewer.open) return;
+    // Cualquier paso (más de 40 px de scroll) despierta de la contemplación
+    const stepped = corridor && Math.abs(camTarget - focusCam) > 40;
+    if (focused >= 0 && (focused !== index || Math.abs(offsets[focused]) > 0.15 || stepped)) endContemplation();
+    if (dismissed >= 0 && (dismissed !== index || stepped || !corridor)) dismissed = -1;
+    if (Math.abs(offsets[index]) > 0.15 || viewer.open || dismissed === index) return;
     stillTimer = setTimeout(() => {
       if (!walking || viewer.open || focused === index) return;
       focused = pulled = index;
+      focusCam = camTarget;
       gallery.children[index].classList.add("is-focus");
       root.classList.add("is-contemplating");
       requestDay(); // empieza el acercamiento
+      clearTimeout(deepTimer);
+      deepTimer = setTimeout(() => enterPainting(index), DEEP_MS);
     }, STILL_MS);
   }
+
+  // Esc sale de la contemplación (y del cuadro) sin tener que hacer scroll.
+  // No vuelve a empezar con esa obra hasta que des un paso.
+  let dismissed = -1;
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || focused < 0 || viewer.open) return;
+    dismissed = focused;
+    endContemplation();
+  });
 
   // Lleva el scroll al punto desde el que se mira la obra `index`
   function scrollToWork(index) {
@@ -486,7 +561,22 @@
     if (walking) watchStillness(near.offsets);
     if (near.strength > 0) light = mix(light, near.aura, AURA_MIX * near.strength);
     light = light.map(Math.round);
-    Ambience.play(viewer.open ? works[current].ambience : near.ambience);
+    // En el pasillo, el sonido va en el espacio (placeWorks → Ambience.field)
+    if (viewer.open || !corridor) Ambience.play(viewer.open ? works[current].ambience : near.ambience);
+
+    // Cae la noche: al pasar la hora, se encienden los focos (5 min de margen al volver, sin parpadeos)
+    if (NIGHT_MIN !== null) {
+      const minute = lerp(START_MIN, END_MIN, p);
+      // La luz natural se va apagando en los 35 min anteriores (velo .corridor__dusk)
+      dusk = clamp((minute - (NIGHT_MIN - 35)) / 35, 0, 1);
+      root.style.setProperty("--dusk", dusk.toFixed(3));
+      const on = isNight ? minute > NIGHT_MIN - 5 : minute >= NIGHT_MIN;
+      if (on !== isNight) {
+        isNight = on;
+        root.classList.toggle("is-night", on);
+        Ambience.setNight(on);
+      }
+    }
     const sun = mix(a.sun, b.sun, t);
     const shadow = mix(a.shadow, b.shadow, t);
 
@@ -938,7 +1028,6 @@
     foco de luz hacia ahí y las sombras de los cuadros hacia el lado contrario.
     Se suaviza (lerp) para que la luz "persiga" al visitante sin brusquedad.
   */
-  const look = { x: 0, y: 0, tx: 0, ty: 0 };
   let lookFrame = 0;
   let lookTime = 0;
 
@@ -951,9 +1040,35 @@
     look.y = lerp(look.y, look.ty, k);
     root.style.setProperty("--look-x", look.x.toFixed(3));
     root.style.setProperty("--look-y", look.y.toFixed(3));
+    applyLook();
     const moving = Math.abs(look.x - look.tx) + Math.abs(look.y - look.ty) > 0.002;
     lookFrame = moving ? requestAnimationFrame(easeLook) : 0;
     if (!moving) lookTime = 0;
+  }
+
+  /*
+    Mirar alrededor (solo en el pasillo). Girar la cabeza = girar el mundo
+    alrededor de la cámara: .corridor y .gallery rotan con el origen en el
+    ojo (styles.css 7d: translateZ(P) rotate… translateZ(−P)). Lo que está
+    "en el infinito" (fondo, ventana, haz, polvo) no gira: se desplaza
+    P · tan(ángulo), igual que el punto de fuga.
+    Al contemplar y al entrar en el cuadro, la mirada se va centrando.
+  */
+  const YAW_MAX = 12;   // grados a izquierda y derecha
+  const PITCH_MAX = 6;  // grados arriba y abajo
+
+  function applyLook() {
+    if (!corridor) return;
+    const free = Math.max(0.05, 1 - 0.5 * smoothstep(pull) - 0.5 * smoothstep(deep));
+    const yaw = look.x * YAW_MAX * free;
+    const pitch = -look.y * PITCH_MAX * free;
+    const rad = Math.PI / 180;
+    const s = root.style;
+    s.setProperty("--yaw", yaw.toFixed(2) + "deg");
+    s.setProperty("--pitch", pitch.toFixed(2) + "deg");
+    s.setProperty("--vx", (-Math.tan(yaw * rad) * PERSPECTIVE).toFixed(1) + "px");
+    s.setProperty("--vy", (Math.tan(pitch * rad) * PERSPECTIVE).toFixed(1) + "px");
+    Ambience.listen(yaw * rad, pitch * rad); // el sonido gira contigo
   }
 
   function setLook(x, y) {

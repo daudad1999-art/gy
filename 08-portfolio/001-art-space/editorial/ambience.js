@@ -12,6 +12,9 @@
   Uso desde app.js:
     Ambience.setEnabled(true | false)   // solo tras un clic del usuario
     Ambience.play("sea" | null)          // fundido cruzado al nuevo ambiente
+    Ambience.field([{ id, name, x, y, z, boost }])  // paseo 3D: ambientes situados en el espacio (HRTF)
+    Ambience.listen(yaw, pitch)          // hacia dónde mira el oyente (radianes)
+    Ambience.setNight(true | false)      // clics de interruptor y zumbido de los focos
 */
 window.Ambience = (function () {
   "use strict";
@@ -230,9 +233,9 @@ window.Ambience = (function () {
 
   /* ---------- Escenas y fundidos ---------- */
 
-  function createScene(name) {
-    const scene = { out: gain(0), sources: [], timers: [] };
-    scene.out.connect(master);
+  function createScene(name, destination) {
+    const scene = { out: gain(0), sources: [], timers: [], extra: [] };
+    scene.out.connect(destination || master);
     scene.out.connect(gain(0.15)).connect(reverb); // un poco de eco: da tamaño a la sala
     RECIPES[name](scene);
     return scene;
@@ -254,7 +257,156 @@ window.Ambience = (function () {
         try { src.stop(); } catch (e) { /* ya parada */ }
       });
       scene.out.disconnect();
+      scene.extra.forEach((node) => node.disconnect());
     }, FADE * 1000 + 100);
+  }
+
+  /*
+    Sonido en el espacio (paseo en 3D). Cada obra cercana suena desde su
+    sitio: un PannerNode con HRTF (cómo oye una cabeza humana) la coloca a
+    la izquierda o a la derecha, delante o detrás, y el volumen cae con la
+    distancia. Con auriculares se nota mucho más.
+    Unidades: metros. El oyente está en el origen mirando hacia −z.
+  */
+  const field = new Map(); // id de la obra → { scene, panner, boost }
+  let fieldSources = null; // última lista recibida (para reanudar al activar el sonido)
+
+  function makePanner() {
+    const p = ctx.createPanner();
+    p.panningModel = "HRTF";
+    p.distanceModel = "inverse";
+    p.refDistance = 1.4;
+    p.rolloffFactor = 1.3;
+    p.maxDistance = 60;
+    return p;
+  }
+
+  function moveTo(param, value) {
+    param.setTargetAtTime(value, ctx.currentTime, 0.06); // sin chasquidos
+  }
+
+  function retireField(id) {
+    const entry = field.get(id);
+    if (!entry) return;
+    retire(entry.scene);
+    field.delete(id);
+  }
+
+  // sources: [{ id, name, x, y, z, boost }] — boost sube el volumen (atravesar el cuadro)
+  function setField(sources) {
+    fieldSources = sources;
+    if (!ctx || !enabled) return;
+    if (currentScene) {
+      retire(currentScene);
+      currentScene = null;
+    }
+    currentName = null;
+    const ids = new Set(sources.map((s) => s.id));
+    Array.from(field.keys()).forEach((id) => ids.has(id) || retireField(id));
+    sources.forEach((s) => {
+      let entry = field.get(s.id);
+      if (!entry) {
+        const panner = makePanner();
+        const boost = gain(1);
+        boost.connect(panner).connect(master);
+        const scene = createScene(s.name, boost);
+        scene.extra.push(panner, boost);
+        fade(scene.out.gain, 1, FADE);
+        entry = { scene, panner, boost };
+        field.set(s.id, entry);
+      }
+      const p = entry.panner;
+      if (p.positionX) {
+        moveTo(p.positionX, s.x);
+        moveTo(p.positionY, s.y || 0);
+        moveTo(p.positionZ, s.z);
+      } else {
+        p.setPosition(s.x, s.y || 0, s.z);
+      }
+      moveTo(entry.boost.gain, s.boost || 1);
+    });
+  }
+
+  function clearField() {
+    fieldSources = null;
+    Array.from(field.keys()).forEach(retireField);
+  }
+
+  // Hacia dónde mira el oyente (mirar alrededor): yaw y pitch en radianes
+  function listen(yaw, pitch) {
+    if (!ctx) return;
+    const l = ctx.listener;
+    const fx = Math.sin(yaw) * Math.cos(pitch);
+    const fy = Math.sin(pitch);
+    const fz = -Math.cos(yaw) * Math.cos(pitch);
+    if (l.forwardX) {
+      moveTo(l.forwardX, fx);
+      moveTo(l.forwardY, fy);
+      moveTo(l.forwardZ, fz);
+    } else {
+      l.setOrientation(fx, fy, fz, 0, 1, 0);
+    }
+  }
+
+  /*
+    Cae la noche: se encienden los focos de la sala. Unos clics de
+    interruptor, uno por banco de luces, y después el zumbido eléctrico muy
+    suave de los focos (100 Hz: el doble de la red de 50 Hz, con un armónico).
+  */
+  let night = false;
+  let hum = null;
+
+  function click(delay, level) {
+    const t = ctx.currentTime + delay;
+    const src = noiseSource();
+    const env = gain(0);
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(level, t + 0.002);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    const send = gain(0.5);
+    src.connect(filter("bandpass", 2600, 2)).connect(env);
+    env.connect(master);
+    env.connect(send).connect(reverb);
+    src.start(t);
+    src.stop(t + 0.1);
+  }
+
+  function startHum() {
+    if (hum) return;
+    hum = { out: gain(0), oscs: [] };
+    [[100, 0.012], [200, 0.005]].forEach(([f, level]) => {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = f;
+      osc.connect(gain(level)).connect(hum.out);
+      osc.start();
+      hum.oscs.push(osc);
+    });
+    hum.out.connect(filter("lowpass", 400)).connect(master);
+    fade(hum.out.gain, 1, 3);
+  }
+
+  function stopHum() {
+    if (!hum) return;
+    const old = hum;
+    hum = null;
+    fade(old.out.gain, 0, 1.5);
+    setTimeout(() => {
+      old.oscs.forEach((o) => o.stop());
+      old.out.disconnect();
+    }, 1700);
+  }
+
+  function setNight(on) {
+    if (on === night) return;
+    night = on;
+    if (!ctx || !enabled) return;
+    if (on) {
+      [0, 0.18, 0.42].forEach((d, i) => click(d, 0.22 - i * 0.04));
+      setTimeout(() => night && startHum(), 450);
+    } else {
+      click(0, 0.16);
+      stopHum();
+    }
   }
 
   function apply() {
@@ -267,7 +419,9 @@ window.Ambience = (function () {
     }
   }
 
+  // Un solo ambiente, sin posición (visor y paseo sin 3D)
   function play(name) {
+    if (field.size || fieldSources) clearField();
     if (name === currentName) return;
     currentName = name;
     apply();
@@ -279,11 +433,17 @@ window.Ambience = (function () {
       if (!ctx) init();
       ctx.resume();
       fade(master.gain, MASTER, 1.5);
-      if (!currentScene) apply();
+      if (fieldSources) setField(fieldSources);
+      else if (!currentScene) apply();
+      if (night) startHum();
     } else if (ctx) {
       fade(master.gain, 0, 0.8);
       retire(currentScene);
       currentScene = null;
+      const keep = fieldSources;
+      clearField();
+      fieldSources = keep; // al reactivar, el campo vuelve donde estaba
+      stopHum();
     }
   }
 
@@ -329,6 +489,9 @@ window.Ambience = (function () {
 
   return {
     play,
+    field: setField,
+    listen,
+    setNight,
     step,
     setEnabled,
     isEnabled: () => enabled,

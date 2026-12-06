@@ -18,7 +18,8 @@ window.EXHIBITION = {
   museumUrl: "https://www.artic.edu/artworks/{id}",
 
   // El día pasa: hora al empezar y al terminar el recorrido (HH:MM)
-  hours: { start: "16:00", end: "20:30" },
+  // night (opcional): a esta hora se apaga la luz natural y se encienden los focos de la sala
+  hours: { start: "16:00", end: "20:30", night: "19:15" },
 
   /*
     Luz de la sala en tres momentos del recorrido (t: 0 = inicio, 1 = final).

@@ -132,3 +132,9 @@ Si una escena CSS 3D ya funciona (cámara, transiciones, clics, rótulos), no ha
 ## 2026-12-06 · 3D · Antes de buscar un fallo, comprobar que el efecto debería verse
 Pasé un rato buscando por qué "no había sombras" y había dos causas, una de ellas falsa alarma: la sombra caía detrás del objeto desde esa cámara y sobre un suelo oscuro. Una escena mínima y un material blanco liso lo aclaran en dos pasos.
 **Aplicar:** en 3D, aislar con una escena mínima y materiales planos antes de tocar parámetros.
+
+## 2026-12-06 · Girar la cámara en CSS 3D = girar el mundo alrededor del ojo
+CSS no tiene cámara: el ojo está a `perspective` px delante del plano z = 0. Para "girar la cabeza", el contenedor 3D gira con el ojo como centro: `translateZ(P) rotateX(pitch) rotateY(yaw) translateZ(−P)`. Lo que está en el infinito (un fondo 2D) no gira: se desplaza `P · tan(ángulo)`, igual que el punto de fuga. Con eso, fondo y paredes encajan.
+
+## 2026-12-06 · Un estado que se dispara por quietud necesita memoria de "descartado"
+Si la contemplación empieza al quedarse quieto, salir con Esc y seguir quieto la vuelve a disparar en bucle. Hay que recordar la obra descartada hasta que el visitante se mueva (`dismissed`).

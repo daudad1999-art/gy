@@ -54,3 +54,9 @@ Oscurece la sala con **una sola capa** (`.corridor__veil`) colocada por debajo d
 - Con `prefers-reduced-motion` no hay pasillo: una obra por pantalla, sin 3D.
 - El bucle de animación corre solo mientras la cámara se mueve. El polvo va a 30 fps y se pausa con la pestaña oculta.
 - Las cartelas llevan fondo propio para mantener el contraste AA sobre cualquier suelo.
+
+## Ampliaciones de la v0.8
+- **Mirar alrededor:** el contenedor 3D usa `transform: translateZ(900px) rotateX(var(--pitch)) rotateY(var(--yaw)) translateZ(-900px)` con `transform-origin` en el punto de fuga. Las capas 2D lejanas llevan `translate: var(--vx) var(--vy)`, con `vx = −tan(yaw)·P` y `vy = tan(pitch)·P`. El fondo va escalado ×1,5 para que no se le vean los bordes.
+- **Entrar en la obra:** para que un plano se vea s veces mayor, ponlo en `z = P − P/s`, con `s = max(ancho de pantalla / w, 1,12 · alto de pantalla / h)`. Mientras está dentro, ignora el desvanecido por cercanía.
+- **Noche:** un velo con opacidad gradual (`--dusk`) y, a la hora, un cambio de clase que añade a los planos una capa oscura (`--shade`) con un foco cálido sobre cada obra (`--wash`). Se repinta una sola vez.
+- **Sonido 3D:** ver `ambience.js` (`field`, `listen`). Un `PannerNode` HRTF por obra cercana, con posiciones en metros (280 px = 1 m).
