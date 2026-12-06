@@ -216,3 +216,9 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 ## D-005 · 2026-12-04 · Trabajo en rama `bootstrap/v1`
 - **Motivo:** el fundador revisa antes de integrar en `main` y publicar.
 - **Estado:** vigente.
+
+## D-025 · 2026-12-06 · HABITAT hacia nivel Awwwards: el scroll mueve el sol
+**Contexto:** el fundador quiere llegar a trabajos de nivel Awwwards. Awwwards pesa más la idea y el diseño que la técnica; el fotorrealismo (WebGL) queda para la Fase 3.
+**Decisión:** salto 1 sin dependencias. Recorrido "Un día en la casa" (`house.js → story`): al desplazarse, la hora se interpola entre 6 momentos relativos a la salida, el mediodía y la puesta de la fecha elegida; la cámara gira con continuidad y cada momento fija vista y planta. La línea "Sol directo en…" de cada momento la escribe el cálculo, no el texto. Intro de ~3 s en la que la maqueta se construye mientras amanece (se salta con movimiento reducido y se cancela al tocar un control). Dirección editorial: horas y títulos en Fraunces 300 a gran escala, números de sección, aparición de textos al entrar en pantalla. En móvil, durante el recorrido la maqueta se fija arriba (44 svh) y se reserva su alto para que la página no salte.
+**Alternativas descartadas:** Three.js ahora (dependencia y curva de aprendizaje antes de tener la idea resuelta); librerías de scroll (GSAP/Lenis): no hacen falta para interpolar una hora.
+**Pendiente:** salto 2 (WebGL con luz horneada) en la Fase 3; presentar a Awwwards cuesta dinero y es publicar: lo decide el fundador.

@@ -100,3 +100,8 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** rótulos de estancia sobre la maqueta, proyectados con `DOMMatrix` (clic = seleccionar; compactos en móvil y en Despiece) y hora junto a la maqueta.
 - **perf:** luz por caras en escalones y escrita solo si cambia: de 38 a 60 fps al reproducir el día.
 - **docs:** D-024, README, STATE y una lección.
+
+## 2026-12-06 — HABITAT · "Un día en la casa" (D-025)
+- **feat:** recorrido por scroll en el que avanza el día (6 momentos, hora y cámara continuas, hechos de sol calculados); intro en la que la maqueta se construye mientras amanece; dirección editorial (horas grandes en serif, números de sección, aparición de textos); en móvil la maqueta se fija arriba durante el recorrido.
+- **docs:** D-025 y una lección.
+

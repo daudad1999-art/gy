@@ -160,6 +160,25 @@ window.HOUSE = {
       room: "dorm3", date: "06-21", hour: 10, view: "maqueta", expect: { sun: false } }
   ],
 
+  // "Un día en la casa": recorrido por scroll. Al bajar por la página avanza el día
+  // (fecha elegida) y la maqueta cambia de vista en cada momento.
+  // at: "sunrise" | "noon" | "sunset" (+ offset en horas) o una hora fija (número).
+  // El texto NO afirma qué estancias tienen sol: esa línea la escribe el cálculo.
+  story: [
+    { at: "sunrise", offset: 0.5, title: "Amanece", view: "exterior", rot: -58,
+      text: "El sol aparece bajo y rasante. Los cipreses del norte dibujan sombras largas sobre la parcela y la casa se enciende por el lado que mira al sol." },
+    { at: "noon", offset: -2.5, title: "La mañana", view: "maqueta", floor: 0, rot: -36,
+      text: "La luz entra en la planta baja. El estudio y la cocina están pensados para empezar el día con ella." },
+    { at: "noon", offset: 0, title: "Mediodía", view: "maqueta", floor: 0, rot: -20,
+      text: "El sol está en lo más alto, al sur. Aquí trabajan la pérgola y el voladizo: dejan pasar la luz o la frenan según la estación." },
+    { at: "noon", offset: 3, title: "La tarde", view: "maqueta", floor: 1, rot: 4,
+      text: "La luz gira hacia el oeste y sube a los dormitorios. El balcón corrido, bajo el alero, se queda en una sombra amable." },
+    { at: "sunset", offset: -0.4, title: "Atardece", view: "exterior", rot: 24,
+      text: "Luz cálida y horizontal sobre la piscina y el jardín: las sombras se estiran hacia el este." },
+    { at: "sunset", offset: 1.6, title: "La noche", view: "exterior", rot: 36,
+      text: "Las ventanas se encienden. Desde el jardín, la casa se lee como un farol entre olivos." }
+  ],
+
   // Bloques que proyectan sombra: huella y altura total (m)
   shadowCasters: [
     { x: 0, y: 0, w: 18, d: 10, h: 3.2 },

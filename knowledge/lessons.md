@@ -120,3 +120,7 @@ Una nota de venta ("la pérgola corta el sol de verano") es una afirmación sobr
 ## 2026-12-06 · Rendimiento · No repintar lo que no cambia
 Al reproducir el día se escribía `--lit` en las 224 caras en cada fotograma. Con sombras difuminadas (`box-shadow` con blur) cada escritura obliga a repintar: 38 fps. Redondear la luz a escalones de 0,02 (no se nota) y escribirla solo si cambia la deja en 60 fps. Para medirlo, desactivar cada efecto con una hoja de estilo inyectada y comparar los fps: así se ve qué cuesta.
 **Aplicar:** cualquier animación dirigida por variables CSS (HABITAT, ART SPACE): cuantizar y comparar con el valor anterior antes de escribir.
+
+## 2026-12-06 · Motion · Anclar el scroll al bloque, no al titular
+El recorrido interpolaba la hora con el centro de la hora escrita: con el momento centrado en pantalla, el titular decía 7:30 y la maqueta 7:57. Anclando al centro del texto completo, la hora coincide; y el momento activo es el más cercano (no "el último que pasó"), si no va uno por detrás por un píxel de redondeo.
+**Aplicar:** cualquier narrativa por scroll (HABITAT, ART SPACE): medir dónde lee el usuario y comprobar con un script que cada bloque centrado da su valor exacto.

@@ -22,6 +22,7 @@
     <a class="brand" href="#inicio">HABITAT <span>· fichas de vivienda inmersivas</span></a>
     <nav aria-label="Secciones">
       <ul>
+        <li><a href="#dia">Un día</a></li>
         <li><a href="#luz">La luz</a></li>
         <li><a href="#por-que">Por qué así</a></li>
         <li><a href="#estancias">Estancias</a></li>
@@ -50,6 +51,7 @@
           </g>
         </svg>
         <p class="stage__label" id="stage-label" aria-hidden="true"></p>
+        <p class="stage__moment" id="stage-moment" aria-hidden="true"></p>
       </div>
       <div class="stage__sun">
         <label for="hour-stage">Hora <output id="hour-stage-out" for="hour-stage">11:00</output></label>
@@ -82,7 +84,7 @@
       <!-- EDITAR: portada de la vivienda -->
       <header class="hero" id="inicio">
         <p class="eyebrow">Obra nueva · Costa mediterránea (ubicación de demostración)</p>
-        <h1>Casa Albar</h1>
+        <h1 class="hero__title"><span>Casa</span> <span>Albar</span></h1>
         <p class="lede">Villa de dos plantas orientada al sur, pensada para que el sol de invierno llegue hasta el fondo del salón y el de verano se quede en el porche.</p>
         <p class="price"><span class="visually-hidden">Precio: </span>1.380.000 €</p>
         <dl class="facts">
@@ -94,7 +96,18 @@
         </dl>
       </header>
 
+      <!-- Recorrido: al desplazarse avanza el día (app.js lee house.js → story) -->
+      <section class="story" id="dia" aria-labelledby="dia-title">
+        <header class="story__head">
+          <p class="kicker"><span>01</span> Un día en la casa</p>
+          <h2 id="dia-title">Del amanecer a la noche</h2>
+          <p>Baja despacio. Mientras te desplazas avanza el <span id="story-date">21 de marzo</span> y la maqueta muestra, con el sol real de esa fecha, dónde entra la luz.</p>
+        </header>
+        <ol class="story__list" id="story"></ol>
+      </section>
+
       <section class="block" id="luz" aria-labelledby="luz-title">
+        <p class="kicker"><span>02</span> El sol, a tu medida</p>
         <h2 id="luz-title">La luz, hora a hora</h2>
         <p>Elige una fecha y mueve la hora. La maqueta proyecta sus sombras y marca qué estancias reciben sol directo en ese momento.</p>
 
@@ -122,12 +135,14 @@
       </section>
 
       <section class="block" id="por-que" aria-labelledby="por-que-title">
+        <p class="kicker"><span>03</span> Decisiones</p>
         <h2 id="por-que-title">Por qué así</h2>
         <p>Decisiones del proyecto explicadas con la luz. Cada una te lleva al día y la hora en que se ve, y el cálculo del sol comprueba lo que dice.</p>
         <ol class="notes" id="notes"></ol>
       </section>
 
       <section class="block" id="estancias" aria-labelledby="estancias-title">
+        <p class="kicker"><span>04</span> Programa</p>
         <h2 id="estancias-title">Estancias</h2>
         <p>Pulsa una estancia para verla en la maqueta. Las horas de sol directo corresponden a la fecha elegida.</p>
         <div id="rooms"></div>
@@ -135,6 +150,7 @@
 
       <!-- EDITAR: ficha técnica -->
       <section class="block" id="ficha" aria-labelledby="ficha-title">
+        <p class="kicker"><span>05</span> Construcción</p>
         <h2 id="ficha-title">Ficha técnica</h2>
         <dl class="spec">
           <div><dt>Superficie construida</dt><dd>306 m² (planta baja 180 m², planta alta 126 m²)</dd></div>

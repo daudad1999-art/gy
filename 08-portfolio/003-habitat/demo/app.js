@@ -649,6 +649,164 @@
   const clearNote = () => { if (state.note) { state.note = null; markNote(); updateLabel(); } };
 
   /* ------------------------------------------------------------------ */
+  /* 5c. "Un día en la casa": el scroll mueve el sol                     */
+  /* ------------------------------------------------------------------ */
+  // Cada momento (house.js → story) tiene una hora relativa a la salida, el mediodía o
+  // la puesta de la fecha elegida. Al desplazarse, la hora se interpola entre momentos
+  // y la cámara gira despacio; al llegar a un momento cambian la vista y la planta.
+  // La línea "Sol directo en…" la escribe el cálculo, no el texto.
+  const STORY = H.story || [];
+  const storyList = $("#story");
+  const stageMoment = $("#stage-moment");
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function storyHour(m) {
+    const D = dayInfo();
+    const base = m.at === "sunrise" ? D.sunrise : m.at === "sunset" ? D.sunset : m.at === "noon" ? D.noon : Number(m.at);
+    return Math.round(clamp((base ?? 12) + (m.offset || 0), 6, 23) * 12) / 12; // a 5 min
+  }
+
+  function renderStory() {
+    if (!storyList) return;
+    $("#story-date").textContent = dateLabel(state.date);
+    storyList.innerHTML = "";
+    STORY.forEach((m, i) => {
+      m.hour = storyHour(m);
+      const sun = sunAt(state.date, m.hour);
+      const lit = allRooms.filter((r) => !r.outdoor && roomSun(r, sun) > 0).map((r) => r.name);
+      const fact = sun.night || sun.el < 0
+        ? `Noche · el sol se puso a las ${fmt(dayInfo().sunset)}`
+        : `Sol al ${compassName(sun.azTrue)}, a ${Math.round(sun.el)}° · ` +
+          (lit.length ? `sol directo en ${listJoin(lit).toLowerCase()}` : "ninguna estancia interior recibe sol directo");
+      const li = document.createElement("li");
+      li.className = "moment reveal";
+      li.dataset.i = i;
+      li.innerHTML = `
+        <p class="moment__time"><time>${fmt(m.hour)}</time><span class="moment__n">${String(i + 1).padStart(2, "0")} / ${String(STORY.length).padStart(2, "0")}</span></p>
+        <h3>${m.title}</h3>
+        <p>${m.text}</p>
+        <p class="moment__fact${sun.night || sun.el < 0 ? " is-night" : ""}">${fact}</p>`;
+      storyList.appendChild(li);
+    });
+    observeReveal();
+    storyIdx = -1;
+    if (storyOn) driveStory();
+  }
+
+  let storyOn = false, storyIdx = -1, storyRaf = 0;
+  const mobileStory = () => innerWidth < 1024;
+  // Punto de lectura: centro de la pantalla en escritorio; en móvil, el centro de la parte
+  // que no tapa la maqueta (que queda fija arriba)
+  const focusY = () => innerHeight * (mobileStory() ? 0.72 : 0.5);
+
+  function driveStory() {
+    const items = $$(".moment", storyList);
+    if (!items.length) return;
+    const fy = focusY();
+    // Ancla: el centro del texto de cada momento (con el bloque centrado, la hora es exacta)
+    const ys = items.map((li) => {
+      const a = li.querySelector(".moment__time").getBoundingClientRect(), b = li.querySelector(".moment__fact").getBoundingClientRect();
+      return (a.top + b.bottom) / 2;
+    });
+    let i = 0;
+    while (i < items.length - 1 && ys[i + 1] <= fy + 1) i++;
+    const t = ys[i] >= fy || i === items.length - 1 ? 0 : clamp((fy - ys[i]) / (ys[i + 1] - ys[i]), 0, 1);
+    const a = STORY[i], b = STORY[Math.min(i + 1, STORY.length - 1)];
+
+    // Momento activo = el más cercano al punto de lectura (vista, planta y texto resaltado)
+    const act = t > 0.5 ? Math.min(i + 1, STORY.length - 1) : i;
+    if (act !== storyIdx) {
+      storyIdx = act;
+      const m = STORY[act];
+      items.forEach((li, k) => li.classList.toggle("is-active", k === act));
+      if (m.floor !== undefined) state.floor = m.floor;
+      state.rot = lerp(a.rot ?? state.rot, b.rot ?? state.rot, t);
+      setView(m.view || "maqueta");
+    }
+    // Hora y giro continuos entre un momento y el siguiente
+    const hNow = Math.round(lerp(a.hour, b.hour, t) * 60) / 60;
+    if (hNow !== state.hour) {
+      cancelIntro(); clearNote(); stop();
+      state.hour = hNow;
+      applySun();
+    }
+    if (a.rot !== undefined && b.rot !== undefined) {
+      state.rot = lerp(a.rot, b.rot, t);
+      world.style.setProperty("--rot", state.rot + "deg");
+      $("#compass-rot").style.transform = `rotate(${state.rot}deg)`;
+      followTags();
+    }
+    stageMoment.textContent = `${STORY[act].title} · ${fmt(state.hour)}`;
+  }
+
+  function setStoryMode(on) {
+    if (on === storyOn) return;
+    // Móvil: la maqueta se fija arriba mientras dura el recorrido. Se reserva su alto
+    // en el flujo para que la página no salte.
+    const stage = view.parentElement;
+    if (on && mobileStory()) stage.style.setProperty("--view-h", view.offsetHeight + "px");
+    document.documentElement.style.setProperty("--top-h", $(".top").offsetHeight + "px");
+    storyOn = on;
+    document.body.classList.toggle("is-story", on);
+    if (on) { storyIdx = -1; driveStory(); } else stageMoment.textContent = "";
+  }
+  if (storyList) {
+    new IntersectionObserver(([e]) => setStoryMode(e.isIntersecting), { rootMargin: "-30% 0px -25% 0px" }).observe(storyList);
+    addEventListener("scroll", () => {
+      if (storyOn && !storyRaf) storyRaf = requestAnimationFrame(() => { storyRaf = 0; driveStory(); });
+    }, { passive: true });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 5d. Aparición de textos al entrar en pantalla (guía la lectura)    */
+  /* ------------------------------------------------------------------ */
+  const revealIO = "IntersectionObserver" in window && !reduceMotion
+    ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); revealIO.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" })
+    : null;
+  function observeReveal() {
+    $$(".reveal:not(.is-in)").forEach((el) => (revealIO ? revealIO.observe(el) : el.classList.add("is-in")));
+  }
+  if (revealIO) document.documentElement.classList.add("has-reveal");
+
+  /* ------------------------------------------------------------------ */
+  /* 5e. Intro: la maqueta se construye mientras amanece                 */
+  /* ------------------------------------------------------------------ */
+  // Zócalo → suelos → muros que crecen → vegetación → rótulos, con la cámara bajando
+  // en espiral y el sol saliendo. Dura ~3 s; se salta con movimiento reducido y se
+  // cancela en cuanto el usuario toca un control.
+  let introRaf = 0;
+  function cancelIntro() {
+    if (!introRaf) return;
+    cancelAnimationFrame(introRaf);
+    introRaf = 0;
+  }
+  function intro() {
+    if (reduceMotion || scrollY > innerHeight * 0.5) return;
+    const root = document.documentElement;
+    const goal = { rot: state.rot, tilt: state.tilt, hour: state.hour };
+    const h0 = clamp((dayInfo().sunrise ?? 7) - 0.1, 6, goal.hour);
+    root.classList.add("is-intro", "is-intro-start");
+    state.rot = goal.rot - 75; state.tilt = 18; state.hour = h0;
+    applyCamera(); applySun();
+    floorGroups.forEach(({ g }) => g.style.setProperty("--wh", "0px")); // muros a ras de suelo
+    void world.offsetWidth; // fija el estado inicial antes de animar
+    root.classList.remove("is-intro-start");
+    requestAnimationFrame(() => {
+      state.rot = goal.rot; state.tilt = goal.tilt;
+      applyCamera(); // devuelve --wh: los muros crecen (transición en styles.css)
+      const t0 = performance.now(), DUR = 2600;
+      const step = (now) => {
+        const k = clamp((now - t0) / DUR, 0, 1), e = 1 - Math.pow(1 - k, 3);
+        state.hour = Math.round(lerp(h0, goal.hour, e) * 60) / 60;
+        applySun();
+        introRaf = k < 1 ? requestAnimationFrame(step) : 0;
+      };
+      introRaf = requestAnimationFrame(step);
+      setTimeout(() => { root.classList.remove("is-intro"); followTags(); }, 3400);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* 6. Cámara y vistas                                                 */
   /* ------------------------------------------------------------------ */
   function applyCamera() {
@@ -714,6 +872,7 @@
   let drag = null;
   view.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
+    cancelIntro();
     drag = { x: e.clientX, y: e.clientY, rot: state.rot, tilt: state.tilt, moved: 0, target: e.target };
     view.setPointerCapture(e.pointerId);
   });
@@ -761,6 +920,7 @@
     dateInput.value = d;
     $$("[data-preset]").forEach((x) => x.setAttribute("aria-pressed", String(d.slice(5) === x.dataset.preset)));
     renderRooms();
+    renderStory();
     applySun();
   }
   $$("[data-preset]").forEach((b) => b.addEventListener("click", () => setDate(`${YEAR}-${b.dataset.preset}`)));
@@ -775,7 +935,7 @@
   const hour = $("#hour");
   const hourStage = $("#hour-stage");
   for (const input of [hour, hourStage]) {
-    input.addEventListener("input", () => { clearNote(); stop(); state.hour = Number(input.value); applySun(); });
+    input.addEventListener("input", () => { cancelIntro(); clearNote(); stop(); state.hour = Number(input.value); applySun(); });
   }
 
   // Reproducir el día: avanza ~1,5 h por segundo hasta las 23:00
@@ -793,6 +953,7 @@
   function stop() { cancelAnimationFrame(raf); raf = 0; last = 0; play.setAttribute("aria-pressed", "false"); play.textContent = "Reproducir el día"; }
   play.addEventListener("click", () => {
     if (raf) return stop();
+    cancelIntro();
     clearNote();
     if (state.hour >= 22.9) state.hour = 6;
     play.setAttribute("aria-pressed", "true");
@@ -838,4 +999,7 @@
   applySun();
   fit();
   new ResizeObserver(() => { fit(); followTags(100); }).observe(view);
+  $$(".block, .story__head").forEach((el) => el.classList.add("reveal"));
+  renderStory(); // también llama a observeReveal()
+  intro();
 })();
