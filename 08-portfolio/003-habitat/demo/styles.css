@@ -555,3 +555,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .gl, .scene { transition: none; } }
 .is-shot .gl, .is-shot .scene, .is-shot .world, .is-shot .grp, .is-shot .f { transition: none !important; }
 .is-shot .compass { display: none; }
+
+/* 10. Dentro de la casa (D-029, solo con WebGL) ---------------------------
+   El botón aparece cuando la capa WebGL está lista. Dentro se ocultan los rótulos
+   y la etiqueta de la maqueta; un velo breve tapa los saltos entre estancias. */
+.btn-inside { display: none; }
+.gl-ready .btn-inside { display: inline-block; }
+.gl-veil { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 1; }
+.gl-veil.is-on { opacity: 1; }
+.is-inside { cursor: grab; }
+.is-inside .tags, .is-inside .stage__label { display: none; }
+.inside-hud { position: absolute; left: 1rem; top: 1rem; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; pointer-events: none; }
+.inside-hud[hidden] { display: none; }
+.inside-hud__exit { pointer-events: auto; font: 500 .85rem/1 var(--sans); padding: .55rem .8rem; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 999px; cursor: pointer; }
+.inside-hud__exit:hover { background: var(--ink); color: var(--paper); }
+.inside-hud__room { margin: 0; font: 400 1.05rem/1.2 var(--serif); color: var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); padding: .35rem .6rem; }
+.inside-hud__room:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .gl-veil { transition: none; } }

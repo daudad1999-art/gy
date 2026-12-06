@@ -256,3 +256,15 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - Para actualizar: copiar `demo/` sobre `habitat/` en esa rama, hacer commit y subir (con permiso).
 **Alternativas descartadas:** publicar `bootstrap/v1` o `main` con Pages (expone los documentos internos); Netlify o Vercel (otra cuenta y otro servicio sin necesidad).
 **Pendiente:** mover lo interno (`comercial/PRECIOS.md`, `MENSAJES.md`) fuera del repositorio público, o hacer el repositorio privado, **antes** del próximo push de `bootstrap/v1`. Lo decide el fundador.
+
+## D-029 · 2026-12-06 · HABITAT: vista "Dentro" (entrar en la casa a la altura de los ojos)
+**Contexto:** el fundador pide más inmersión: "poder entrar dentro de la casa" y acercarse a la calidad de un render.
+**Decisión:**
+- Vista nueva **Dentro**, solo con WebGL (el botón aparece cuando la capa 3D está lista; sin WebGL no existe). `app.js` solo añade la vista, la deja sin controles de giro y expone `setView`; todo lo demás vive en `scene3d.js`.
+- La cámara pasa a funcionar por "poses" (posición, giro, focal y centro óptico). Fuera, la pose sale de la CSS como antes; dentro, del visitante (1,6 m, objetivo vertical de 62°, 74° en vertical). Al entrar y al salir se interpola: la cámara mira todo el rato al destino y el objetivo se abre en la segunda mitad.
+- Navegación tipo visita virtual: arrastrar = mirar, tocar el suelo = ir (deslizándose si hay paso libre; con un velo breve si hay un muro entre medias), flechas/WASD = andar con colisión (círculo de 0,3 m contra muros y muebles), Esc = salir. La hora, la fecha, la planta y la lista de estancias siguen funcionando dentro.
+- Al llegar: muros completos que suben, techo, aleros y pérgola, suelo hasta el horizonte con niebla del color del cielo, y la caja de sombras del sol centrada en el visitante (±13 m, más nítida).
+- Luz interior sin posprocesado: relleno cálido (hemisférica), "rebote" direccional hacia arriba para techos y dinteles, estuco aclarado a una reflectancia realista (≈ 0,8) y 6 luces de techo fijas que se encienden de noche (número constante para no recompilar materiales).
+- Mobiliario de maqueta en `house.js` (`furniture`), cajas neutras por debajo de 1,1 m; también da escala a la maqueta.
+**Alternativas descartadas:** escaleras recorribles (la planta de Casa Albar no tiene hueco de escalera: se cambia de planta con el selector); puertas en los tabiques (cambiaría la maqueta CSS); posprocesado (oclusión ambiental, bloom), que necesita descargar módulos de Three.js: queda como siguiente paso, con permiso.
+**Coste:** unas 1.000 llamadas de dibujo dentro; 10 ms por fotograma en este equipo. Sin medir en móvil real.

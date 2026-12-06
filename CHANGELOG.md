@@ -126,3 +126,9 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 
 ## 2026-12-06 — HABITAT · demo publicada (D-028)
 - **chore:** rama `gh-pages` solo con la demo; publicada en https://daudad1999-art.github.io/gy/habitat/. `bootstrap/v1` sigue sin subir.
+
+## 2026-12-06 — HABITAT · vista "Dentro" (D-029)
+- **feat:** entrar en la casa: vuelo de la cámara desde la maqueta hasta la altura de los ojos, muros que suben y techo; mirar arrastrando, andar con flechas/WASD (con colisión), tocar el suelo para ir, cambiar de planta o de estancia; Esc o "Salir de la casa".
+- **feat:** luz interior (manchas de sol con la sombra de la carpintería, relleno cálido, rebote en techos, luces de techo de noche), suelo hasta el horizonte con niebla y mobiliario de maqueta (`furniture` en `house.js`).
+- **feat:** enlaces directos `?view=dentro&room=…&look=rumbo,inclinación` y `?flyt=` para revisar el vuelo.
+- **docs:** D-029, README y dos lecciones.

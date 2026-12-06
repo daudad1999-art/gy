@@ -1,5 +1,5 @@
 /*
-  HABITAT · capa WebGL (Three.js r187, MIT) — D-026
+  HABITAT · capa WebGL (Three.js r187, MIT) — D-026, D-029
 
   La maqueta CSS (app.js) sigue siendo la fuente de verdad: cámara, vistas, recorrido,
   rótulos, clics y accesibilidad. Esta capa dibuja ENCIMA la misma casa con materiales
@@ -9,6 +9,11 @@
   (perspective 2600px, origen 50% 35%, matriz del div .world leída en cada fotograma).
   Por eso la escena WebGL y la CSS coinciden píxel a píxel y todo lo que ya hacía
   app.js (transiciones, giro con arrastre, rótulos, clic en estancias) sigue valiendo.
+
+  Vista "Dentro" (D-029, solo WebGL): la cámara deja de copiar la CSS, vuela desde la
+  maqueta hasta la altura de los ojos (1,6 m) y los muros suben alrededor. Se mira
+  arrastrando, se anda con flechas/WASD (con colisión contra los muros) y tocando el
+  suelo se va a ese punto. La hora, la fecha y la planta siguen en los mismos controles.
 
   Ejes: plano (x este, y sur) → Three.js (x este, y norte, z arriba), en metros.
   Si no hay WebGL (o con ?css en la URL) no se carga nada y se queda la maqueta CSS.
@@ -27,6 +32,8 @@ function main() {
   const reduceMotion = shot || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rad = (d) => (d * Math.PI) / 180;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (t) => t * t * (3 - 2 * t);
 
   /* 1. Renderizador ---------------------------------------------------- */
   const canvas = document.createElement("canvas");
@@ -49,11 +56,19 @@ function main() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0); // el cielo es el degradado CSS de detrás
   view.prepend(canvas);
+  // Velo para pasar de una estancia a otra sin atravesar muros
+  const veil = document.createElement("div");
+  veil.className = "gl-veil";
+  veil.setAttribute("aria-hidden", "true");
+  canvas.after(veil);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
+  // Niebla siempre presente (cambiarla de nula a activa recompilaría los materiales):
+  // fuera de la casa está tan lejos que no se ve; dentro funde el horizonte con el cielo
+  scene.fog = new THREE.Fog(0xf3ece0, 1e5, 1e5 + 1);
 
   /* 2. Materiales (texturas CC0, 1K) ----------------------------------- */
   const manager = new THREE.LoadingManager();
@@ -97,10 +112,21 @@ function main() {
     cypress: std({ color: 0x44543a, rough: 1, flat: true }),
     shrub: std({ color: 0x7a8a60, rough: 1, flat: true }),
     select: new THREE.MeshBasicMaterial({ color: 0xa4471f, transparent: true, opacity: 0.22, depthWrite: false }),
+    // Mobiliario de maqueta: tonos neutros, sin estampados (que se lea la luz, no el objeto)
+    fabric: std({ color: 0xcfc6b6, rough: 1 }),
+    linen: std({ color: 0xf4f0e8, rough: 1 }),
+    lacquer: std({ color: 0xece8e0, rough: 0.5 }),
+    stone: std({ color: 0xcdc5b6, rough: 0.35 }),
+    rug: std({ color: 0xb6aa93, rough: 1 }),
+    oakF: std({ map: "wood_floor_diff_1k", tile: 1.7, color: 0xd9c6a8, rough: 0.6 }),
   };
   M.olive.userData.tile = M.cypress.userData.tile = 1;
   // La tierra seca de Poly Haven es oscura: se aclara (color lineal > 1) para que las sombras contrasten
   M.ground.color.setRGB(1.55, 1.45, 1.25);
+  // Igual con el estuco: la textura es gris (reflectancia ≈ 0,3). Un enlucido blanco refleja
+  // ≈ 0,8; dentro de casa, sin sol directo, la diferencia se ve mucho
+  M.stucco.color.setRGB(2.1, 2.05, 1.95);
+  M.stuccoInt.color.setRGB(2.15, 2.05, 1.9);
 
   /* 3. Geometría a partir de house.js ---------------------------------- */
   // UV en metros según la orientación de cada cara (proyección por ejes): la textura
@@ -151,6 +177,12 @@ function main() {
     { x: pool.x - cw, y: pool.y - cw, w: pool.w + 2 * cw, d: cw }, { x: pool.x - cw, y: pool.y + pool.d, w: pool.w + 2 * cw, d: cw },
     { x: pool.x - cw, y: pool.y, w: cw, d: pool.d }, { x: pool.x + pool.w, y: pool.y, w: cw, d: pool.d }]) slab(site, r, 0, 0.08, M.paving);
 
+  // Dentro: el terreno sigue más allá del zócalo hasta el horizonte (con niebla)
+  const far = new THREE.Mesh(worldUV(new THREE.PlaneGeometry(900, 900).translate(P.x + P.w / 2, -(P.y + P.d / 2), -0.02), 4), M.ground);
+  far.receiveShadow = true;
+  far.visible = false;
+  site.add(far);
+
   // Vegetación: olivo (tronco + copa de bolas facetadas), ciprés (llama torneada), arbusto
   const veg = new THREE.Group();
   site.add(veg);
@@ -192,11 +224,15 @@ function main() {
     const g = new THREE.Group();
     root.add(g);
     const z0 = floor.z;
-    const F = { g, floor, pieces: [], extra: [], roof: null, lift: 0 };
+    const F = { g, floor, fi, pieces: [], extra: [], roof: null, lift: 0, roomMeshes: [], blockers: [], segs: [] };
     const roomMat = (r) => r.outdoor ? M.deck : r.kind === "wet" ? M.wet : r.kind === "service" ? M.service : M.oak;
-    for (const r of floor.rooms) slab(g, r, z0 - 0.06, z0 + 0.06, roomMat(r));
+    for (const r of floor.rooms) {
+      const m = slab(g, r, z0 - 0.06, z0 + 0.06, roomMat(r));
+      m.userData.room = r;
+      F.roomMeshes.push(m);
+    }
 
-    // Forjado bajo la planta alta (se ve desde fuera y en Despiece)
+    // Forjado bajo la planta alta (se ve desde fuera y en Despiece; dentro es el techo)
     if (fi > 0) {
       const xs = floor.rooms.flatMap((r) => [r.x, r.x + r.w]), ys = floor.rooms.flatMap((r) => [r.y, r.y + r.d]);
       const minX = Math.min(...xs), minY = Math.min(...ys);
@@ -207,13 +243,15 @@ function main() {
       const geo = worldUV(along(x1, y1, x2, y2, thick, ext), mat.userData.tile || 1.8, h);
       const mats = glass ? mat : [mat, mat, mat, mat, mat, mat];
       const m = new THREE.Mesh(geo, mats);
-      if (!glass) { m.castShadow = m.receiveShadow = true; }
+      if (!glass) { m.castShadow = m.receiveShadow = true; F.blockers.push(m); }
       m.position.z = z0 + zb;
       g.add(m);
       F.pieces.push({ m, zb, h, glass, mat });
       return m;
     };
     for (const [x1, y1, x2, y2, type, opt = {}] of floor.walls) {
+      // Para andar por dentro: cada muro es un segmento con su medio grueso
+      F.segs.push({ x1, y1, x2, y2, r: type === "int" ? 0.06 : type === "rail" ? 0.03 : type === "glass" ? 0.06 : 0.125 });
       if (type === "rail") {
         const r = new THREE.Mesh(along(x1, y1, x2, y2, 0.03), M.glass);
         r.scale.z = 1; r.position.z = z0; g.add(r); F.extra.push(r);
@@ -278,8 +316,69 @@ function main() {
       const R = floor.roof, zr = z0 + floor.height;
       F.roof = slab(g, { x: R.x - 0.15, y: R.y - 0.15, w: R.w + 0.3, d: R.d + 0.3 }, zr, zr + 0.3, M.stucco);
     }
+    F.furn = new THREE.Group();
+    g.add(F.furn);
     return F;
   });
+
+  // Mobiliario de maqueta (house.js → furniture). Cajas sencillas: dan escala y reciben la luz.
+  // band(r, lado, a, b, margen) = franja entre a y b metros desde ese lado del rectángulo
+  const band = (r, s, a, b, i = 0) => s === "n" ? { x: r.x + i, y: r.y + a, w: r.w - 2 * i, d: b - a }
+    : s === "s" ? { x: r.x + i, y: r.y + r.d - b, w: r.w - 2 * i, d: b - a }
+    : s === "o" ? { x: r.x + a, y: r.y + i, w: b - a, d: r.d - 2 * i }
+    : { x: r.x + r.w - b, y: r.y + i, w: b - a, d: r.d - 2 * i };
+  const inset = (r, i) => ({ x: r.x + i, y: r.y + i, w: r.w - 2 * i, d: r.d - 2 * i });
+  const across = (s) => (s === "n" || s === "s" ? ["o", "e"] : ["n", "s"]);
+  const halves = (r, s, gap) => s === "n" || s === "s"
+    ? [{ ...r, w: (r.w - gap) / 2 }, { ...r, x: r.x + (r.w + gap) / 2, w: (r.w - gap) / 2 }]
+    : [{ ...r, d: (r.d - gap) / 2 }, { ...r, y: r.y + (r.d + gap) / 2, d: (r.d - gap) / 2 }];
+  for (const [fi, type, x, y, w, d, side = "n"] of H.furniture || []) {
+    const F = floors[fi], zf = F.floor.z + 0.06, r = { x, y, w, d };
+    const box = (rr, a, b, mat) => slab(F.furn, rr, zf + a, zf + b, mat);
+    if (type === "rug") { const m = box(r, 0, 0.012, M.rug); m.castShadow = false; m.userData.walk = true; continue; }
+    F.segs.push(...[[x, y, x + w, y], [x + w, y, x + w, y + d], [x + w, y + d, x, y + d], [x, y + d, x, y]].map(([x1, y1, x2, y2]) => ({ x1, y1, x2, y2, r: 0 })));
+    if (type === "sofa") {
+      box(inset(r, 0.03), 0, 0.06, M.poche);
+      box(r, 0.06, 0.42, M.fabric);
+      box(band(r, side, 0, 0.24), 0.42, 0.8, M.fabric);
+      for (const s of across(side)) box(band(r, s, 0, 0.2), 0.42, 0.62, M.fabric);
+    } else if (type === "coffee") {
+      box(r, 0, 0.36, M.stone);
+    } else if (type === "table") {
+      box(r, 0.72, 0.76, M.oakF);
+      for (const [lx, ly] of [[0, 0], [1, 0], [0, 1], [1, 1]]) box({ x: x + 0.06 + lx * (w - 0.18), y: y + 0.06 + ly * (d - 0.18), w: 0.06, d: 0.06 }, 0, 0.72, M.oakF);
+      // Sillas en los lados largos
+      const long = w >= d, L = long ? w : d, n = Math.max(1, Math.floor(L / 0.62));
+      for (let i = 0; i < n; i++) {
+        const c = (long ? x : y) + ((i + 0.5) * L) / n;
+        for (const s of long ? ["n", "s"] : ["o", "e"]) {
+          const out = s === "n" ? y - 0.38 : s === "s" ? y + d - 0.06 : s === "o" ? x - 0.38 : x + w - 0.06;
+          const seat = long ? { x: c - 0.22, y: out, w: 0.44, d: 0.44 } : { x: out, y: c - 0.22, w: 0.44, d: 0.44 };
+          box(seat, 0, 0.46, M.lacquer);
+          box(band(seat, s, 0, 0.05), 0.46, 0.86, M.lacquer);
+        }
+      }
+    } else if (type === "counter" || type === "island") {
+      box(inset(r, 0.05), 0, 0.08, M.poche);
+      box(r, 0.08, 0.86, M.lacquer);
+      box(type === "island" ? inset(r, -0.03) : r, 0.86, 0.9, M.stone);
+    } else if (type === "desk") {
+      box(r, 0.72, 0.75, M.oakF);
+      for (const s of (w >= d ? ["o", "e"] : ["n", "s"])) box(band(r, s, 0, 0.03), 0, 0.72, M.lacquer);
+    } else if (type === "bed") {
+      box(r, 0, 0.3, M.oakF);
+      box(inset(r, 0.04), 0.3, 0.52, M.linen);
+      box(band(r, side, 0, 0.08), 0, 1.0, M.fabric);
+      box(band(r, side, 0.7, (side === "n" || side === "s" ? d : w) + 0.02, -0.02), 0.5, 0.57, M.fabric);
+      for (const p of halves(band(r, side, 0.14, 0.52, 0.12), side, 0.1)) box(p, 0.52, 0.65, M.linen);
+    } else if (type === "bath") {
+      box(r, 0, 0.12, M.lacquer);
+      for (const s of ["n", "s", "o", "e"]) box(band(r, s, 0, 0.08), 0.12, 0.56, M.lacquer);
+    } else if (type === "vanity") {
+      box(r, 0.3, 0.84, M.oakF);
+      box(r, 0.84, 0.88, M.stone);
+    }
+  }
 
   // Guías del Despiece (líneas discontinuas en las esquinas de la cubierta)
   const guides = new THREE.Group();
@@ -306,8 +405,11 @@ function main() {
   sun.target.position.copy(center);
   sun.castShadow = true;
   sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
-  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 120 });
-  sun.shadow.camera.updateProjectionMatrix(); // sin esto se queda el encuadre por defecto (±5 m)
+  const shadowBox = (s) => {
+    Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 120 });
+    sun.shadow.camera.updateProjectionMatrix(); // sin esto se queda el encuadre por defecto (±5 m)
+  };
+  shadowBox(24);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   sun.shadow.radius = 3;
@@ -315,27 +417,75 @@ function main() {
   const hemi = new THREE.HemisphereLight(0xcfe0ea, 0xb3a586, 0.8);
   hemi.position.set(0, 0, 1);
   scene.add(hemi);
+  // Rebote: la luz que devuelve el suelo soleado ilumina techos y dinteles (sin él, el techo
+  // se ve gris oscuro). Luz direccional hacia arriba, sin sombras, solo dentro.
+  const bounce = new THREE.DirectionalLight(0xffe4c8, 0);
+  bounce.position.set(0, 0, -1);
+  scene.add(bounce);
+  // Luces de techo para la noche dentro de la casa: siempre las mismas 6 (cambiar el
+  // número de luces recompila los materiales); se colocan en las estancias de la planta actual
+  const lamps = low ? [] : Array.from({ length: 6 }, () => {
+    const l = new THREE.PointLight(0xffc88a, 0, 0, 2);
+    scene.add(l);
+    return l;
+  });
 
   const cWarm = new THREE.Color(0xffa65c), cNoon = new THREE.Color(0xfff0d8);
+  const sunDir = new THREE.Vector3(0, 0, 1);
+  let night = false;
   function applySun() {
     const s = App.sunAt(App.state.date, App.state.hour);
-    const night = s.night || s.el < 0;
+    night = s.night || s.el < 0;
     const k = clamp(s.el / 35, 0, 1), dusk = clamp((s.el + 6) / 8, 0, 1);
     const el = rad(Math.max(s.el, 2)), az = rad(s.az);
     // Hacia el sol: horizontal (sin az, cos az) en ejes Three (y = norte)
-    sun.position.set(center.x + Math.sin(az) * Math.cos(el) * 60, center.y + Math.cos(az) * Math.cos(el) * 60, Math.sin(el) * 60);
+    sunDir.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
+    placeSun();
     sun.color.copy(cWarm).lerp(cNoon, k);
     sun.intensity = night ? 0 : 4.2 * clamp(s.el / 6, 0, 1);
-    hemi.intensity = 0.12 + 0.33 * dusk; // relleno bajo: las sombras tienen que leerse
     hemi.color.setHex(night ? 0x34405e : 0xcfe0ea);
     hemi.groundColor.setHex(night ? 0x1d1e26 : 0xb3a586);
-    scene.environmentIntensity = 0.05 + 0.18 * dusk;
-    // Noche: ventanas y suelos interiores encendidos
-    M.glass.emissive.setHex(night ? 0xffc27a : 0x000000);
-    M.glass.emissiveIntensity = night ? 1.4 : 0;
-    M.glass.opacity = night ? 0.85 : 0.26;
-    for (const m of [M.oak, M.wet, M.service]) { m.emissive.setHex(night ? 0x8a5a24 : 0x000000); m.emissiveIntensity = night ? 0.5 : 0; }
+    const sky = getComputedStyle(view).getPropertyValue("--sky-bottom").trim();
+    if (sky) scene.fog.color.set(sky);
+    applyMood(dusk);
     dirty = true;
+  }
+  // Ajustes que dependen de estar dentro o fuera
+  let lastDusk = 1;
+  function applyMood(dusk = lastDusk) {
+    lastDusk = dusk;
+    const ins = mode === "inside";
+    hemi.intensity = ins ? 0.25 + 0.95 * dusk : 0.12 + 0.33 * dusk; // relleno bajo: las sombras tienen que leerse
+    // Dentro, el relleno es la luz rebotada en el suelo de madera y el estuco: cálida, no azul
+    if (ins && !night) { hemi.color.setHex(0xf7efe4); hemi.groundColor.setHex(0xc8a982); }
+    scene.environmentIntensity = ins ? 0.08 + 0.22 * dusk : 0.05 + 0.18 * dusk;
+    renderer.toneMappingExposure = ins ? (night ? 1.1 : 1.15) : 1.0;
+    // Noche: desde fuera, ventanas y suelos encendidos; dentro, las luces de techo
+    const glow = night && !ins;
+    M.glass.emissive.setHex(glow ? 0xffc27a : 0x000000);
+    M.glass.emissiveIntensity = glow ? 1.4 : 0;
+    M.glass.opacity = glow ? 0.85 : ins ? 0.12 : 0.26;
+    for (const m of [M.oak, M.wet, M.service]) { m.emissive.setHex(glow ? 0x8a5a24 : 0x000000); m.emissiveIntensity = glow ? 0.5 : 0; }
+    for (const l of lamps) l.intensity = night && ins && l.userData.on ? 9 : 0;
+    bounce.intensity = ins ? (night ? 0.12 : 0.15 + 0.55 * dusk) : 0;
+    // Horizonte (suelo lejano y niebla) solo al llegar: durante el vuelo se sigue viendo la maqueta
+    const there = ins && !fly;
+    scene.fog.near = there ? 28 : 1e5;
+    scene.fog.far = there ? 220 : 1e5 + 1;
+    far.visible = there;
+    dirty = true;
+  }
+  // El sol (y su caja de sombra) sigue a la casa entera o, dentro, al visitante: sombras más nítidas
+  function placeSun() {
+    if (mode === "inside") {
+      sun.target.position.set(me.x, -me.y, floors[me.floor].floor.z);
+      shadowBox(13);
+    } else {
+      sun.target.position.copy(center);
+      shadowBox(24);
+    }
+    sun.position.copy(sun.target.position).addScaledVector(sunDir, 60);
+    sun.target.updateMatrixWorld();
   }
 
   /* 5. Estado de vista (sigue a app.js con la misma suavidad) ---------- */
@@ -343,19 +493,22 @@ function main() {
   const born = performance.now();
   function syncView(dt) {
     const s = App.state, ext = s.view === "exterior", ex = s.view === "despiece";
+    const arrived = mode === "inside" && !fly;
+    const full = ext || arrived;
     const a = reduceMotion ? 1 : 1 - Math.exp(-dt * 7);
     let moving = false;
     const ease = (v, target) => { const d = target - v; if (Math.abs(d) < 1e-3) return target; moving = true; return v + d * a; };
 
-    // Altura de corte de los muros: 1,1 m (sección) o completa (Exterior)
-    cur.wh = ease(cur.wh, ext ? 99 : 1.1);
+    // Altura de corte de los muros: 1,1 m (sección), completa (Exterior) o, al entrar, subiendo
+    cur.wh = ease(cur.wh, ext ? 99 : arrived ? 3.25 : 1.1);
     cur.roofLift = ease(cur.roofLift, ex ? App.ROOF_LIFT : 0);
     // Intro: la vegetación crece cuando la casa ya está en pie
     if (cur.grow < 1 && performance.now() - born > 1500) cur.grow = ease(cur.grow, 1);
     veg.scale.set(1, 1, Math.max(0.001, cur.grow));
 
     floors.forEach((F, fi) => {
-      const shown = ext || ex || fi <= s.floor;
+      // Dentro, las plantas de arriba aparecen cuando los muros ya llegan al techo
+      const shown = ext || ex || fi <= s.floor || (arrived && cur.wh > 3.0);
       if (!shown) { F.g.visible = false; F.lift = 5; return; }
       F.g.visible = true;
       F.lift = ease(F.lift, ex ? fi * App.LIFT : 0);
@@ -366,18 +519,18 @@ function main() {
         p.m.visible = vis > 0.01;
         p.m.scale.z = Math.max(vis, 0.001);
         if (!p.glass) {
-          const cap = !ext && p.zb < wh ? M.poche : p.mat; // canto oscuro del corte (poché)
+          const cap = !full && p.zb < wh ? M.poche : p.mat; // canto oscuro del corte (poché)
           if (p.m.material[4] !== cap) { p.m.material[4] = cap; }
         }
       }
-      F.overhangs.visible = ext;
-      if (F.roof) { F.roof.visible = ext || ex; F.roof.position.z = cur.roofLift; }
+      F.overhangs.visible = full;
+      if (F.roof) { F.roof.visible = full || ex; F.roof.position.z = cur.roofLift; }
     });
     guides.visible = ex;
 
-    // Selección
+    // Selección (dentro no: el suelo ya dice dónde estás)
     const r = s.selected && App.roomById[s.selected];
-    selMesh.visible = !!r && floors[r.floor].g.visible;
+    selMesh.visible = !!r && floors[r.floor].g.visible && mode !== "inside";
     if (selMesh.visible) {
       const F = floors[r.floor];
       selMesh.scale.set(r.w, r.d, 1);
@@ -386,54 +539,363 @@ function main() {
     return moving;
   }
 
-  /* 6. Cámara: la proyección CSS, reproducida ------------------------- */
+  /* 6. Cámara ---------------------------------------------------------- */
+  // Una "pose" = posición + orientación (metros) + proyección (focal y centro óptico).
+  // Fuera, la pose sale de la CSS; dentro, del visitante; al entrar o salir se interpola.
   const camera = new THREE.Camera();
   camera.matrixAutoUpdate = false;
   camera.matrixWorldAutoUpdate = false;
+  const newPose = () => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fx: 1, fy: 1, cx: 0, cy: 0, near: 1, far: 300 });
+  const copyPose = (a, b) => { a.pos.copy(b.pos); a.quat.copy(b.quat); a.fx = b.fx; a.fy = b.fy; a.cx = b.cx; a.cy = b.cy; a.near = b.near; a.far = b.far; return a; };
+  const pose = newPose(), cssPose = newPose(), insPose = newPose(), fromPose = newPose();
+  const ONE = new THREE.Vector3(1, 1, 1), tmpS = new THREE.Vector3(), tmpM = new THREE.Matrix4();
   const mF = new THREE.Matrix4().makeScale(1, -1, 1), mS = new THREE.Matrix4().makeScale(U, -U, U);
   const mT = new THREE.Matrix4(), mW = new THREE.Matrix4();
-  let lastKey = "";
-  function syncCamera() {
-    const W = view.clientWidth, Hh = view.clientHeight;
+  let W = 1, Hh = 1, lastKey = "";
+
+  function resize() {
+    W = view.clientWidth; Hh = view.clientHeight;
+    const pr = renderer.getPixelRatio();
+    if (canvas.width !== Math.round(W * pr) || canvas.height !== Math.round(Hh * pr)) { renderer.setSize(W, Hh, false); return true; }
+    return false;
+  }
+  // La proyección CSS, reproducida: vista = espejo de y · traslado al ojo · matriz de .world · metros→px
+  function readCssPose() {
     const tf = getComputedStyle(world).transform;
     const key = `${tf}|${W}|${Hh}|${world.offsetLeft}|${world.offsetTop}`;
     if (key === lastKey) return false;
     lastKey = key;
-    if (canvas.width !== Math.round(W * renderer.getPixelRatio()) || canvas.height !== Math.round(Hh * renderer.getPixelRatio())) renderer.setSize(W, Hh, false);
     const ox = 0.5 * W, oy = 0.35 * Hh, D = PERSP; // perspective-origin: 50% 35%
     mW.fromArray(new DOMMatrix(tf).toFloat64Array());
     mT.makeTranslation(world.offsetLeft - ox, world.offsetTop - oy, -D);
-    // Vista: espejo de y (CSS crece hacia abajo) · traslación al ojo · matriz CSS · metros→px
     const V = new THREE.Matrix4().copy(mF).multiply(mT).multiply(mW).multiply(mS);
-    // La vista lleva una escala uniforme k (px por metro en pantalla). Three.js da por hecho
-    // una vista rígida (sin escala): con ella las sombras no se aplicaban (ver E-011).
-    // Se separa: vista rígida en metros y la escala k pasa a la proyección.
+    // La vista lleva una escala uniforme k (px por metro en pantalla): se separa y queda una
+    // vista rígida en metros. En la proyección k se cancela con la división de perspectiva.
     const k = Math.hypot(V.elements[0], V.elements[1], V.elements[2]);
     const e = V.elements;
     for (const i of [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14]) e[i] /= k;
-    camera.matrixWorldInverse.copy(V);
-    camera.matrixWorld.copy(V).invert();
-    const n = 50, f = 9000; // en px de cámara
-    camera.projectionMatrix.set(
-      2 * D / W, 0, 1 - 2 * ox / W, 0,
-      0, 2 * D / Hh, 2 * oy / Hh - 1, 0,
-      0, 0, -(f + n) / (f - n), -2 * f * n / (f - n),
-      0, 0, -1, 0).multiply(new THREE.Matrix4().makeScale(k, k, k));
-    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    tmpM.copy(V).invert().decompose(cssPose.pos, cssPose.quat, tmpS);
+    Object.assign(cssPose, { fx: (2 * D) / W, fy: (2 * D) / Hh, cx: 1 - (2 * ox) / W, cy: (2 * oy) / Hh - 1, near: 50 / k, far: 9000 / k });
     return true;
   }
+  function applyPose(p) {
+    camera.matrixWorld.compose(p.pos, p.quat, ONE);
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    const n = p.near, f = p.far;
+    camera.projectionMatrix.set(
+      p.fx, 0, p.cx, 0,
+      0, p.fy, p.cy, 0,
+      0, 0, -(f + n) / (f - n), (-2 * f * n) / (f - n),
+      0, 0, -1, 0);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  }
 
-  /* 7. Bucle: solo se dibuja cuando algo cambia ------------------------ */
-  App.onChange((what) => { if (what === "sun") applySun(); dirty = true; });
-  App.gl = { scene, renderer, sun, M }; // para inspeccionar desde la consola
+  /* 7. Dentro de la casa (D-029) --------------------------------------- */
+  const EYE = 1.6, RADIUS = 0.3;
+  const flyFreeze = new URLSearchParams(location.search).has("flyt") ? clamp(Number(new URLSearchParams(location.search).get("flyt")) || 0, 0, 0.999) : -1;
+  let mode = "css"; // "css" | "inside"
+  let entered = false; // el parámetro ?look solo se aplica a la primera entrada
+  let fly = null;   // { t0, dur, to: "inside" | "css" }
+  const me = { x: 4.5, y: 5, floor: 0, yaw: Math.PI, pitch: rad(-4), glide: null };
+  const hud = document.getElementById("inside-hud"), hudRoom = document.getElementById("inside-room");
+  const compass = document.getElementById("compass-rot");
+  const eyeM = new THREE.Matrix4(), eye = new THREE.Vector3(), look = new THREE.Vector3(), UP = new THREE.Vector3(0, 0, 1);
+
+  function buildInsidePose() {
+    const z = floors[me.floor].floor.z + EYE;
+    eye.set(me.x, -me.y, z);
+    look.set(me.x + Math.sin(me.yaw) * Math.cos(me.pitch), -me.y + Math.cos(me.yaw) * Math.cos(me.pitch), z + Math.sin(me.pitch));
+    eyeM.lookAt(eye, look, UP);
+    insPose.pos.copy(eye);
+    insPose.quat.setFromRotationMatrix(eyeM);
+    const fov = rad(W < Hh ? 74 : 62); // vertical; en vertical (móvil) algo más abierto
+    insPose.fy = 1 / Math.tan(fov / 2);
+    insPose.fx = (insPose.fy * Hh) / W;
+    insPose.cx = insPose.cy = 0;
+    insPose.near = 0.05; insPose.far = 600;
+  }
+
+  const roomsOf = (fi) => H.floors[fi].rooms;
+  const roomAt = (fi, x, y) => roomsOf(fi).find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.d);
+  // Punto de vista de una estancia: de espaldas a la pared opuesta al ventanal más largo, mirándolo
+  function viewpoint(r, fi) {
+    let best = null;
+    for (const [x1, y1, x2, y2, type] of H.floors[fi].walls) {
+      if (type !== "glass") continue;
+      let len = 0, side = null;
+      if (y1 === y2 && (y1 === r.y || y1 === r.y + r.d)) { len = Math.min(r.x + r.w, Math.max(x1, x2)) - Math.max(r.x, Math.min(x1, x2)); side = y1 === r.y ? "n" : "s"; }
+      if (x1 === x2 && (x1 === r.x || x1 === r.x + r.w)) { len = Math.min(r.y + r.d, Math.max(y1, y2)) - Math.max(r.y, Math.min(y1, y2)); side = x1 === r.x ? "o" : "e"; }
+      if (len > 0.3 && (!best || len > best.len)) best = { len, side, mx: (x1 + x2) / 2, my: (y1 + y2) / 2 };
+    }
+    let x = r.x + r.w / 2, y = r.y + r.d / 2;
+    if (best) {
+      const k = 0.3;
+      if (best.side === "n") y = r.y + r.d * (1 - k); else if (best.side === "s") y = r.y + r.d * k;
+      else if (best.side === "o") x = r.x + r.w * (1 - k); else x = r.x + r.w * k;
+      const dx = clamp(best.mx, r.x + 0.5, r.x + r.w - 0.5) - x, dy = clamp(best.my, r.y + 0.5, r.y + r.d - 0.5) - y;
+      return { x, y, yaw: Math.atan2(dx, -dy) };
+    }
+    return { x, y, yaw: r.w >= r.d ? Math.PI / 2 : Math.PI };
+  }
+  // Estancia por defecto de una planta: la interior más grande
+  const mainRoom = (fi) => roomsOf(fi).filter((r) => !r.outdoor).sort((a, b) => b.w * b.d - a.w * a.d)[0];
+
+  // Colisión: el visitante es un círculo que no puede acercarse a los muros (segmentos)
+  function collide() {
+    const segs = floors[me.floor].segs;
+    for (let it = 0; it < 3; it++) {
+      for (const s of segs) {
+        const vx = s.x2 - s.x1, vy = s.y2 - s.y1, L2 = vx * vx + vy * vy || 1;
+        const t = clamp(((me.x - s.x1) * vx + (me.y - s.y1) * vy) / L2, 0, 1);
+        const cx = s.x1 + vx * t, cy = s.y1 + vy * t;
+        const dx = me.x - cx, dy = me.y - cy, d = Math.hypot(dx, dy), min = s.r + RADIUS;
+        if (d < min && d > 1e-6) { me.x = cx + (dx / d) * min; me.y = cy + (dy / d) * min; }
+      }
+    }
+  }
+  // ¿Se puede ir en línea recta de A a B sin cruzar un muro?
+  function clearPath(ax, ay, bx, by) {
+    const cross = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+    for (const s of floors[me.floor].segs) {
+      const d1 = cross(ax, ay, bx, by, s.x1, s.y1), d2 = cross(ax, ay, bx, by, s.x2, s.y2);
+      const d3 = cross(s.x1, s.y1, s.x2, s.y2, ax, ay), d4 = cross(s.x1, s.y1, s.x2, s.y2, bx, by);
+      if (d1 * d2 < 0 && d3 * d4 < 0) return false;
+    }
+    return true;
+  }
+  // Cambio de estancia con un velo breve (así no se atraviesan muros)
+  let veilTimer = 0;
+  function teleport(fn) {
+    if (reduceMotion) { fn(); afterMove(); return; }
+    veil.classList.add("is-on");
+    clearTimeout(veilTimer);
+    veilTimer = setTimeout(() => { fn(); afterMove(); veil.classList.remove("is-on"); }, 260);
+  }
+  function goToRoom(r, fi) {
+    teleport(() => { const v = viewpoint(r, fi); Object.assign(me, { x: v.x, y: v.y, yaw: v.yaw, pitch: rad(-4), floor: fi, glide: null }); collide(); });
+  }
+  function walkTo(x, y) {
+    if (clearPath(me.x, me.y, x, y)) {
+      const dist = Math.hypot(x - me.x, y - me.y);
+      me.glide = { x0: me.x, y0: me.y, x, y, t0: performance.now(), dur: reduceMotion ? 1 : clamp(dist / 2.2, 0.35, 1.6) * 1000 };
+    } else teleport(() => { me.x = x; me.y = y; me.glide = null; collide(); });
+  }
+  let lastRoomId = null;
+  function afterMove() {
+    const r = roomAt(me.floor, me.x, me.y);
+    if (r && r.id !== lastRoomId) {
+      lastRoomId = r.id;
+      hudRoom.textContent = `${r.name} · ${H.floors[me.floor].name}`;
+    }
+    placeLamps();
+    placeSun();
+    dirty = true;
+  }
+  function placeLamps() {
+    const rooms = roomsOf(me.floor).filter((r) => !r.outdoor).slice(0, lamps.length);
+    const f = H.floors[me.floor];
+    lamps.forEach((l, i) => {
+      const r = rooms[i];
+      l.userData.on = !!r;
+      if (r) l.position.set(r.x + r.w / 2, -(r.y + r.d / 2), f.z + f.height - 0.45);
+    });
+    applyMood();
+  }
+
+  function enter() {
+    const s = App.state;
+    const sel = s.selected && App.roomById[s.selected];
+    const fi = sel && !sel.outdoor ? sel.floor : s.floor;
+    const r = sel && !sel.outdoor ? sel : mainRoom(fi);
+    const v = viewpoint(r, fi);
+    Object.assign(me, { x: v.x, y: v.y, yaw: v.yaw, pitch: rad(-4), floor: fi, glide: null });
+    // Enlace directo a una mirada concreta: ?look=rumbo,inclinación en grados (0 = norte, 90 = este)
+    const look = new URLSearchParams(location.search).get("look");
+    if (look && !entered) {
+      const [yd, pd] = look.split(",").map(Number);
+      if (Number.isFinite(yd)) me.yaw = rad(yd);
+      if (Number.isFinite(pd)) me.pitch = rad(clamp(pd, -65, 60));
+    }
+    entered = true;
+    collide();
+    copyPose(fromPose, pose);
+    mode = "inside";
+    lastRoomId = null;
+    fly = { t0: performance.now(), dur: reduceMotion ? 0 : 1900, to: "inside" };
+    view.classList.add("is-inside");
+    hud.hidden = false;
+    afterMove();
+  }
+  function exit() {
+    copyPose(fromPose, pose);
+    mode = "css";
+    lastKey = "";
+    fly = { t0: performance.now(), dur: reduceMotion ? 0 : 1400, to: "css" };
+    view.classList.remove("is-inside");
+    hud.hidden = true;
+    held.clear();
+    applySun(); // recoloca el sol y devuelve el relleno y la noche "de fuera"
+    compass.style.transform = `rotate(${App.state.rot}deg)`;
+  }
+
+  // Interpolación de la pose (posición, giro, focal y centro óptico)
+  // Al entrar, la cámara mira todo el rato al punto de destino (3 m delante del visitante):
+  // así nunca se queda encuadrando el suelo a medio vuelo. Al final se nivela con la mirada.
+  const focus = new THREE.Vector3(), qLook = new THREE.Quaternion(), mLook = new THREE.Matrix4(), qTmp = new THREE.Quaternion();
+  function blendPose(a, b, t, entering) {
+    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    pose.pos.lerpVectors(a.pos, b.pos, e);
+    if (entering) {
+      focus.set(me.x + Math.sin(me.yaw) * 3, -me.y + Math.cos(me.yaw) * 3, floors[me.floor].floor.z + EYE);
+      mLook.lookAt(pose.pos, focus, UP);
+      qLook.setFromRotationMatrix(mLook);
+      qTmp.slerpQuaternions(a.quat, qLook, smooth(clamp(t / 0.35, 0, 1)));
+      pose.quat.slerpQuaternions(qTmp, b.quat, smooth(clamp((t - 0.7) / 0.3, 0, 1)));
+    } else pose.quat.slerpQuaternions(a.quat, b.quat, smooth(e));
+    // Objetivo: se abre por ángulo (no por focal), y el centro óptico se centra pronto
+    // Al entrar, el objetivo se abre en la segunda mitad: si se abre antes que la cámara
+    // se acerque, la casa encoge en lugar de crecer
+    const eF = entering ? smooth(clamp((t - 0.45) / 0.55, 0, 1)) : e;
+    const fovY = lerp(2 * Math.atan(1 / a.fy), 2 * Math.atan(1 / b.fy), eF);
+    pose.fy = 1 / Math.tan(fovY / 2);
+    pose.fx = pose.fy * (lerp(a.fx / a.fy, b.fx / b.fy, eF));
+    const c = smooth(clamp(t / 0.5, 0, 1));
+    pose.cx = lerp(a.cx, b.cx, entering ? c : e); pose.cy = lerp(a.cy, b.cy, entering ? c : e);
+    const g = (u, v) => Math.exp(lerp(Math.log(u), Math.log(v), e));
+    pose.near = g(a.near, b.near); pose.far = g(a.far, b.far);
+  }
+
+  // Controles: arrastrar = mirar; tocar el suelo = ir; flechas/WASD = andar; Esc = salir
+  const held = new Set();
+  let lookDrag = null;
+  view.addEventListener("pointerdown", (e) => {
+    if (mode !== "inside" || e.button !== 0 || e.target.closest("button")) return;
+    lookDrag = { x: e.clientX, y: e.clientY, yaw: me.yaw, pitch: me.pitch, moved: 0 };
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener("pointermove", (e) => {
+    if (!lookDrag) return;
+    const dx = e.clientX - lookDrag.x, dy = e.clientY - lookDrag.y;
+    lookDrag.moved = Math.max(lookDrag.moved, Math.hypot(dx, dy));
+    if (lookDrag.moved < 4) return;
+    view.classList.add("is-dragging");
+    const k = rad(70) / Math.max(400, Hh); // "agarrar" la escena: arrastrar a la derecha gira a la izquierda
+    me.yaw = lookDrag.yaw - dx * k;
+    me.pitch = clamp(lookDrag.pitch + dy * k, rad(-65), rad(60));
+    me.glide = null;
+    dirty = true;
+  });
+  const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector3();
+  const endLook = (e) => {
+    if (!lookDrag) return;
+    view.classList.remove("is-dragging");
+    const click = lookDrag.moved < 5;
+    lookDrag = null;
+    if (!click || fly || e.type === "pointercancel") return;
+    // Rayo desde el ojo por el punto pulsado: si da en un suelo de la planta, se va allí
+    const b = view.getBoundingClientRect();
+    ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1, 0.5)
+      .applyMatrix4(camera.projectionMatrixInverse).applyMatrix4(camera.matrixWorld);
+    raycaster.set(pose.pos, ndc.sub(pose.pos).normalize());
+    const F = floors[me.floor];
+    const hit = raycaster.intersectObjects([...F.roomMeshes, ...F.blockers, ...F.furn.children], false)[0];
+    if (!hit || !(hit.object.userData.room || hit.object.userData.walk) || hit.distance > 40) return;
+    const tx = hit.point.x, ty = -hit.point.y;
+    const save = { x: me.x, y: me.y };
+    me.x = tx; me.y = ty; collide();
+    const goal = { x: me.x, y: me.y };
+    Object.assign(me, save);
+    walkTo(goal.x, goal.y);
+  };
+  view.addEventListener("pointerup", endLook);
+  view.addEventListener("pointercancel", endLook);
+  const KEYS = { ArrowUp: "f", KeyW: "f", ArrowDown: "b", KeyS: "b", ArrowLeft: "tl", ArrowRight: "tr", KeyA: "l", KeyD: "r", KeyQ: "tl", KeyE: "tr" };
+  view.addEventListener("keydown", (e) => {
+    if (mode !== "inside") return;
+    if (e.key === "Escape") { e.preventDefault(); App.setView("maqueta"); return; }
+    const k = KEYS[e.code];
+    if (!k || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    held.add(k);
+    // Un toque corto (bajar y subir en el mismo fotograma) también mueve: un paso o un giro
+    if (!e.repeat) {
+      const step = 0.25;
+      if (k === "tl" || k === "tr") me.yaw += (k === "tr" ? 1 : -1) * rad(8);
+      else {
+        const f = k === "f" ? 1 : k === "b" ? -1 : 0, st = k === "r" ? 1 : k === "l" ? -1 : 0;
+        me.x += (Math.sin(me.yaw) * f + Math.cos(me.yaw) * st) * step;
+        me.y += (-Math.cos(me.yaw) * f + Math.sin(me.yaw) * st) * step;
+      }
+      me.glide = null;
+      collide();
+      afterMove();
+    }
+  });
+  addEventListener("keyup", (e) => held.delete(KEYS[e.code]));
+  view.addEventListener("blur", () => held.clear());
+  document.getElementById("inside-exit").addEventListener("click", () => App.setView("maqueta"));
+
+  function stepWalk(dt, now) {
+    let moved = false;
+    if (me.glide) {
+      const g = me.glide, t = clamp((now - g.t0) / g.dur, 0, 1), e = smooth(t);
+      me.x = lerp(g.x0, g.x, e); me.y = lerp(g.y0, g.y, e);
+      if (t >= 1) me.glide = null;
+      moved = true;
+    }
+    if (held.size) {
+      const turn = (held.has("tr") ? 1 : 0) - (held.has("tl") ? 1 : 0);
+      const fwd = (held.has("f") ? 1 : 0) - (held.has("b") ? 1 : 0), str = (held.has("r") ? 1 : 0) - (held.has("l") ? 1 : 0);
+      me.yaw += turn * rad(75) * dt;
+      const v = 1.5 * dt;
+      // En el plano: adelante = (sin yaw, −cos yaw) (y del plano crece hacia el sur)
+      me.x += (Math.sin(me.yaw) * fwd + Math.cos(me.yaw) * str) * v;
+      me.y += (-Math.cos(me.yaw) * fwd + Math.sin(me.yaw) * str) * v;
+      if (fwd || str) me.glide = null;
+      moved = true;
+    }
+    if (moved) { collide(); afterMove(); }
+    return moved;
+  }
+
+  // app.js avisa de los cambios: hora (sol), cámara (vista o planta) y selección
+  App.onChange((what) => {
+    const s = App.state;
+    if (what === "sun") applySun();
+    if (what === "camera") {
+      if (s.view === "dentro" && mode !== "inside" && ready) enter();
+      else if (s.view !== "dentro" && mode === "inside") exit();
+      else if (mode === "inside" && s.floor !== me.floor) goToRoom(mainRoom(s.floor), s.floor);
+    }
+    if (what === "select" && mode === "inside" && s.selected) {
+      const r = App.roomById[s.selected];
+      if (r) goToRoom(r, r.floor);
+    }
+    dirty = true;
+  });
+
+  /* 8. Bucle: solo se dibuja cuando algo cambia ------------------------ */
+  // Para inspeccionar desde la consola (y para las pruebas: mover a "me" y llamar a redraw)
+  App.gl = { scene, renderer, camera, sun, M, me, get mode() { return mode; }, redraw: () => { collide(); afterMove(); } };
   applySun();
   let last = performance.now(), ready = false;
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    const camMoved = syncCamera();
+    let camMoved = resize();
+    if (mode === "css" || fly) camMoved = readCssPose() || camMoved;
+    if (mode === "inside") { camMoved = stepWalk(dt, now) || camMoved; buildInsidePose(); }
+    if (fly) {
+      // ?flyt=0.4 congela la entrada en ese punto (solo para revisar el vuelo fotograma a fotograma)
+      const t = flyFreeze >= 0 && fly.to === "inside" ? flyFreeze : fly.dur ? clamp((now - fly.t0) / fly.dur, 0, 1) : 1;
+      blendPose(fromPose, fly.to === "inside" ? insPose : cssPose, t, fly.to === "inside");
+      if (t >= 1) { fly = null; applyMood(); }
+      camMoved = true;
+    } else copyPose(pose, mode === "inside" ? insPose : cssPose);
     const moving = syncView(dt);
     if (camMoved || moving || dirty) {
+      if (mode === "inside") compass.style.transform = `rotate(${(-me.yaw * 180) / Math.PI}deg)`;
+      applyPose(pose);
       renderer.render(scene, camera);
       dirty = false;
     }
@@ -445,7 +907,12 @@ function main() {
     if (ready) return;
     ready = true;
     dirty = true;
-    requestAnimationFrame(() => { view.classList.add("has-webgl"); App.setWebGL(true); });
+    requestAnimationFrame(() => {
+      view.classList.add("has-webgl");
+      document.documentElement.classList.add("gl-ready");
+      App.setWebGL(true);
+      if (App.state.view === "dentro") enter();
+    });
   };
   manager.onError = (url) => console.warn("[HABITAT] No se pudo cargar", url);
 }

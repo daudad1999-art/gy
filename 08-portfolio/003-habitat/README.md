@@ -25,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File tools\serve.ps1 -Port 5501 -Root 08-por
 y abrir `http://localhost:5501/`.
 
 ### Qué incluye
-- Vistas **Maqueta** (muros seccionados a 1,1 m), **Exterior** (volumen completo con cubierta y pérgola) y **Planta** (cenital).
+- Vistas **Maqueta** (muros seccionados a 1,1 m), **Exterior** (volumen completo con cubierta y pérgola) y **Planta** (cenital). Con WebGL, además, **Dentro**: entrar en la casa a la altura de los ojos y recorrerla (D-029).
 - Girar arrastrando (ratón y táctil), con botones o con las flechas. Selector de nivel.
 - Sol **astronómico** (NOAA) para la ubicación del proyecto: atajos 21 dic, 21 mar y 21 jun, o cualquier día; hora de 6:00 a 23:00 y "Reproducir el día". Sombras en la parcela, fachadas más o menos iluminadas, mancha de sol en las estancias con sol y noche con ventanas encendidas.
 - Lista de estancias con m², orientación y **horas de sol directo**. Es el equivalente en texto de la maqueta.
@@ -48,6 +48,12 @@ y abrir `http://localhost:5501/`.
   Va a 60 fps al reproducir el día a 1280 px (antes de optimizar, 38). A 375 px los rótulos van en modo compacto y no hay desbordamiento.
 - ✅ Recorrido "Un día en la casa" (D-025), comprobado el 2026-12-06: cada uno de los 6 momentos centrado en pantalla da su hora (±4 min) y su vista; 58–60 fps desplazándose a 1280 y 375 px; a 375 px la maqueta queda fija arriba, sin salto de página ni desbordamiento; intro sin errores en la consola. El modo de movimiento reducido está revisado en el código, no emulado.
 - ✅ Capa WebGL (D-026), comprobada el 2026-12-06: coincide con la maqueta CSS (los rótulos caen en su estancia), Maqueta, Exterior, Despiece y noche; 60 fps en el recorrido a 1280 px (peor fotograma 17 ms) y a 375 px (calidad reducida: 1,25 px por píxel y sombras de 1024); `?css` deja la versión CSS; sin errores en la consola. ⏳ Sin medir en un móvil real ni en tu GTX 1660.
+- ✅ Vista **Dentro** (D-029), comprobada el 2026-12-06 en el navegador integrado y con Edge headless:
+  - entrada en vuelo desde la maqueta hasta 1,6 m, revisada fotograma a fotograma (`?flyt=0.15…0.9`): la casa crece sin saltos; los muros suben y aparece el techo al llegar;
+  - andar con flechas/WASD con colisión contra muros y muebles (se para a 0,3 m), tocar el suelo para ir, cambiar de planta, ir a una estancia desde la lista, Esc y "Salir de la casa";
+  - luz: manchas de sol con la sombra de la carpintería (salón el 21 dic; cocina el 21 mar), relleno cálido, techo iluminado por rebote y luces de techo de noche;
+  - medido con rayos hacia el sol sobre la geometría 3D: a las 9:30 del 21 dic, el 18 % del suelo del estudio recibe sol directo (coincide con la nota "El estudio, con luz de mañana");
+  - un fotograma completo con sombras tarda 10 ms de mediana y 12 ms en el peor caso en este equipo (727×564 px), con unas 1.000 llamadas de dibujo. ⏳ Sin medir en un móvil real ni en tu GTX 1660; los fps en la vista previa no son fiables cuando la ventana no está delante.
 - ⚠️ Límites: los aleros no proyectan sombra en el suelo exterior, la mancha de sol interior no se proyecta con exactitud y no hay sombras entre volúmenes sobre los huecos.
 - ⏳ Pendiente: NVDA, Lighthouse, Firefox y Safari, rendimiento en un móvil real y revisión PROOF.
 
@@ -57,7 +63,11 @@ y abrir `http://localhost:5501/`.
    Árboles: `[x, y, altura, "olive" | "cypress"]`; arbustos: `[x, y, radio]`; `plinth` = canto del zócalo en metros.
    `story`: momentos del recorrido con `at` ("sunrise" | "noon" | "sunset" o una hora), `offset`, `title`, `text`, `view`, `floor` y `rot`. El texto no debe afirmar qué estancias tienen sol: esa línea la añade el cálculo.
    Cada nota lleva `room`, `date` ("MM-DD"), `hour`, `view` y `expect: { sun: true | false }`. Si el cálculo contradice una nota, la página la marca con un aviso y lo registra en la consola: hay que corregir la nota o el proyecto antes de enseñarla.
+   `furniture` (solo WebGL): `[planta, tipo, x, y, w, d, respaldo]` con tipos `sofa`, `coffee`, `rug`, `table` (con sillas), `counter`, `island`, `desk`, `bed`, `bath` y `vanity`; todo por debajo de 1,1 m.
 3. En `index.html`, cambia los bloques `EDITAR` (nombre, precio, datos y ficha).
+
+### Enlaces directos
+`?view=maqueta|despiece|exterior|planta|dentro`, `&hour=13.25`, `&date=12-21`, `&rot=-38`, `&room=salon` (con `dentro`, entra en esa estancia), `&look=180,-10` (rumbo e inclinación de la mirada en grados; 0 = norte). Para capturas: `&shot` (sin animaciones) y `&flyt=0.5` (congela la entrada en ese punto).
 
 ## Propuesta comercial (borrador)
 - **Para quién:** promotoras de obra nueva (venden sobre plano), inmobiliarias de lujo y estudios de arquitectura.

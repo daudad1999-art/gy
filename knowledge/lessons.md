@@ -146,3 +146,14 @@ Con el panel de vista previa oculto o la pestaña sin enfocar, el navegador paus
 ## 2026-12-06 · Comercial · El primer mensaje pide aprender, no vender
 El primer contacto no lleva precio ni enlace a la demo: pide 20–30 minutos para entender cómo trabajan hoy. La demo y el dossier van después de escuchar el problema; así la conversación valida hipótesis en lugar de defender el producto.
 **Aplicar:** cualquier validación con clientes (HABITAT, ART SPACE).
+
+## 2026-12-06 · 3D · Para revisar una animación, congélala y captúrala sin interfaz
+Con la ventana de la vista previa detrás, el navegador baja a 1–4 fps y las capturas salen viejas o a destiempo. Un parámetro que congela la animación en un punto (`?flyt=0.5`) y Edge headless con SwiftShader dan fotogramas exactos y repetibles; montados en una hoja se ve el movimiento entero de un vistazo (así apareció que la casa "encogía" a mitad del vuelo).
+**Aplicar:** cualquier transición de cámara o intro.
+
+## 2026-12-06 · 3D · Comprobar la luz con rayos, no con capturas
+Para saber si entra el sol en una estancia, mirar una captura engaña (encuadre, muebles, exposición). Lanzar rayos hacia el sol desde una rejilla del suelo sobre la misma geometría da un número: el 18 % del estudio con sol a las 9:30 del 21 de diciembre.
+**Aplicar:** validar las notas "Por qué así" también contra la escena 3D.
+
+## 2026-12-06 · 3D · Las texturas "blancas" no son blancas
+El estuco de Poly Haven tiene una reflectancia de ≈ 0,3; con sol directo no se nota, pero en un interior las paredes salen grises. Hay que llevar el color a la reflectancia real del material (≈ 0,8 un enlucido blanco), como ya se hizo con la tierra.

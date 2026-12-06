@@ -118,6 +118,19 @@ window.HOUSE = {
   // Canto del zócalo de la maqueta (m): el terreno se ve como una pieza de maqueta de estudio
   plinth: 1.2,
 
+  // Mobiliario de maqueta (solo en la capa WebGL): da escala y se ve al entrar en la casa.
+  // [planta, tipo, x, y, w, d, cabecero?]  cabecero/respaldo = lado "n" | "s" | "e" | "o"
+  // Tipos: sofa, coffee, rug, table (con sillas), counter, island, desk, bed, bath, vanity.
+  // Todo por debajo de 1,1 m (la altura de corte de la maqueta).
+  furniture: [
+    [0, "rug", 0.8, 4.6, 3.8, 3.4], [0, "sofa", 1.2, 4.9, 3.0, 0.95, "n"], [0, "coffee", 2.1, 6.4, 1.2, 0.6],
+    [0, "table", 5.4, 5.6, 2.2, 1.0], [0, "counter", 9.3, 4.12, 4.4, 0.65], [0, "island", 10.3, 6.5, 2.4, 1.0],
+    [0, "desk", 16.85, 5.7, 0.8, 1.7], [0, "vanity", 14.2, 3.2, 1.2, 0.55, "s"],
+    [1, "rug", 1.2, 5.6, 4.6, 2.9], [1, "bed", 2.4, 4.1, 2.0, 2.15, "n"],
+    [1, "bed", 9.6, 5.1, 1.6, 2.05, "n"], [1, "bed", 8.9, 1.6, 2.0, 1.4, "e"],
+    [1, "bath", 0.3, 0.3, 1.75, 0.8], [1, "vanity", 4.4, 3.3, 1.6, 0.55, "s"], [1, "vanity", 13.3, 1.6, 0.55, 1.2, "e"]
+  ],
+
   // Exterior: porche con pérgola, terraza de madera, piscina y vegetación
   site: {
     deck: { x: 0, y: 10, w: 15, d: 4.5 },
