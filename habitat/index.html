@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- EDITAR: título y descripción -->
+  <title>Casa Albar — demo HABITAT</title>
+  <meta name="description" content="Demostración de ficha inmersiva de vivienda: una maqueta interactiva que muestra cómo entra el sol en cada estancia, hora a hora. Vivienda ficticia.">
+  <meta name="theme-color" content="#f3efe7">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="demo-bar" role="note">
+    <strong>Demostración.</strong> Casa Albar no existe: vivienda, precio y datos son ficticios.
+  </div>
+
+  <header class="top">
+    <a class="brand" href="#inicio">HABITAT <span>· fichas de vivienda inmersivas</span></a>
+    <nav aria-label="Secciones">
+      <ul>
+        <li><a href="#dia">Un día</a></li>
+        <li><a href="#luz">La luz</a></li>
+        <li><a href="#por-que">Por qué así</a></li>
+        <li><a href="#estancias">Estancias</a></li>
+        <li><a href="#ficha">Ficha</a></li>
+        <li><a href="#contacto">Visitar</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <!-- Escenario: maqueta interactiva (pegada a la izquierda en escritorio) -->
+    <section class="stage" aria-labelledby="stage-title">
+      <h2 id="stage-title" class="visually-hidden">Maqueta interactiva</h2>
+      <div class="stage__view" id="view" tabindex="0"
+           role="img"
+           aria-roledescription="maqueta interactiva"
+           aria-label="Maqueta de Casa Albar: villa de dos plantas con porche, piscina al sur y terraza al este. Arrastra o usa las flechas para girarla. La lista de estancias contiene la misma información en texto."
+           aria-describedby="view-hint">
+        <div class="scene" id="scene" aria-hidden="true"><div class="world" id="world"></div></div>
+        <svg class="compass" id="compass" viewBox="-50 -50 100 100" aria-hidden="true">
+          <circle r="44" class="compass__ring"/>
+          <g id="compass-rot">
+            <path d="M0 -40 L6 -8 L0 -14 L-6 -8 Z" class="compass__n"/>
+            <text y="-24" text-anchor="middle" class="compass__label">N</text>
+            <circle id="compass-sun" r="6" class="compass__sun" cx="0" cy="36"/>
+          </g>
+        </svg>
+        <p class="stage__label" id="stage-label" aria-hidden="true"></p>
+        <p class="stage__moment" id="stage-moment" aria-hidden="true"></p>
+      </div>
+      <div class="stage__sun">
+        <label for="hour-stage">Hora <output id="hour-stage-out" for="hour-stage">11:00</output></label>
+        <input type="range" id="hour-stage" min="6" max="23" step="0.25" value="11">
+        <span class="stage__date" id="stage-date"></span>
+      </div>
+      <p class="stage__hint" id="view-hint">Arrastra para girar · flechas del teclado con la maqueta enfocada · pulsa una estancia para verla</p>
+
+      <div class="controls" id="controls">
+        <fieldset class="seg">
+          <legend>Vista</legend>
+          <button type="button" data-view="maqueta" aria-pressed="true">Maqueta</button>
+          <button type="button" data-view="despiece" aria-pressed="false">Despiece</button>
+          <button type="button" data-view="exterior" aria-pressed="false">Exterior</button>
+          <button type="button" data-view="planta" aria-pressed="false">Planta</button>
+        </fieldset>
+        <fieldset class="seg" id="floor-seg">
+          <legend>Nivel</legend>
+          <button type="button" data-floor="0" aria-pressed="true">Baja</button>
+          <button type="button" data-floor="1" aria-pressed="false">Alta</button>
+        </fieldset>
+        <div class="rotate">
+          <button type="button" data-rotate="-45" aria-label="Girar a la izquierda">⟲</button>
+          <button type="button" data-rotate="45" aria-label="Girar a la derecha">⟳</button>
+        </div>
+      </div>
+    </section>
+
+    <main id="contenido" class="content" tabindex="-1">
+      <!-- EDITAR: portada de la vivienda -->
+      <header class="hero" id="inicio">
+        <p class="eyebrow">Obra nueva · Costa mediterránea (ubicación de demostración)</p>
+        <h1 class="hero__title"><span>Casa</span> <span>Albar</span></h1>
+        <p class="lede">Villa de dos plantas orientada al sur, pensada para que el sol de invierno llegue hasta el fondo del salón y el de verano se quede en el porche.</p>
+        <p class="price"><span class="visually-hidden">Precio: </span>1.380.000 €</p>
+        <dl class="facts">
+          <div><dt>Construidos</dt><dd>306 m²</dd></div>
+          <div><dt>Parcela</dt><dd>1.050 m²</dd></div>
+          <div><dt>Dormitorios</dt><dd>3 + estudio</dd></div>
+          <div><dt>Baños</dt><dd>2 + aseo</dd></div>
+          <div><dt>Energía</dt><dd>A</dd></div>
+        </dl>
+      </header>
+
+      <!-- Recorrido: al desplazarse avanza el día (app.js lee house.js → story) -->
+      <section class="story" id="dia" aria-labelledby="dia-title">
+        <header class="story__head">
+          <p class="kicker"><span>01</span> Un día en la casa</p>
+          <h2 id="dia-title">Del amanecer a la noche</h2>
+          <p>Baja despacio. Mientras te desplazas avanza el <span id="story-date">21 de marzo</span> y la maqueta muestra, con el sol real de esa fecha, dónde entra la luz.</p>
+        </header>
+        <ol class="story__list" id="story"></ol>
+      </section>
+
+      <section class="block" id="luz" aria-labelledby="luz-title">
+        <p class="kicker"><span>02</span> El sol, a tu medida</p>
+        <h2 id="luz-title">La luz, hora a hora</h2>
+        <p>Elige una fecha y mueve la hora. La maqueta proyecta sus sombras y marca qué estancias reciben sol directo en ese momento.</p>
+
+        <div class="date-row">
+          <fieldset class="seg" id="season-seg">
+            <legend>Fechas clave</legend>
+            <button type="button" data-preset="12-21" aria-pressed="false">21 dic</button>
+            <button type="button" data-preset="03-21" aria-pressed="true">21 mar</button>
+            <button type="button" data-preset="06-21" aria-pressed="false">21 jun</button>
+          </fieldset>
+          <div class="field field--date">
+            <label for="date">O cualquier día</label>
+            <input type="date" id="date">
+          </div>
+        </div>
+
+        <div class="hour">
+          <label for="hour">Hora <output id="hour-out" for="hour">11:00</output></label>
+          <input type="range" id="hour" min="6" max="23" step="0.25" value="11">
+          <button type="button" class="btn-ghost" id="play" aria-pressed="false">Reproducir el día</button>
+        </div>
+
+        <p class="sun-readout" id="sun-readout" aria-live="polite"></p>
+        <p class="small">Posición del sol calculada con el algoritmo de la NOAA para <span id="loc-label">la ubicación del proyecto</span>, en hora oficial (con horario de verano). Error menor de 1° frente a la referencia (<a href="sun-test.html">ver prueba</a>). Las horas de sol de cada estancia son una estimación: no tienen en cuenta el relieve, los edificios vecinos ni la vegetación.</p>
+      </section>
+
+      <section class="block" id="por-que" aria-labelledby="por-que-title">
+        <p class="kicker"><span>03</span> Decisiones</p>
+        <h2 id="por-que-title">Por qué así</h2>
+        <p>Decisiones del proyecto explicadas con la luz. Cada una te lleva al día y la hora en que se ve, y el cálculo del sol comprueba lo que dice.</p>
+        <ol class="notes" id="notes"></ol>
+      </section>
+
+      <section class="block" id="estancias" aria-labelledby="estancias-title">
+        <p class="kicker"><span>04</span> Programa</p>
+        <h2 id="estancias-title">Estancias</h2>
+        <p>Pulsa una estancia para verla en la maqueta. Las horas de sol directo corresponden a la fecha elegida.</p>
+        <div id="rooms"></div>
+      </section>
+
+      <!-- EDITAR: ficha técnica -->
+      <section class="block" id="ficha" aria-labelledby="ficha-title">
+        <p class="kicker"><span>05</span> Construcción</p>
+        <h2 id="ficha-title">Ficha técnica</h2>
+        <dl class="spec">
+          <div><dt>Superficie construida</dt><dd>306 m² (planta baja 180 m², planta alta 126 m²)</dd></div>
+          <div><dt>Exteriores</dt><dd>Porche con pérgola 32 m², terraza 40 m², balcón 14 m², piscina 11 × 4 m</dd></div>
+          <div><dt>Orientación principal</dt><dd>Sur (salón, dormitorio principal y piscina)</dd></div>
+          <div><dt>Estructura</dt><dd>Hormigón armado; fachada ventilada de piedra caliza</dd></div>
+          <div><dt>Carpintería</dt><dd>Aluminio con rotura de puente térmico y vidrio bajo emisivo</dd></div>
+          <div><dt>Climatización</dt><dd>Aerotermia con suelo radiante y refrescante; placas fotovoltaicas</dd></div>
+          <div><dt>Certificado energético</dt><dd>A (consumo y emisiones) — ficticio</dd></div>
+          <div><dt>Entrega</dt><dd>Obra nueva · 2027 (ficticio)</dd></div>
+        </dl>
+      </section>
+
+      <section class="block block--pro" aria-labelledby="pro-title">
+        <h2 id="pro-title">¿Promotora, inmobiliaria o estudio?</h2>
+        <p>Esta ficha es una demostración de <strong>HABITAT</strong>. Convertimos los planos de una vivienda real en una maqueta como esta, enlazable desde el anuncio en cualquier portal. Es especialmente útil para vender sobre plano, cuando todavía no hay fotos.</p>
+        <ul class="ticks">
+          <li>La misma ficha para móvil y ordenador, sin instalar nada.</li>
+          <li>Horas de sol por estancia calculadas a partir de los planos.</li>
+          <li>Accesible con teclado y lector de pantalla.</li>
+        </ul>
+      </section>
+
+      <section class="block" id="contacto" aria-labelledby="contacto-title">
+        <h2 id="contacto-title">Solicitar visita o información</h2>
+        <form class="form" id="form" novalidate>
+          <div class="field">
+            <label for="f-name">Nombre</label>
+            <input id="f-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="f-email">Correo electrónico</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="f-who">Soy</label>
+            <select id="f-who" name="who">
+              <option>Particular interesado en la vivienda</option>
+              <option>Profesional (promotora, inmobiliaria, estudio)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-msg">Mensaje <span class="small">(opcional)</span></label>
+            <textarea id="f-msg" name="message" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn">Enviar solicitud</button>
+          <p class="form__status" id="form-status" role="status"></p>
+        </form>
+      </section>
+
+      <footer class="foot">
+        <p>Casa Albar es una vivienda ficticia. Esta página es una demostración de HABITAT, del Creative Engineering Lab, y no está relacionada con ningún portal inmobiliario.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="house.js"></script>
+  <script src="sun.js"></script>
+  <script src="app.js"></script>
+  <!-- Capa WebGL (Three.js r187, MIT): materiales reales y sombras suaves. Sin WebGL, se queda la maqueta CSS -->
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+  <script type="module" src="scene3d.js"></script>
+</body>
+</html>
