@@ -65,6 +65,15 @@ y abrir `http://localhost:5501/`.
 - **Argumento:** la orientación y la luz son de lo primero que pregunta un comprador, y un anuncio con fotos no lo responde.
 - **Antes de contactar a nadie:** investigación de mercado (`09-market-research/`), dossier de una página y precios. Ningún envío sin aprobación del fundador.
 
+### Material comercial (`comercial/`, 2026-12-06)
+| Archivo | Qué es | ¿Se envía? |
+|---|---|---|
+| `dossier.html` + `captura-demo.jpg` | Dossier A4 para estudios, **sin precios**. Huecos `[ ]` para contacto y enlace. PDF: Imprimir → Guardar como PDF, márgenes "Ninguno", gráficos de fondo. | Sí, **después** de la conversación |
+| `MENSAJES.md` | Borradores: estudio en frío, estudio por un conocido, inmobiliaria, recordatorio y seguimiento. | Los envía el fundador |
+| `PRECIOS.md` | Paquetes de partida 🔵 (Esencial 1.200 €, Proyecto 2.400 €, Villa 1.900 €) y de dónde salen. | **No**, interno |
+
+Vista previa: configuración `habitat-comercial` (puerto 5502). La captura se regenera con la demo en modo `?shot` (sin transiciones ni brújula), por ejemplo `?shot&view=exterior&hour=18.4&date=06-21&rot=-38`.
+
 ## Recursos de terceros (origen y licencia)
 | Recurso | Origen | Licencia | Comprobación |
 |---|---|---|---|

@@ -117,3 +117,9 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** atravesar el cuadro: tras 5 s de contemplación, la obra llena la pantalla (imagen de 1920 px) y su ambiente sube; Esc o un paso devuelven a la sala.
 - **feat:** cae la noche (`hours.night`, 19:15): la luz natural se apaga poco a poco y, con un clic, se encienden focos cálidos sobre cada obra y suena el zumbido de la sala.
 - **docs:** D-027, dos lecciones, README v0.8, componente `css-3d-corridor` ampliado.
+
+## 2026-12-06 — HABITAT · llegada al cliente
+- **docs:** `comercial/`: dossier A4 para estudios (sin precios, con captura real de la demo), `PRECIOS.md` interno con 3 paquetes 🔵 y `MENSAJES.md` con 5 borradores (los envía el fundador).
+- **feat:** enlaces directos a un momento (`?view=…&hour=…&date=…&rot=…`) y modo captura `?shot` (sin transiciones ni brújula).
+- **refactor:** la cámara WebGL usa una vista rígida y lleva la escala a la proyección; luz con menos relleno para que las sombras contrasten.
+- **chore:** vista previa `habitat-comercial` (puerto 5502).

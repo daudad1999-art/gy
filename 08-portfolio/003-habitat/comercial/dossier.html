@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HABITAT — dossier para estudios de arquitectura</title>
+  <!--
+    Dossier de una página (A4). Para PDF: abrir en el navegador → Imprimir → Guardar como PDF,
+    márgenes "Ninguno", con "Gráficos de fondo" activado.
+    EDITAR antes de enviar: los bloques marcados [ ] (contacto y enlace a la demo) y la captura.
+  -->
+  <style>
+    @font-face { font-family: "Fraunces"; src: url("../demo/fonts/fraunces-latin.woff2") format("woff2"); font-weight: 300 600; font-display: swap; }
+    :root {
+      --paper: #f3efe7; --paper-2: #ebe5d9; --ink: #1f1d1a; --muted: #5d574e; --accent: #a4471f; --line: #d6cec0;
+      --serif: "Fraunces", Georgia, serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: #d9d3c7; }
+    body { margin: 0; font: 10.5pt/1.5 var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    .page {
+      width: 210mm; min-height: 297mm; margin: 12mm auto; padding: 14mm 16mm 12mm;
+      background: var(--paper); box-shadow: 0 10px 40px rgb(0 0 0 / .18);
+      display: grid; grid-template-rows: auto auto 1fr auto; gap: 7mm;
+    }
+    @page { size: A4; margin: 0; }
+    @media print {
+      html { background: none; }
+      .page { margin: 0; box-shadow: none; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spacing: -.01em; }
+    p { margin: 0 0 .5em; }
+    .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 3mm; }
+    .brand { font-weight: 600; letter-spacing: .16em; font-size: 9pt; }
+    .brand span { font-weight: 400; letter-spacing: 0; color: var(--muted); }
+    .kicker { font-size: 8pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+    .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 8mm; align-items: center; }
+    .hero h1 { font-size: 27pt; font-weight: 300; line-height: 1.02; letter-spacing: -.03em; margin-bottom: 4mm; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .lede { font-size: 11.5pt; line-height: 1.45; }
+    .shot {
+      aspect-ratio: 16 / 10; background: linear-gradient(#cfdde3, #efe4d2); border: 1px solid var(--line);
+      display: grid; place-items: center; overflow: hidden; position: relative;
+    }
+    .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .shot figcaption { position: absolute; left: 0; bottom: 0; right: 0; font-size: 7.5pt; color: var(--muted); background: rgb(243 239 231 / .9); padding: 1.2mm 2.5mm; }
+    .shot__missing { font-size: 8.5pt; color: var(--muted); text-align: center; padding: 6mm; }
+
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; align-content: start; }
+    .cols h2 { font-size: 13pt; margin-bottom: 2mm; }
+    .cols .n { font: 400 11pt/1 var(--serif); color: var(--accent); display: block; margin-bottom: 1.5mm; }
+    ul { margin: 0; padding-left: 4mm; }
+    li { margin: 0 0 1.2mm; }
+    .wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr; gap: 7mm; border-top: 1px solid var(--line); padding-top: 5mm; }
+    .steps { list-style: none; padding: 0; counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+    .steps li { counter-increment: s; border-top: 2px solid var(--ink); padding-top: 2mm; font-size: 9pt; }
+    .steps li::before { content: counter(s, decimal-leading-zero); display: block; font: 400 12pt/1 var(--serif); color: var(--accent); margin-bottom: 1mm; }
+    .quote { font: 300 13pt/1.35 var(--serif); border-left: 2px solid var(--accent); padding-left: 4mm; }
+
+    .foot { display: flex; justify-content: space-between; gap: 8mm; border-top: 1px solid var(--line); padding-top: 3mm; font-size: 8.5pt; color: var(--muted); }
+    .foot strong { color: var(--ink); }
+    .todo { background: #fff3c4; color: #5a4300; padding: 0 1mm; }
+    @media print { .todo { background: none; color: inherit; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <p class="brand">HABITAT <span>· maquetas de vivienda que explican la luz</span></p>
+      <p class="kicker">Para estudios de arquitectura</p>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="kicker">Antes de construir</p>
+        <h1>Que tu cliente vea <em>cómo entra el sol</em> en su casa, hora a hora.</h1>
+        <p class="lede">Convertimos los planos de tu proyecto en una maqueta interactiva que se abre con un enlace en el móvil o el ordenador. El cliente gira la casa, elige un día del año y ve dónde da el sol y por qué la proyectaste así.</p>
+      </div>
+      <figure class="shot">
+        <!-- Guardar una captura de la demo como "captura-demo.jpg" en esta carpeta (ver README) -->
+        <img src="captura-demo.jpg" alt="Maqueta interactiva de Casa Albar al atardecer: villa de dos plantas con pérgola, piscina y olivos, con sombras reales" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'shot__missing',textContent:'Falta la captura: guarda captura-demo.jpg en esta carpeta'}))">
+        <figcaption>Casa Albar, vivienda de demostración (ficticia)</figcaption>
+      </figure>
+    </section>
+
+    <section class="cols">
+      <div>
+        <span class="n">01</span>
+        <h2>Luz real, no aproximada</h2>
+        <ul>
+          <li>Posición del sol con el algoritmo de la NOAA para la ubicación exacta de la parcela y cualquier fecha (error menor de 1°).</li>
+          <li>Cada hueco con su antepecho, dintel, alero o pérgola: se ve qué protege en verano y qué deja pasar en invierno.</li>
+          <li>Horas de sol directo de cada estancia, en texto.</li>
+        </ul>
+      </div>
+      <div>
+        <span class="n">02</span>
+        <h2>Tus decisiones, explicadas</h2>
+        <ul>
+          <li>Notas "Por qué así" escritas contigo: <em>"el voladizo corta el sol de junio"</em>.</li>
+          <li>Cada nota lleva al día y la hora en que se ve, y <strong>el cálculo la comprueba</strong>: si un cambio de proyecto la contradice, la página avisa.</li>
+          <li>Recorrido "un día en la casa", del amanecer a la noche.</li>
+        </ul>
+      </div>
+      <div>
+        <span class="n">03</span>
+        <h2>Con la calidad de tu estudio</h2>
+        <ul>
+          <li>Materiales reales del proyecto, sombras suaves y vistas de maqueta, exterior, planta y despiece.</li>
+          <li>Con tu tipografía y tus colores.</li>
+          <li>Sin instalar nada. Funciona en móvil y es accesible con teclado y lector de pantalla.</li>
+        </ul>
+      </div>
+
+      <div class="wide">
+        <div>
+          <p class="kicker" style="margin-bottom:3mm">Cómo trabajamos</p>
+          <ol class="steps">
+            <li>Nos pasas plantas, secciones y la ubicación (PDF o DWG).</li>
+            <li>Escribimos contigo las notas del proyecto.</li>
+            <li>Primera versión y una ronda de cambios.</li>
+            <li>Enlace listo para tu cliente.</li>
+          </ol>
+          <p style="margin-top:3mm;font-size:9pt;color:var(--muted)">Precio cerrado por proyecto, según el tamaño y el nivel de acabado. Los planos siguen siendo tuyos.</p>
+        </div>
+        <p class="quote">Una planta explica la casa a un arquitecto. Esta maqueta se la explica a quien va a vivir en ella.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p><strong>Demo:</strong> <span class="todo">[enlace a la demo]</span><br>Casa Albar es una vivienda ficticia creada para mostrar el producto.</p>
+      <p style="text-align:right"><strong><span class="todo">[Tu nombre]</span></strong> · HABITAT<br><span class="todo">[correo]</span> · <span class="todo">[teléfono]</span></p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -138,3 +138,11 @@ CSS no tiene cámara: el ojo está a `perspective` px delante del plano z = 0. P
 
 ## 2026-12-06 · Un estado que se dispara por quietud necesita memoria de "descartado"
 Si la contemplación empieza al quedarse quieto, salir con Esc y seguir quieto la vuelve a disparar en bucle. Hay que recordar la obra descartada hasta que el visitante se mueva (`dismissed`).
+
+## 2026-12-06 · Herramientas · Una pestaña en segundo plano no dibuja
+Con el panel de vista previa oculto o la pestaña sin enfocar, el navegador pausa `requestAnimationFrame` y las capturas muestran un fotograma viejo: parece que un cambio no hace nada. Antes de concluir que algo falla, traer la pestaña al frente y mostrar el panel. Para capturas reproducibles, mejor un navegador sin interfaz (Edge headless con SwiftShader) y un modo `?shot` sin transiciones.
+**Aplicar:** cualquier verificación visual con la vista previa o con capturas automáticas.
+
+## 2026-12-06 · Comercial · El primer mensaje pide aprender, no vender
+El primer contacto no lleva precio ni enlace a la demo: pide 20–30 minutos para entender cómo trabajan hoy. La demo y el dossier van después de escuchar el problema; así la conversación valida hipótesis en lugar de defender el producto.
+**Aplicar:** cualquier validación con clientes (HABITAT, ART SPACE).

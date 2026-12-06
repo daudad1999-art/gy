@@ -12,6 +12,12 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/serve.ps1", "-Port", "5501", "-Root", "08-portfolio/003-habitat/demo"],
       "port": 5501
+    },
+    {
+      "name": "habitat-comercial",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/serve.ps1", "-Port", "5502", "-Root", "08-portfolio/003-habitat"],
+      "port": 5502
     }
   ]
 }

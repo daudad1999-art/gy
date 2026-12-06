@@ -553,3 +553,5 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .has-webgl .gl { opacity: 1; }
 .has-webgl .scene { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .gl, .scene { transition: none; } }
+.is-shot .gl, .is-shot .scene, .is-shot .world, .is-shot .grp, .is-shot .f { transition: none !important; }
+.is-shot .compass { display: none; }

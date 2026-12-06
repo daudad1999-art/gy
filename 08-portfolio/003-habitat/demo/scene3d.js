@@ -21,7 +21,10 @@ if (App && !new URLSearchParams(location.search).has("css")) main();
 
 function main() {
   const { H, view, world, U, PERSP } = App;
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ?shot = modo captura (dossier): sin fundido ni animaciones, todo en su estado final
+  const shot = new URLSearchParams(location.search).has("shot");
+  if (shot) document.documentElement.classList.add("is-shot");
+  const reduceMotion = shot || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rad = (d) => (d * Math.PI) / 180;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -323,10 +326,10 @@ function main() {
     sun.position.set(center.x + Math.sin(az) * Math.cos(el) * 60, center.y + Math.cos(az) * Math.cos(el) * 60, Math.sin(el) * 60);
     sun.color.copy(cWarm).lerp(cNoon, k);
     sun.intensity = night ? 0 : 4.2 * clamp(s.el / 6, 0, 1);
-    hemi.intensity = 0.15 + 0.4 * dusk; // relleno bajo: las sombras tienen que leerse
+    hemi.intensity = 0.12 + 0.33 * dusk; // relleno bajo: las sombras tienen que leerse
     hemi.color.setHex(night ? 0x34405e : 0xcfe0ea);
     hemi.groundColor.setHex(night ? 0x1d1e26 : 0xb3a586);
-    scene.environmentIntensity = 0.06 + 0.22 * dusk;
+    scene.environmentIntensity = 0.05 + 0.18 * dusk;
     // Noche: ventanas y suelos interiores encendidos
     M.glass.emissive.setHex(night ? 0xffc27a : 0x000000);
     M.glass.emissiveIntensity = night ? 1.4 : 0;
@@ -401,14 +404,21 @@ function main() {
     mW.fromArray(new DOMMatrix(tf).toFloat64Array());
     mT.makeTranslation(world.offsetLeft - ox, world.offsetTop - oy, -D);
     // Vista: espejo de y (CSS crece hacia abajo) · traslación al ojo · matriz CSS · metros→px
-    camera.matrixWorldInverse.copy(mF).multiply(mT).multiply(mW).multiply(mS);
-    camera.matrixWorld.copy(camera.matrixWorldInverse).invert();
-    const n = 50, f = 9000;
+    const V = new THREE.Matrix4().copy(mF).multiply(mT).multiply(mW).multiply(mS);
+    // La vista lleva una escala uniforme k (px por metro en pantalla). Three.js da por hecho
+    // una vista rígida (sin escala): con ella las sombras no se aplicaban (ver E-011).
+    // Se separa: vista rígida en metros y la escala k pasa a la proyección.
+    const k = Math.hypot(V.elements[0], V.elements[1], V.elements[2]);
+    const e = V.elements;
+    for (const i of [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14]) e[i] /= k;
+    camera.matrixWorldInverse.copy(V);
+    camera.matrixWorld.copy(V).invert();
+    const n = 50, f = 9000; // en px de cámara
     camera.projectionMatrix.set(
       2 * D / W, 0, 1 - 2 * ox / W, 0,
       0, 2 * D / Hh, 2 * oy / Hh - 1, 0,
       0, 0, -(f + n) / (f - n), -2 * f * n / (f - n),
-      0, 0, -1, 0);
+      0, 0, -1, 0).multiply(new THREE.Matrix4().makeScale(k, k, k));
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     return true;
   }

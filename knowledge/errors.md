@@ -66,3 +66,4 @@ Formato: síntoma · causa · solución · verificado (sí/no).
 - **Cómo se encontró:** por descarte. Una escena mínima con la misma luz sí tenía sombras; un material blanco liso en el terreno las hizo visibles.
 - **Solución:** `updateProjectionMatrix()`, relleno más bajo (hemisférica 0,15–0,55), sol a 4,2 y terreno aclarado (color lineal > 1).
 - **Verificado:** sí (2026-12-06), con capturas a varias horas.
+- **Nota:** parte de las "pruebas negativas" eran capturas viejas: la pestaña de la vista previa estaba en segundo plano y no dibujaba. El cambio a vista rígida + escala en la proyección se hizo entonces; no está probado que hiciera falta y se mantiene porque es más limpio.

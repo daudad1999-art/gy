@@ -14,7 +14,9 @@
 
   const H = window.HOUSE;
   const U = 20; // píxeles por metro dentro de la maqueta
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ?shot = modo captura para el dossier (sin intro ni transiciones)
+  if (new URLSearchParams(location.search).has("shot")) document.documentElement.classList.add("is-shot");
+  const reduceMotion = document.documentElement.classList.contains("is-shot") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -1018,6 +1020,14 @@
     setWebGL: (on) => { webgl = on; if (!on) applySun(); },
   };
   $$(".block, .story__head").forEach((el) => el.classList.add("reveal"));
+  // Enlace directo a un momento: ?view=exterior&hour=18.5&date=06-21&rot=20 (p. ej. para enviárselo a un cliente)
+  const q = new URLSearchParams(location.search);
+  const deep = ["view", "hour", "date", "rot"].some((k) => q.has(k));
+  if (q.has("date")) setDate(`${YEAR}-${q.get("date")}`);
+  if (q.has("hour")) state.hour = clamp(Number(q.get("hour")) || state.hour, 6, 23);
+  if (["maqueta", "despiece", "exterior", "planta"].includes(q.get("view"))) setView(q.get("view"));
+  if (q.has("rot")) { state.rot = Number(q.get("rot")) || state.rot; applyCamera(); }
+  if (deep) applySun();
   renderStory(); // también llama a observeReveal()
-  intro();
+  if (!deep) intro(); // con enlace directo se va al momento pedido, sin intro
 })();
