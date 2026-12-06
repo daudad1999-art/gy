@@ -1,8 +1,13 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.9)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.10)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.10 — materiales reales**
+- **Suelo de parquet real.** Es una fotografía de tablas largas de roble (Poly Haven, CC0) que avanza con el paseo, en lugar del parquet dibujado con SVG.
+- **Paredes y techo de estuco.** Una textura real de estuco, multiplicada sobre el color de la pared, da relieve y poros al yeso.
+- **Peso:** dos imágenes de 1K, unos 250 KB en total. Solo se cargan al entrar en el pasillo.
 
 **Novedades de la v0.9 — sala en penumbra**
 - **Toda la sala es como el final.** El pasillo está en penumbra desde la primera obra, con un tono más oscuro y cálido (sombra pardo-rojiza). Sobre cada obra cae un foco estrecho y bajo ella hay un charco de luz en el suelo: claroscuro, la obra es lo único que brilla. La ventana muestra un crepúsculo que se hace noche a lo largo del paseo.
@@ -127,6 +132,7 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - [x] v0.7 · Probado a 1280 y 375 px: techo, bañado de pared y cartelas visibles; contemplación con acercamiento (la obra pasa de z −220 a −130); cámara con inercia (un salto de 400 px se completa en ~1 s); visor, paseo on/off y caminar con el teclado siguen funcionando; contraste de la cartela ≥ 4,8:1; sin desbordamiento a 375 px; sin errores en la consola. **Pendiente de verificar:** fluidez real a 60 fps en el HP OMEN y en un móvil.
 - [x] v0.8 · Probado a 1280 y 375 px: mirar alrededor (yaw 9,2°, el punto de fuga se desplaza −146 px, coherente con las paredes); atravesar el cuadro (el Seurat cubre la pantalla, z = 469 px; Esc vuelve a la sala y no reinicia solo); noche a las 19:15 (velo gradual desde las 18:40, focos en las paredes); visor y paseo siguen funcionando; sin desbordamiento; sin errores en la consola con el sonido activado. **Pendiente de verificar de oído:** sonido en el espacio, clics y zumbido (no se pueden escuchar aquí). **Pendiente:** fluidez real en el HP OMEN y en un móvil.
 - [x] v0.9 · Penumbra desde el inicio probada a 1280 y 375 px: focos en las paredes, charcos en el suelo, sin desbordamiento y sin errores. Las cartelas mantienen su fondo claro, así que el contraste AA no cambia.
+- [x] v0.10 · Texturas reales probadas a 1280 y 375 px: cargan solo en el pasillo (119 KB + 129 KB), sin desbordamiento y sin errores. **Pendiente:** fluidez real en el HP OMEN y en un móvil (ahora los planos repintan una imagen al avanzar).
 - [ ] Pendiente: fluidez real del pasillo en el equipo de referencia y en un móvil modesto (el panel de pruebas va a 1 fps, ver E-009). Escuchar los pasos y el eco.
 - [ ] Pendiente: probar en un móvil real la inclinación (Android sin permiso; iPhone pide permiso al entrar).
 - [ ] Mejora posible: en móvil los botones de abajo quedan como iconos (el nombre sigue disponible para lectores de pantalla); valorar si se entienden.
@@ -140,4 +146,5 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - Datos: API del Art Institute of Chicago, CC0. Sin su campo `description` (CC-BY): las notas son propias.
 - Tipografía: Fraunces © The Fraunces Project Authors, SIL Open Font License 1.1 (`fonts/OFL.txt`).
 - Sonido: sintetizado en el navegador por `ambience.js` (sin grabaciones).
+- Texturas del pasillo (`textures/`): `wood_floor` y `white_stucco_02` de Poly Haven (Dimitrios Savva), CC0 (polyhaven.com/license: uso comercial, sin atribución obligatoria). Copiadas de `003-habitat/demo/textures/` y recomprimidas a calidad 72 (unos 120 KB cada una). Licencia comprobada el 2026-12-06.
 - Código y textos: Creative Engineering Lab.

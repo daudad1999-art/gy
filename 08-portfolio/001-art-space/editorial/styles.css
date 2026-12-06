@@ -768,12 +768,10 @@ main:focus,
     var(--shade),
     radial-gradient(ellipse 9% 2600px at 50% 5200px, rgb(var(--sky-low, 255 196 128) / 0.42), transparent 72%),
     linear-gradient(to right, rgb(50 30 15 / 0.26), transparent 7% 93%, rgb(50 30 15 / 0.26)),
-    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='336' height='720'><g fill='rgb(90,55,25)'><rect x='0' width='48' height='720' fill-opacity='.07'/><rect x='96' width='48' height='720' fill-opacity='.11'/><rect x='192' width='48' height='720' fill-opacity='.03'/><rect x='240' width='48' height='720' fill-opacity='.09'/></g><rect x='48' width='48' height='720' fill='rgb(255,240,215)' fill-opacity='.06'/><rect x='288' width='48' height='720' fill='rgb(255,240,215)' fill-opacity='.04'/><g fill='rgb(60,38,20)' fill-opacity='.2'><rect x='0' y='0' width='48' height='2'/><rect x='48' y='260' width='48' height='2'/><rect x='96' y='520' width='48' height='2'/><rect x='144' y='130' width='48' height='2'/><rect x='192' y='390' width='48' height='2'/><rect x='240' y='650' width='48' height='2'/><rect x='288' y='210' width='48' height='2'/></g><g fill='rgb(70,45,25)' fill-opacity='.17'><rect x='46' width='2' height='720'/><rect x='94' width='2' height='720'/><rect x='142' width='2' height='720'/><rect x='190' width='2' height='720'/><rect x='238' width='2' height='720'/><rect x='286' width='2' height='720'/><rect x='334' width='2' height='720'/></g></svg>"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='960'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.004' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.12  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    linear-gradient(rgb(var(--light-rgb) / 0.2), rgb(var(--light-rgb) / 0.2)),
-    #c4a580;
-  background-size: auto, 100% 2000px, 100% 2000px, auto, auto, auto, 336px 720px, 240px 960px, auto, auto;
-  background-position: 0 0, 0 calc(700px - var(--cam, 0) * 1px), 0 calc(1700px - var(--cam, 0) * 1px), 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 calc(var(--cam, 0) * -1px), 0 0, 0 0;
+    url("textures/wood_floor.jpg"), /* Poly Haven, CC0: tablas largas a lo largo del pasillo */
+    #6b4a2e;
+  background-size: auto, 100% 2000px, 100% 2000px, auto, auto, auto, 600px 600px, auto;
+  background-position: 0 0, 0 calc(700px - var(--cam, 0) * 1px), 0 calc(1700px - var(--cam, 0) * 1px), 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0;
 }
 
 /*
@@ -789,9 +787,11 @@ main:focus,
     linear-gradient(to right, transparent calc(50% - 150px), rgb(var(--sky-low, 238 230 212) / 0.45) 50%, transparent calc(50% + 150px)),
     repeating-linear-gradient(to bottom, transparent 0 940px, rgb(60 45 30 / 0.1) 940px 1000px),
     linear-gradient(to right, rgb(50 35 20 / 0.2), transparent 9% 91%, rgb(50 35 20 / 0.2)),
-    linear-gradient(rgb(70 55 40 / 0.1), rgb(70 55 40 / 0.1)),
+    url("textures/white_stucco.jpg"), /* Poly Haven, CC0; se multiplica sobre el color */
     rgb(var(--wall-rgb));
-  background-position: 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 0, 0 0;
+  background-position: 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0, 0 calc(var(--cam, 0) * -1px), 0 0;
+  background-size: auto, auto, auto, auto, auto, 700px 700px, auto;
+  background-blend-mode: normal, normal, normal, normal, normal, multiply, normal;
 }
 
 /*
@@ -820,9 +820,10 @@ main:focus,
     linear-gradient(to top, rgb(60 45 30 / 0.35) 0 12px, rgb(50 35 20 / 0.14) 12px, transparent 90px),
     repeating-linear-gradient(to right, transparent 0 996px, rgb(40 25 10 / 0.1) 996px 1000px),
     linear-gradient(to right, rgb(60 40 20 / 0.16), rgb(60 40 20 / 0.03) 55%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.22 -0.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    url("textures/white_stucco.jpg"), /* Poly Haven, CC0; se multiplica sobre el color de la pared */
     rgb(var(--wall-rgb));
-  background-size: auto, 2000px 100%, auto, auto, auto, auto, auto, 300px 300px, auto;
+  background-size: auto, 2000px 100%, auto, auto, auto, auto, auto, 640px 640px, auto;
+  background-blend-mode: normal, normal, normal, normal, normal, normal, normal, multiply, normal;
   background-repeat: no-repeat, repeat-x, no-repeat, no-repeat, no-repeat, repeat, no-repeat, repeat, no-repeat;
   background-position: 0 0, calc(var(--wash-x) - var(--cam, 0) * 1px) 0, 0 0, 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0;
   -webkit-mask-image: linear-gradient(to right, #000 8%, transparent 90%);

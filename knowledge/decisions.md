@@ -220,7 +220,7 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Riesgo:** con muchas obras cercanas, varios HRTF a la vez. Se limita a las de menos de 1,6 tramos (2–3 a la vez).
 - **Estado:** vigente.
 
-## D-030 · 2026-12-07 · ART SPACE: toda la sala en penumbra ("como al final, más oscura y sensual")
+## D-031 · 2026-12-07 · ART SPACE: toda la sala en penumbra ("como al final, más oscura y sensual")
 - **Decisión del fundador:** quiere que toda la sala sea como el final del recorrido, un tono más oscura y sensual.
 - **Elección:** la noche de la v0.8 empieza a la hora de inicio, pero sin código nuevo: es configuración (`hours.night` = `hours.start`).
   - Sombra más profunda y cálida (alfa 0,66, pardo-rojiza).
@@ -228,6 +228,16 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
   - Cielo de crepúsculo.
 - **Se mantiene:** el reloj de 16:00 a 20:30 y el nombre "Luz de tarde". La ventana sigue contando el paso del tiempo, del crepúsculo a la noche.
 - **Pendiente de valorar con el fundador:** si el título y el texto de la portada ("cae la tarde") deben cambiar para ir con la nueva atmósfera.
+- **Estado:** vigente.
+
+## D-032 · 2026-12-07 · ART SPACE: texturas fotográficas CC0 en el pasillo
+- **Decisión del fundador:** el pasillo debe parecer más realista, con más textura en las paredes y el suelo.
+- **Elección:**
+  - Reutilizar dos texturas de Poly Haven que ya estaban en el repositorio (HABITAT, D-026, licencia CC0 comprobada): `wood_floor` y `white_stucco_02`.
+  - Recomprimirlas a calidad 72 con System.Drawing (sin instalar nada).
+- **No es una dependencia:** son recursos (assets). Sin código de terceros, D-011 sigue vigente.
+- **Límite de CSS:** no puede usar mapas normales ni de rugosidad. El relieve viene solo de la foto y de la luz pintada.
+  - Si hiciera falta más realismo (relieve que responda a la luz), el siguiente paso sería una capa WebGL como la de HABITAT.
 - **Estado:** vigente.
 
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
