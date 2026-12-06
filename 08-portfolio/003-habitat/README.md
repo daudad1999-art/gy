@@ -54,6 +54,7 @@ y abrir `http://localhost:5501/`.
   - luz: manchas de sol con la sombra de la carpintería (salón el 21 dic; cocina el 21 mar), relleno cálido, techo iluminado por rebote y luces de techo de noche;
   - medido con rayos hacia el sol sobre la geometría 3D: a las 9:30 del 21 dic, el 18 % del suelo del estudio recibe sol directo (coincide con la nota "El estudio, con luz de mañana");
   - un fotograma completo con sombras tarda 10 ms de mediana y 12 ms en el peor caso en este equipo (727×564 px), con unas 1.000 llamadas de dibujo. ⏳ Sin medir en un móvil real ni en tu GTX 1660; los fps en la vista previa no son fiables cuando la ventana no está delante.
+- ✅ Posprocesado dentro (D-030), comprobado el 2026-12-07: oclusión ambiental en rincones, encuentros de muro, techo y suelo y contacto de muebles; brillo solo en lo muy luminoso; entra en 0,6 s al llegar. Comparado con y sin (`?nopost`) en salón (día y noche) y dormitorio 2. Cadena completa: 6 ms de mediana y 9,4 ms en el peor caso a 765×551 px. No se activa en equipos modestos (móvil o ≤ 4 núcleos). ⏳ Sin medir los fps reales en pantalla, ni en tu GTX 1660 ni en móvil.
 - ⚠️ Límites: los aleros no proyectan sombra en el suelo exterior, la mancha de sol interior no se proyecta con exactitud y no hay sombras entre volúmenes sobre los huecos.
 - ⏳ Pendiente: NVDA, Lighthouse, Firefox y Safari, rendimiento en un móvil real y revisión PROOF.
 
@@ -67,7 +68,7 @@ y abrir `http://localhost:5501/`.
 3. En `index.html`, cambia los bloques `EDITAR` (nombre, precio, datos y ficha).
 
 ### Enlaces directos
-`?view=maqueta|despiece|exterior|planta|dentro`, `&hour=13.25`, `&date=12-21`, `&rot=-38`, `&room=salon` (con `dentro`, entra en esa estancia), `&look=180,-10` (rumbo e inclinación de la mirada en grados; 0 = norte). Para capturas: `&shot` (sin animaciones) y `&flyt=0.5` (congela la entrada en ese punto).
+`?view=maqueta|despiece|exterior|planta|dentro`, `&hour=13.25`, `&date=12-21`, `&rot=-38`, `&room=salon` (con `dentro`, entra en esa estancia), `&look=180,-10` (rumbo e inclinación de la mirada en grados; 0 = norte). Para capturas: `&shot` (sin animaciones), `&flyt=0.5` (congela la entrada en ese punto) y `&nopost` (dentro, sin posprocesado, para comparar). Con Edge headless, dejar `--virtual-time-budget` en 60000 para las estancias de arriba: si no, la captura sale antes de que carguen los módulos.
 
 ## Propuesta comercial (borrador)
 - **Para quién:** promotoras de obra nueva (venden sobre plano), inmobiliarias de lujo y estudios de arquitectura.
@@ -88,5 +89,6 @@ Vista previa: configuración `habitat-comercial` (puerto 5502). La captura se re
 | Recurso | Origen | Licencia | Comprobación |
 |---|---|---|---|
 | Three.js 0.187.0: `three.module.js`, `three.core.js`, `RoomEnvironment.js` | registry.npmjs.org/three (paquete oficial) | MIT (`vendor/three/LICENSE`) | sha1 `face29ee…2894` y sha512 iguales a los del registro (2026-12-06) |
+| Three.js 0.187.0 · `examples/jsm` (14 archivos en `vendor/three/addons/`): `postprocessing/` EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass, ShaderPass, MaskPass, Pass; `shaders/` CopyShader, GTAOShader, PoissonDenoiseShader, LuminosityHighPassShader, OutputShader; `math/` SimplexNoise | el mismo paquete del registro, descargado de nuevo | MIT (`vendor/three/LICENSE`) | sha1 `face29ee…2894` y sha512 iguales a los del registro; revisados: sin llamadas de red ni código dinámico (2026-12-07) |
 | Texturas 1K: `white_stucco_02`, `wood_floor`, `wood_floor_deck`, `rectangular_paving` (Dimitrios Savva) y `dry_ground_01` (Rob Tuytel) | polyhaven.com, api.polyhaven.com | CC0 (polyhaven.com/license: uso comercial, sin atribución obligatoria) | 2026-12-06 |
 | Fraunces | Google Fonts / Undercase Type | SIL OFL 1.1 | ART SPACE |

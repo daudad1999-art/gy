@@ -278,3 +278,16 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - Mobiliario de maqueta en `house.js` (`furniture`), cajas neutras por debajo de 1,1 m; también da escala a la maqueta.
 **Alternativas descartadas:** escaleras recorribles (la planta de Casa Albar no tiene hueco de escalera: se cambia de planta con el selector); puertas en los tabiques (cambiaría la maqueta CSS); posprocesado (oclusión ambiental, bloom), que necesita descargar módulos de Three.js: queda como siguiente paso, con permiso.
 **Coste:** unas 1.000 llamadas de dibujo dentro; 10 ms por fotograma en este equipo. Sin medir en móvil real.
+
+## D-030 · 2026-12-07 · HABITAT: posprocesado dentro de la casa (oclusión ambiental y brillo)
+**Contexto:** tras D-029 faltaba lo que más separa una escena 3D de un render: la sombra de contacto en rincones y encuentros. El fundador autoriza descargar los módulos ("Sí, descárgalos").
+**Decisión:**
+- 14 archivos de `examples/jsm` de Three.js 0.187.0 (el mismo paquete de D-026, MIT, sha1 y sha512 verificados de nuevo) en `demo/vendor/three/addons/`, con su estructura original para que funcionen sus importaciones relativas. ~100 KB, 21 KB con gzip. Revisados: sin red ni código dinámico.
+- Se cargan con `import()` la primera vez que se entra, en paralelo con el vuelo: la carga inicial de la página no cambia.
+- Solo dentro y al llegar: RenderPass (MSAA ×4, HalfFloat) → GTAOPass (radio 0,55 m) → UnrealBloomPass (umbral 2,2, fuerza 0,16) → OutputPass (ACES y sRGB). Fuera, render directo como antes (con transparencia sobre el cielo CSS).
+- Dentro el cielo pasa a dibujarse en el lienzo (textura con el mismo degradado), porque la cadena necesita un fondo opaco.
+- La cámara pasa a ser `PerspectiveCamera` (GTAO lo comprueba al crearse) y lleva `near`/`far`; su proyección se sigue escribiendo a mano.
+- El vidrio no cuenta para la oclusión (se oculta durante su pase de profundidad) y dentro baja al 6 % de opacidad.
+- Nunca en equipos modestos (móvil o ≤ 4 núcleos). `?nopost` lo desactiva para comparar.
+**Alternativas descartadas:** SSAO/SAO (más ruido y halos que GTAO); posprocesado también fuera (perdería la transparencia sobre el cielo CSS y no aporta en la maqueta); bloom con umbral bajo (velaba todo el exterior soleado).
+**Coste:** 6 ms de mediana por fotograma con toda la cadena a 765×551 px en este equipo. Sin medir en pantalla, en la GTX 1660 ni en móvil.

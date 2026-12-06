@@ -137,3 +137,8 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** la sala está en penumbra durante todo el paseo (`hours.night` = `hours.start`): sombra más profunda y cálida, focos estrechos sobre cada obra y charcos de luz en el suelo bajo cada una.
 - **feat:** cielo de la ventana en crepúsculo que se hace noche.
 - **docs:** D-030, README v0.9.
+
+## 2026-12-07 — HABITAT · posprocesado dentro de la casa (D-030)
+- **feat:** oclusión ambiental (GTAO) y brillo suave en la vista Dentro; entran en 0,6 s al llegar; cielo dibujado en el lienzo dentro; vidrio al 6 %; `?nopost` para comparar.
+- **chore:** 14 módulos de `examples/jsm` de Three.js 0.187.0 (MIT, hashes verificados) en `vendor/three/addons/`, cargados solo al entrar.
+- **docs:** D-030, README (recursos de terceros y pruebas) y una lección.

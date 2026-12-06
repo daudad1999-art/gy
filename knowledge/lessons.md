@@ -157,3 +157,7 @@ Para saber si entra el sol en una estancia, mirar una captura engaña (encuadre,
 
 ## 2026-12-06 · 3D · Las texturas "blancas" no son blancas
 El estuco de Poly Haven tiene una reflectancia de ≈ 0,3; con sol directo no se nota, pero en un interior las paredes salen grises. Hay que llevar el color a la reflectancia real del material (≈ 0,8 un enlucido blanco), como ya se hizo con la tierra.
+
+## 2026-12-07 · 3D · Con posprocesado, lo transparente se mezcla en HDR
+Al pintar en un búfer intermedio (HalfFloat), el vidrio se mezcla antes de comprimir el rango: un vidrio al 12 % iluminado por el sol aportaba tanto brillo que velaba de gris todo el exterior. Pintando directo al lienzo se comprimía antes y no se notaba. Se encontró midiendo el color medio por zonas con y sin cada pase (el velo seguía con todos los pases apagados): no era el bloom, como parecía. Solución: menos opacidad dentro.
+**Aplicar:** al añadir posprocesado, comparar con números (color medio por zonas) y no solo a ojo, y revisar los materiales transparentes.

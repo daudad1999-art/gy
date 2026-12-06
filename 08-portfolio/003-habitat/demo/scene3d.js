@@ -1,5 +1,5 @@
 /*
-  HABITAT · capa WebGL (Three.js r187, MIT) — D-026, D-029
+  HABITAT · capa WebGL (Three.js r187, MIT) — D-026, D-029, D-030
 
   La maqueta CSS (app.js) sigue siendo la fuente de verdad: cámara, vistas, recorrido,
   rótulos, clics y accesibilidad. Esta capa dibuja ENCIMA la misma casa con materiales
@@ -445,8 +445,9 @@ function main() {
     sun.intensity = night ? 0 : 4.2 * clamp(s.el / 6, 0, 1);
     hemi.color.setHex(night ? 0x34405e : 0xcfe0ea);
     hemi.groundColor.setHex(night ? 0x1d1e26 : 0xb3a586);
-    const sky = getComputedStyle(view).getPropertyValue("--sky-bottom").trim();
+    const cs = getComputedStyle(view), sky = cs.getPropertyValue("--sky-bottom").trim();
     if (sky) scene.fog.color.set(sky);
+    paintSky(cs.getPropertyValue("--sky-top").trim(), sky);
     applyMood(dusk);
     dirty = true;
   }
@@ -464,7 +465,9 @@ function main() {
     const glow = night && !ins;
     M.glass.emissive.setHex(glow ? 0xffc27a : 0x000000);
     M.glass.emissiveIntensity = glow ? 1.4 : 0;
-    M.glass.opacity = glow ? 0.85 : ins ? 0.12 : 0.26;
+    // Dentro, 6 %: con el posprocesado el vidrio se mezcla antes de comprimir el rango (HDR) y
+    // su brillo al sol velaba todo el exterior (medido: +12 en azul sobre la pérgola con 12 %)
+    M.glass.opacity = glow ? 0.85 : ins ? 0.06 : 0.26;
     for (const m of [M.oak, M.wet, M.service]) { m.emissive.setHex(glow ? 0x8a5a24 : 0x000000); m.emissiveIntensity = glow ? 0.5 : 0; }
     for (const l of lamps) l.intensity = night && ins && l.userData.on ? 9 : 0;
     bounce.intensity = ins ? (night ? 0.12 : 0.15 + 0.55 * dusk) : 0;
@@ -473,7 +476,21 @@ function main() {
     scene.fog.near = there ? 28 : 1e5;
     scene.fog.far = there ? 220 : 1e5 + 1;
     far.visible = there;
+    // Dentro el cielo se dibuja en el lienzo (opaco): el posprocesado necesita un fondo propio
+    scene.background = there ? skyTex : null;
     dirty = true;
+  }
+  // Cielo de dentro: el mismo degradado que la CSS, en una textura de 2×256
+  const skyCanvas = Object.assign(document.createElement("canvas"), { width: 2, height: 256 });
+  const skyTex = new THREE.CanvasTexture(skyCanvas);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  function paintSky(topC, bottomC) {
+    const c = skyCanvas.getContext("2d"), gr = c.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, topC || "#cfdde3");
+    gr.addColorStop(1, bottomC || "#f3ece0");
+    c.fillStyle = gr;
+    c.fillRect(0, 0, 2, 256);
+    skyTex.needsUpdate = true;
   }
   // El sol (y su caja de sombra) sigue a la casa entera o, dentro, al visitante: sombras más nítidas
   function placeSun() {
@@ -542,7 +559,9 @@ function main() {
   /* 6. Cámara ---------------------------------------------------------- */
   // Una "pose" = posición + orientación (metros) + proyección (focal y centro óptico).
   // Fuera, la pose sale de la CSS; dentro, del visitante; al entrar o salir se interpola.
-  const camera = new THREE.Camera();
+  // PerspectiveCamera (no Camera a secas) porque la oclusión ambiental lo comprueba al crearse;
+  // la proyección se escribe a mano en applyPose y nunca se llama a updateProjectionMatrix
+  const camera = new THREE.PerspectiveCamera();
   camera.matrixAutoUpdate = false;
   camera.matrixWorldAutoUpdate = false;
   const newPose = () => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fx: 1, fy: 1, cx: 0, cy: 0, near: 1, far: 300 });
@@ -556,7 +575,7 @@ function main() {
   function resize() {
     W = view.clientWidth; Hh = view.clientHeight;
     const pr = renderer.getPixelRatio();
-    if (canvas.width !== Math.round(W * pr) || canvas.height !== Math.round(Hh * pr)) { renderer.setSize(W, Hh, false); return true; }
+    if (canvas.width !== Math.round(W * pr) || canvas.height !== Math.round(Hh * pr)) { renderer.setSize(W, Hh, false); sizePost(); return true; }
     return false;
   }
   // La proyección CSS, reproducida: vista = espejo de y · traslado al ojo · matriz de .world · metros→px
@@ -582,6 +601,7 @@ function main() {
     camera.matrixWorld.compose(p.pos, p.quat, ONE);
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     const n = p.near, f = p.far;
+    camera.near = n; camera.far = f; // los lee la oclusión ambiental para reconstruir la profundidad
     camera.projectionMatrix.set(
       p.fx, 0, p.cx, 0,
       0, p.fy, p.cy, 0,
@@ -724,6 +744,8 @@ function main() {
     fly = { t0: performance.now(), dur: reduceMotion ? 0 : 1900, to: "inside" };
     view.classList.add("is-inside");
     hud.hidden = false;
+    aoFade = 0;
+    loadPost(); // en paralelo con el vuelo
     afterMove();
   }
   function exit() {
@@ -874,7 +896,57 @@ function main() {
     dirty = true;
   });
 
-  /* 8. Bucle: solo se dibuja cuando algo cambia ------------------------ */
+  /* 8. Posprocesado dentro de la casa (D-030) -------------------------- */
+  // Oclusión ambiental (GTAO): oscurece rincones, encuentros de muro y suelo y el contacto
+  // de los muebles, lo que más separa una escena 3D de un render. Brillo suave (bloom) en
+  // ventanas y manchas de sol. Solo dentro, al llegar, y nunca en equipos modestos.
+  // Los módulos (Three.js, MIT) se cargan la primera vez que se entra, durante el vuelo.
+  let post = null, postLoading = false, aoFade = 0;
+  const BLOOM = 0.16;
+  async function loadPost() {
+    if (post || postLoading || low || new URLSearchParams(location.search).has("nopost")) return; // ?nopost: sin él, para comparar
+    postLoading = true;
+    try {
+      const base = "./vendor/three/addons/postprocessing/";
+      const [{ EffectComposer }, { RenderPass }, { GTAOPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all(
+        ["EffectComposer", "RenderPass", "GTAOPass", "UnrealBloomPass", "OutputPass"].map((n) => import(`${base}${n}.js`)));
+      const pr = renderer.getPixelRatio();
+      // Destino con MSAA ×4: el lienzo ya no hace el antialiasing cuando se pinta en un búfer intermedio
+      const rt = new THREE.WebGLRenderTarget(W * pr, Hh * pr, { type: THREE.HalfFloatType, samples: 4 });
+      const composer = new EffectComposer(renderer, rt);
+      composer.addPass(new RenderPass(scene, camera));
+      const ao = new GTAOPass(scene, camera, W * pr, Hh * pr);
+      ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.6, thickness: 1.2, scale: 1.15, samples: 16 });
+      ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+      // El vidrio no debe contar como pared al calcular la oclusión (ni el cielo, que es fondo)
+      const hideBase = ao._overrideVisibility.bind(ao);
+      ao._overrideVisibility = () => {
+        hideBase();
+        scene.traverse((o) => {
+          if (o.isMesh && o.visible && (Array.isArray(o.material) ? o.material[0] : o.material).transparent) { o.visible = false; ao._visibilityCache.push(o); }
+        });
+      };
+      // Umbral alto: brilla solo lo muy luminoso (manchas de sol, reflejos); con 0,9 el exterior
+      // soleado entero se velaba y la pérgola perdía su color
+      const bloom = new UnrealBloomPass(new THREE.Vector2(W, Hh), BLOOM, 0.4, 2.2);
+      composer.addPass(ao);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass()); // tono (ACES) y sRGB, como el render directo
+      post = { composer, ao, bloom };
+      sizePost();
+      App.gl.post = post;
+      dirty = true;
+    } catch (e) {
+      console.warn("[HABITAT] Sin posprocesado: se sigue sin él.", e);
+    }
+  }
+  function sizePost() {
+    if (!post) return;
+    post.composer.setPixelRatio(renderer.getPixelRatio());
+    post.composer.setSize(W, Hh);
+  }
+
+  /* 9. Bucle: solo se dibuja cuando algo cambia ------------------------ */
   // Para inspeccionar desde la consola (y para las pruebas: mover a "me" y llamar a redraw)
   App.gl = { scene, renderer, camera, sun, M, me, get mode() { return mode; }, redraw: () => { collide(); afterMove(); } };
   applySun();
@@ -893,10 +965,14 @@ function main() {
       camMoved = true;
     } else copyPose(pose, mode === "inside" ? insPose : cssPose);
     const moving = syncView(dt);
+    // Al llegar, la oclusión entra en 0,6 s (sin salto de imagen)
+    const usePost = post && mode === "inside" && !fly;
+    if (usePost && aoFade < 1) { aoFade = reduceMotion ? 1 : Math.min(1, aoFade + dt / 0.6); post.ao.blendIntensity = aoFade; post.bloom.strength = BLOOM * aoFade; camMoved = true; }
     if (camMoved || moving || dirty) {
       if (mode === "inside") compass.style.transform = `rotate(${(-me.yaw * 180) / Math.PI}deg)`;
       applyPose(pose);
-      renderer.render(scene, camera);
+      if (usePost) post.composer.render(dt);
+      else renderer.render(scene, camera);
       dirty = false;
     }
     requestAnimationFrame(frame);
