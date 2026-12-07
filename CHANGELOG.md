@@ -148,6 +148,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **chore:** texturas copiadas de HABITAT y recomprimidas (≈250 KB en total, carga solo en el pasillo).
 - **docs:** D-032, créditos en el README.
 
+## 2026-12-07 — ART SPACE · "Luz de tarde" v0.15 (vaho)
+- **feat:** en el pasillo, la cartela es un vaho cálido bajo la obra; al detenerte sube y la nota se condensa palabra a palabra; al irte se evapora.
+- **docs:** D-037, README, STATE.
+
 ## 2026-12-07 — ART SPACE · "Luz de tarde" v0.14 (catálogo online)
 - **feat:** catálogo oscuro y cálido: rótulo grande, frase escalonada, píldoras, rejilla de dos columnas desfasadas, etiquetas de tamaño y capítulo, barra fija con "Entrar a la sala"; enlace "o ver el catálogo" en la entrada.
 - **docs:** D-036, README, STATE.

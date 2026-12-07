@@ -126,7 +126,16 @@
 
     // Nota de sala visible solo al detenerse ante la obra en el paseo.
     // aria-hidden: el lector de pantalla ya la tiene en el visor.
-    const note = el("p", "work__note", work.note);
+    // v0.15: en el pasillo el texto se condensa en el vaho palabra a palabra (--w = orden)
+    const note = el("p", "work__note");
+    const noteText = el("span", "work__note-text");
+    work.note.split(" ").forEach((word, w) => {
+      if (w) noteText.append(" ");
+      const span = el("span", "word", word);
+      span.style.setProperty("--w", w);
+      noteText.append(span);
+    });
+    note.append(noteText);
     note.setAttribute("aria-hidden", "true");
     caption.append(note);
 

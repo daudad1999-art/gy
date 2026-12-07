@@ -273,6 +273,12 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Sin dependencias nuevas.**
 - **Estado:** vigente.
 
+## D-037 · 2026-12-07 · ART SPACE: la cartela del pasillo se convierte en vaho
+- **Decisión del fundador:** hacer distinta la ficha de las obras en el paseo ("un vapor o algo apareciendo abajo"). Eligió el vaho que se condensa; descartó por ahora el texto proyectado en el suelo, la paleta del autor y los años grabados en la piedra (quedan como ideas).
+- **Elección:** pseudo-elemento desenfocado bajo el texto (degradados oscuros + volutas claras), que sube con `transform` y respira con `translate`/`scale`; la nota partida en palabras (`--w`) con `transition-delay` escalonado; la nota se pliega con `grid-template-rows: 0fr → 1fr`.
+- **Coste:** un `filter: blur` por cartela visible y desenfoque por palabra solo durante la transición.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

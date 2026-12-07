@@ -1628,3 +1628,86 @@ html:not(.is-walking) .controls [data-walk] { display: none; }
   html:not(.is-walking) .catalog-bar__link { display: none; }
   html:not(.is-walking) .catalog-bar__mark { font-size: var(--step-0); }
 }
+
+/*
+  11. Vaho (v0.15, decisión del fundador: la ficha de la obra, "diferente").
+  En el pasillo la cartela ya no es una tarjeta: bajo cada obra flota un vaho
+  cálido y oscuro (::before, desenfocado) y el texto crema se lee sobre él.
+  - Lejos: el vaho es bajo, pegado a la parte de abajo (scaleY .55).
+  - Al detenerte: sube del suelo y respira (vapor-drift); la nota se
+    condensa palabra a palabra, de borrosa a nítida (--w · 40 ms).
+  - Al irte: la nota se evapora hacia arriba y el vaho vuelve a bajar.
+  Contraste: el centro del vaho es casi opaco (≈ rgb 28 18 12 / .85) sobre
+  una sala ya en penumbra: crema sobre él ≈ 12:1 (estimado).
+*/
+.is-walking.is-corridor .gallery .work .work__caption,
+.is-contemplating.is-corridor .gallery .work.is-focus .work__caption {
+  isolation: isolate;
+  padding: 1.1rem 1.5rem 1.7rem;
+  text-align: center;
+  color: #f3e6c8;
+  background: none;
+  box-shadow: none;
+}
+.is-corridor .work__caption .work__number,
+.is-corridor .work__caption .work__meta { color: #c9b896; }
+.is-walking.is-corridor .work .work__cta { justify-content: center; color: #e3a46c; }
+.is-corridor .work__caption::before {
+  content: "";
+  position: absolute;
+  inset: -18% -14% -40%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    /* volutas claras: la luz de la lámpara atrapada en el vapor */
+    radial-gradient(ellipse 60% 24% at 50% 10%, rgb(255 214 168 / 0.16), transparent 72%),
+    radial-gradient(ellipse 26% 20% at 14% 34%, rgb(255 226 190 / 0.13), transparent 70%),
+    radial-gradient(ellipse 24% 18% at 86% 70%, rgb(255 226 190 / 0.11), transparent 70%),
+    radial-gradient(ellipse 34% 14% at 60% 96%, rgb(255 220 180 / 0.09), transparent 70%),
+    radial-gradient(ellipse 44% 40% at 28% 58%, rgb(44 28 19 / 0.8), transparent 72%),
+    radial-gradient(ellipse 42% 38% at 72% 50%, rgb(48 31 21 / 0.75), transparent 72%),
+    radial-gradient(ellipse 66% 52% at 50% 46%, rgb(28 18 12 / 0.85), transparent 76%);
+  filter: blur(14px);
+  transform-origin: 50% 100%;
+  transform: translateY(14%) scaleY(0.55);
+  opacity: 0.85;
+}
+.is-corridor .work.is-focus .work__caption::before { transform: none; opacity: 1; }
+.is-immersed .work.is-focus .work__caption::before { opacity: 0; }
+
+/* La nota: ocupa sitio solo al detenerte (filas 0fr → 1fr) */
+.is-walking.is-corridor .work .work__note,
+.is-walking.is-corridor .work.is-focus .work__note {
+  display: grid;
+  grid-template-rows: 0fr;
+  max-width: 36ch;
+  margin: 0 auto;
+  animation: none;
+}
+.is-walking.is-corridor .work.is-focus .work__note { grid-template-rows: 1fr; margin-top: 0.8rem; }
+.work__note-text { min-height: 0; overflow: hidden; }
+.is-corridor .work:not(.is-focus) .work__note-text { opacity: 0; filter: blur(6px); translate: 0 -0.9em; }
+.is-corridor .work__note .word { display: inline-block; }
+.is-corridor .work:not(.is-focus) .work__note .word { opacity: 0; filter: blur(5px); translate: 0 0.6em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-corridor .work__caption::before {
+    transition: transform 1.8s var(--ease-out), opacity 1.6s var(--ease-light);
+  }
+  .is-corridor .work.is-focus .work__caption::before { animation: vapor-drift 7s ease-in-out 1.8s infinite alternate; }
+  @keyframes vapor-drift {
+    from { translate: -2% 0; scale: 1 1; }
+    to { translate: 2% -3%; scale: 1.04 1.06; }
+  }
+  .is-walking.is-corridor .work .work__note { transition: grid-template-rows 0.7s var(--ease-light) 0.45s, margin 0.7s var(--ease-light) 0.45s; }
+  .is-walking.is-corridor .work.is-focus .work__note { transition-delay: 0s; }
+  /* Evaporarse: la nota entera sube y se desenfoca */
+  .work__note-text { transition: opacity 0.6s var(--ease-light), filter 0.6s var(--ease-light), translate 0.6s var(--ease-light); }
+  /* Las palabras vuelven a su sitio sin verse, cuando la nota ya se ha ido */
+  .is-corridor .work__note .word { transition: opacity 0s 0.8s, filter 0s 0.8s, translate 0s 0.8s; }
+  /* Condensarse: de borrosa a nítida, una palabra tras otra */
+  .is-corridor .work.is-focus .work__note .word {
+    transition: opacity 1.1s var(--ease-out), filter 1.1s var(--ease-out), translate 1.1s var(--ease-out);
+    transition-delay: calc(0.5s + var(--w, 0) * 40ms);
+  }
+}
