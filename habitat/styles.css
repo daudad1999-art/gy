@@ -572,3 +572,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .inside-hud__room { margin: 0; font: 400 1.05rem/1.2 var(--serif); color: var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); padding: .35rem .6rem; }
 .inside-hud__room:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .gl-veil { transition: none; } }
+
+/* Recorrido guiado de Dentro (D-038): rótulo de parada y barra de avance */
+.tour { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; pointer-events: none; }
+.tour[hidden] { display: none; }
+.tour__cap { margin: 0; max-width: 26rem; display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; align-items: baseline;
+  background: color-mix(in srgb, var(--paper) 90%, transparent); color: var(--ink); padding: .7rem .9rem .8rem;
+  opacity: 0; transform: translateY(.4rem); transition: opacity .45s ease, transform .45s ease; }
+.tour__cap.is-on { opacity: 1; transform: none; }
+.tour__n { font: 500 var(--step--1)/1 var(--sans); color: var(--accent); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.tour__title { font: 400 var(--step-1)/1.15 var(--serif); }
+.tour__text { grid-column: 2; margin-top: .3rem; font: 400 var(--step--1)/1.4 var(--sans); color: var(--muted); }
+.tour__nav { display: flex; align-items: center; gap: .6rem; width: 100%; max-width: 26rem; }
+.tour__btn { pointer-events: auto; width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: 500 1rem/1 var(--sans); cursor: pointer; }
+.tour__btn:hover { background: var(--ink); color: var(--paper); }
+.tour__bar { flex: 1; height: 2px; background: color-mix(in srgb, var(--paper) 70%, transparent); overflow: hidden; }
+.tour__bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.tour__cue { flex: none; white-space: nowrap; font: 500 var(--step--1)/1 var(--sans); background: var(--ink); color: var(--paper); padding: .45rem .7rem; border-radius: 999px; transition: opacity .4s ease; }
+.tour.is-used .tour__cue { opacity: 0; }
+.tour__cue-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .tour__cue-mouse { display: none; } .tour__cue-touch { display: inline; } }
+@media (prefers-reduced-motion: reduce) { .tour__cap, .tour__cue { transition: none; transform: none; } }

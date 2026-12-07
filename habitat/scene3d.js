@@ -1,5 +1,5 @@
 /*
-  HABITAT · capa WebGL (Three.js r187, MIT) — D-026, D-029, D-030
+  HABITAT · capa WebGL (Three.js r187, MIT) — D-026, D-029, D-030, D-038
 
   La maqueta CSS (app.js) sigue siendo la fuente de verdad: cámara, vistas, recorrido,
   rótulos, clics y accesibilidad. Esta capa dibuja ENCIMA la misma casa con materiales
@@ -14,6 +14,9 @@
   maqueta hasta la altura de los ojos (1,6 m) y los muros suben alrededor. Se mira
   arrastrando, se anda con flechas/WASD (con colisión contra los muros) y tocando el
   suelo se va a ese punto. La hora, la fecha y la planta siguen en los mismos controles.
+
+  Recorrido guiado (D-038): la rueda del ratón lleva la cámara por una ruta de house.js
+  (tour) que pasa por todas las plantas; arrastrar mira alrededor sin salirse de ella.
 
   Ejes: plano (x este, y sur) → Three.js (x este, y norte, z arriba), en metros.
   Si no hay WebGL (o con ?css en la URL) no se carga nada y se queda la maqueta CSS.
@@ -692,9 +695,11 @@ function main() {
     veilTimer = setTimeout(() => { fn(); afterMove(); veil.classList.remove("is-on"); }, 260);
   }
   function goToRoom(r, fi) {
+    detach();
     teleport(() => { const v = viewpoint(r, fi); Object.assign(me, { x: v.x, y: v.y, yaw: v.yaw, pitch: rad(-4), floor: fi, glide: null }); collide(); });
   }
   function walkTo(x, y) {
+    detach();
     if (clearPath(me.x, me.y, x, y)) {
       const dist = Math.hypot(x - me.x, y - me.y);
       me.glide = { x0: me.x, y0: me.y, x, y, t0: performance.now(), dur: reduceMotion ? 1 : clamp(dist / 2.2, 0.35, 1.6) * 1000 };
@@ -703,9 +708,10 @@ function main() {
   let lastRoomId = null;
   function afterMove() {
     const r = roomAt(me.floor, me.x, me.y);
-    if (r && r.id !== lastRoomId) {
-      lastRoomId = r.id;
-      hudRoom.textContent = `${r.name} · ${H.floors[me.floor].name}`;
+    const id = r ? r.id : `out${me.floor}`; // fuera de las estancias: porche, jardín
+    if (id !== lastRoomId) {
+      lastRoomId = id;
+      hudRoom.textContent = r ? `${r.name} · ${H.floors[me.floor].name}` : `Exterior · ${H.floors[me.floor].name}`;
     }
     placeLamps();
     placeSun();
@@ -727,23 +733,39 @@ function main() {
     const sel = s.selected && App.roomById[s.selected];
     const fi = sel && !sel.outdoor ? sel.floor : s.floor;
     const r = sel && !sel.outdoor ? sel : mainRoom(fi);
-    const v = viewpoint(r, fi);
-    Object.assign(me, { x: v.x, y: v.y, yaw: v.yaw, pitch: rad(-4), floor: fi, glide: null });
+    const q = new URLSearchParams(location.search);
     // Enlace directo a una mirada concreta: ?look=rumbo,inclinación en grados (0 = norte, 90 = este)
-    const look = new URLSearchParams(location.search).get("look");
+    const look = q.get("look");
+    // Sin estancia elegida se entra en el recorrido guiado (donde se dejó; ?stop=3 = tercera parada)
+    if (TR && !(sel && !sel.outdoor) && !(look && !entered)) {
+      const n = Number(q.get("stop"));
+      if (!entered && n >= 1 && n <= TR.stops.length) tour.target = TR.stops[n - 1].u;
+      tour.u = tour.target;
+      tour.on = true; tour.blend = null; tour.stop = -1;
+      tour.off.yaw = tour.off.pitch = 0;
+      const p = tourAt(tour.u);
+      Object.assign(me, { x: p.x, y: p.y, yaw: p.yaw, pitch: p.pitch, floor: p.floor, glide: null });
+    } else {
+      tour.on = false;
+      const v = viewpoint(r, fi);
+      Object.assign(me, { x: v.x, y: v.y, yaw: v.yaw, pitch: rad(-4), floor: fi, glide: null });
+    }
     if (look && !entered) {
       const [yd, pd] = look.split(",").map(Number);
       if (Number.isFinite(yd)) me.yaw = rad(yd);
       if (Number.isFinite(pd)) me.pitch = rad(clamp(pd, -65, 60));
     }
     entered = true;
-    collide();
+    if (!tour.on) collide();
     copyPose(fromPose, pose);
     mode = "inside";
+    // La planta del recorrido manda (después de fijar el modo: setFloor avisa a onChange)
+    if (me.floor !== App.state.floor) App.setFloor(me.floor);
     lastRoomId = null;
     fly = { t0: performance.now(), dur: reduceMotion ? 0 : 1900, to: "inside" };
     view.classList.add("is-inside");
     hud.hidden = false;
+    setInsideA11y(true);
     aoFade = 0;
     loadPost(); // en paralelo con el vuelo
     afterMove();
@@ -755,6 +777,8 @@ function main() {
     fly = { t0: performance.now(), dur: reduceMotion ? 0 : 1400, to: "css" };
     view.classList.remove("is-inside");
     hud.hidden = true;
+    detach(); // el punto de la pista se conserva: al volver a entrar se sigue desde ahí
+    setInsideA11y(false);
     held.clear();
     applySun(); // recoloca el sol y devuelve el relleno y la noche "de fuera"
     compass.style.transform = `rotate(${App.state.rot}deg)`;
@@ -792,7 +816,9 @@ function main() {
   let lookDrag = null;
   view.addEventListener("pointerdown", (e) => {
     if (mode !== "inside" || e.button !== 0 || e.target.closest("button")) return;
-    lookDrag = { x: e.clientX, y: e.clientY, yaw: me.yaw, pitch: me.pitch, moved: 0 };
+    // En el recorrido, arrastrar gira la mirada sobre la de la pista (sin salirse de ella)
+    const base = tour.on ? tour.off : me;
+    lookDrag = { x: e.clientX, y: e.clientY, yaw: base.yaw, pitch: base.pitch, moved: 0 };
     view.setPointerCapture(e.pointerId);
   });
   view.addEventListener("pointermove", (e) => {
@@ -802,9 +828,14 @@ function main() {
     if (lookDrag.moved < 4) return;
     view.classList.add("is-dragging");
     const k = rad(70) / Math.max(400, Hh); // "agarrar" la escena: arrastrar a la derecha gira a la izquierda
-    me.yaw = lookDrag.yaw - dx * k;
-    me.pitch = clamp(lookDrag.pitch + dy * k, rad(-65), rad(60));
-    me.glide = null;
+    if (tour.on) {
+      tour.off.yaw = lookDrag.yaw - dx * k;
+      tour.off.pitch = clamp(lookDrag.pitch + dy * k, rad(-60), rad(60));
+    } else {
+      me.yaw = lookDrag.yaw - dx * k;
+      me.pitch = clamp(lookDrag.pitch + dy * k, rad(-65), rad(60));
+      me.glide = null;
+    }
     dirty = true;
   });
   const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector3();
@@ -835,9 +866,12 @@ function main() {
   view.addEventListener("keydown", (e) => {
     if (mode !== "inside") return;
     if (e.key === "Escape") { e.preventDefault(); App.setView("maqueta"); return; }
+    // AvPág / RePág: siguiente o anterior parada del recorrido
+    if ((e.key === "PageDown" || e.key === "PageUp") && TR) { e.preventDefault(); goStop(e.key === "PageDown" ? 1 : -1); return; }
     const k = KEYS[e.code];
     if (!k || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
+    detach(); // andar con el teclado suelta el recorrido (la rueda vuelve a él)
     held.add(k);
     // Un toque corto (bajar y subir en el mismo fotograma) también mueve: un paso o un giro
     if (!e.repeat) {
@@ -857,7 +891,207 @@ function main() {
   view.addEventListener("blur", () => held.clear());
   document.getElementById("inside-exit").addEventListener("click", () => App.setView("maqueta"));
 
+  /* 7b. Recorrido guiado con la rueda del ratón (D-038) ---------------- */
+  // house.js → tour: paradas y puntos de paso. Se convierte en una "pista" medida en metros
+  // virtuales: [parada (HOLD)] → [tramo (su longitud real)] → [parada] … Un cambio de planta
+  // es un tramo fijo (CUT) en el que la cámara funde a papel y reaparece arriba.
+  // La rueda mueve un objetivo sobre la pista y la cámara lo sigue con suavidad.
+  const HOLD = 1.6, CUT = 3, WHEEL = 0.015; // WHEEL: metros por píxel de rueda (una muesca ≈ 1,5 m)
+  const TR = (() => {
+    const P = (H.tour || []).map((p) => ({ ...p, stop: !!p.title }));
+    if (P.length < 2) return null;
+    P.forEach((p, i) => {
+      if (p.stop) { p.yaw = rad(p.look || 0); p.pit = rad(p.pitch ?? -4); return; }
+      // Punto de paso: mira hacia donde va el camino
+      const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
+      p.yaw = Math.atan2(b.x - a.x, -(b.y - a.y)); p.pit = rad(-3);
+    });
+    const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    const items = [], stops = [];
+    let u = 0;
+    P.forEach((p, i) => {
+      if (p.stop) { stops.push({ u: u + HOLD / 2, p, n: stops.length + 1 }); items.push({ kind: "hold", p, u0: u, len: HOLD }); u += HOLD; }
+      const q = P[i + 1];
+      if (!q) return;
+      if (q.floor !== p.floor) { items.push({ kind: "cut", p, q, u0: u, len: CUT }); u += CUT; return; }
+      // Curva de Catmull-Rom por los puntos de la misma planta, muestreada y medida
+      const a = P[i - 1] && P[i - 1].floor === p.floor ? P[i - 1] : p;
+      const d = P[i + 2] && P[i + 2].floor === q.floor ? P[i + 2] : q;
+      const pts = [];
+      let L = 0;
+      for (let k = 0; k <= 32; k++) {
+        const t = k / 32, x = cr(a.x, p.x, q.x, d.x, t), y = cr(a.y, p.y, q.y, d.y, t);
+        if (k) L += Math.hypot(x - pts[k - 1].x, y - pts[k - 1].y);
+        pts.push({ x, y, L });
+      }
+      items.push({ kind: "move", p, q, pts, u0: u, len: L });
+      u += L;
+    });
+    return { items, stops, total: u };
+  })();
+
+  const angLerp = (a, b, t) => {
+    let d = (b - a) % (2 * Math.PI);
+    if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+    return a + d * t;
+  };
+  const tp = { x: 0, y: 0, floor: 0, yaw: 0, pitch: 0, veil: 0 };
+  // Pose de la cámara en el punto u de la pista
+  function tourAt(u) {
+    u = clamp(u, 0, TR.total);
+    const it = TR.items.find((m) => u <= m.u0 + m.len) || TR.items[TR.items.length - 1];
+    const f = it.len ? clamp((u - it.u0) / it.len, 0, 1) : 1;
+    tp.veil = 0;
+    if (it.kind === "hold") {
+      const p = it.p;
+      Object.assign(tp, { x: p.x, y: p.y, floor: p.floor, yaw: p.yaw, pitch: p.pit });
+    } else if (it.kind === "cut") {
+      // Primera mitad: avanza un poco y se funde; segunda: aparece arriba algo atrás y llega
+      const p = f < 0.5 ? it.p : it.q;
+      const drift = f < 0.5 ? 0.8 * smooth(f * 2) : -0.8 * (1 - smooth((f - 0.5) * 2));
+      Object.assign(tp, { x: p.x + Math.sin(p.yaw) * drift, y: p.y - Math.cos(p.yaw) * drift, floor: p.floor, yaw: p.yaw, pitch: p.pit });
+      tp.veil = smooth(clamp((1 - Math.abs(2 * f - 1)) * 1.6, 0, 1));
+    } else {
+      const L = f * it.len, pts = it.pts;
+      let k = 1;
+      while (k < pts.length - 1 && pts[k].L < L) k++;
+      const a = pts[k - 1], b = pts[k], s = b.L > a.L ? clamp((L - a.L) / (b.L - a.L), 0, 1) : 0;
+      tp.x = lerp(a.x, b.x, s); tp.y = lerp(a.y, b.y, s); tp.floor = it.p.floor;
+      // La mirada pasa de la de una parada a la de la siguiente; a mitad de tramo mira por dónde va
+      const ahead = Math.atan2(b.x - a.x, -(b.y - a.y));
+      tp.yaw = angLerp(angLerp(it.p.yaw, it.q.yaw, smooth(f)), ahead, Math.pow(Math.sin(Math.PI * f), 2) * 0.65);
+      tp.pitch = lerp(it.p.pit, it.q.pit, smooth(f));
+    }
+    return tp;
+  }
+
+  const tour = { on: false, u: 0, target: 0, off: { yaw: 0, pitch: 0 }, blend: null, veil: false, stop: -1, used: false };
+  const tourEl = document.getElementById("tour");
+  const tourCap = document.getElementById("tour-cap"), tourN = document.getElementById("tour-n");
+  const tourTitle = document.getElementById("tour-title"), tourText = document.getElementById("tour-text");
+  const tourFill = document.getElementById("tour-fill");
+
+  // Punto de la pista más cercano al visitante (en su planta)
+  function nearestU() {
+    let best = 0, bd = Infinity;
+    for (const it of TR.items) {
+      if (it.p.floor !== me.floor || it.kind === "cut") continue;
+      if (it.kind === "hold") { const d = Math.hypot(it.p.x - me.x, it.p.y - me.y); if (d < bd) { bd = d; best = it.u0 + it.len / 2; } }
+      else for (const s of it.pts) { const d = Math.hypot(s.x - me.x, s.y - me.y); if (d < bd) { bd = d; best = it.u0 + s.L; } }
+    }
+    return best;
+  }
+  // Volver a la pista desde donde esté el visitante: deslizándose si no hay muro, si no con el velo
+  function attach() {
+    if (!TR || tour.on || fly) return;
+    me.glide = null; held.clear();
+    tour.u = tour.target = nearestU();
+    tour.off.yaw = tour.off.pitch = 0;
+    const p = tourAt(tour.u);
+    if (p.floor === me.floor && clearPath(me.x, me.y, p.x, p.y)) {
+      tour.blend = { x: me.x, y: me.y, yaw: me.yaw, pitch: me.pitch, t0: performance.now() };
+      tour.on = true;
+    } else teleport(() => { tour.on = true; tour.blend = null; });
+    dirty = true;
+  }
+  // Andar libre (teclas, tocar el suelo, elegir estancia) suelta la pista
+  function detach() {
+    if (!tour.on) return;
+    tour.on = false; tour.blend = null;
+    // La pista cruza ventanales: antes de andar libre, el visitante se separa del muro hacia su lado
+    collide();
+    clearTourVeil();
+    tourCap.classList.remove("is-on");
+  }
+  function clearTourVeil() {
+    if (!tour.veil) return;
+    tour.veil = false;
+    veil.style.opacity = ""; veil.style.transition = "";
+  }
+  function goStop(dir) {
+    if (!TR) return;
+    if (!tour.on) attach();
+    const cur = tour.target, us = TR.stops.map((s) => s.u);
+    const next = dir > 0 ? us.find((u) => u > cur + 0.05) : us.reverse().find((u) => u < cur - 0.05);
+    if (next === undefined) return;
+    tour.used = true;
+    tourEl.classList.add("is-used");
+    if (reduceMotion) teleport(() => { tour.u = tour.target = next; });
+    else tour.target = next;
+  }
+  // Movimiento reducido: la rueda salta de parada en parada (con el velo), sin desplazamiento
+  let wheelAcc = 0, wheelT = 0;
+  view.addEventListener("wheel", (e) => {
+    if (mode !== "inside" || fly || !TR || e.ctrlKey) return;
+    const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * Hh : e.deltaY;
+    if (!d) return;
+    // En los extremos del recorrido la rueda vuelve a desplazar la página
+    const ref = tour.on ? tour.target : -1;
+    if (ref >= 0 && ((d > 0 && ref >= TR.total - 1e-3) || (d < 0 && ref <= 1e-3))) return;
+    e.preventDefault();
+    if (!tour.on) { attach(); return; }
+    tour.used = true;
+    tourEl.classList.add("is-used");
+    if (reduceMotion) {
+      const now = performance.now();
+      if (now - wheelT > 400) wheelAcc = 0;
+      wheelT = now; wheelAcc += d;
+      if (Math.abs(wheelAcc) >= 80) { goStop(Math.sign(wheelAcc)); wheelAcc = 0; wheelT = now + 300; }
+      return;
+    }
+    tour.target = clamp(tour.target + d * WHEEL, 0, TR.total);
+  }, { passive: false });
+  document.getElementById("tour-prev").addEventListener("click", () => goStop(-1));
+  document.getElementById("tour-next").addEventListener("click", () => goStop(1));
+
+  // Dentro, la vista deja de ser una imagen: role="img" esconde sus botones a los lectores de pantalla
+  const viewA11y = ["role", "aria-roledescription", "aria-label"].map((a) => [a, view.getAttribute(a)]);
+  function setInsideA11y(on) {
+    tourEl.hidden = !on || !TR;
+    if (!on) { viewA11y.forEach(([a, v]) => (v === null ? view.removeAttribute(a) : view.setAttribute(a, v))); return; }
+    view.setAttribute("role", "region");
+    view.setAttribute("aria-roledescription", "vista dentro de la casa");
+    view.setAttribute("aria-label", `Dentro de ${H.name}. Rueda del ratón, AvPág y RePág o los botones de parada para recorrer la casa; arrastrar para mirar; flechas o WASD para andar; Esc para salir.`);
+  }
+
+  function stepTour(dt, now) {
+    const d = tour.target - tour.u;
+    const scrolling = Math.abs(d) > 1e-3;
+    tour.u = scrolling && !reduceMotion ? tour.u + d * (1 - Math.exp(-dt * 3.2)) : tour.target;
+    // Lo que se ha girado arrastrando se recoge al seguir avanzando
+    if (scrolling) { const k = Math.exp(-dt * 2.5); tour.off.yaw *= k; tour.off.pitch *= k; }
+    const p = tourAt(tour.u);
+    let x = p.x, y = p.y, yaw = p.yaw + tour.off.yaw, pitch = clamp(p.pitch + tour.off.pitch, rad(-65), rad(60));
+    if (tour.blend) {
+      const b = tour.blend, e = smooth(clamp((now - b.t0) / 800, 0, 1));
+      x = lerp(b.x, x, e); y = lerp(b.y, y, e); yaw = angLerp(b.yaw, yaw, e); pitch = lerp(b.pitch, pitch, e);
+      if (e >= 1) tour.blend = null;
+    }
+    const changed = x !== me.x || y !== me.y || yaw !== me.yaw || pitch !== me.pitch || p.floor !== me.floor;
+    if (p.floor !== me.floor) { me.floor = p.floor; App.setFloor(p.floor); }
+    Object.assign(me, { x, y, yaw, pitch });
+    // Velo del cambio de planta, ligado a la rueda
+    if (p.veil > 0.001) {
+      tour.veil = true;
+      veil.style.transition = "none"; veil.style.opacity = p.veil.toFixed(3);
+    } else clearTourVeil();
+    // Rótulo de la parada más cercana y barra de avance
+    let near = null, nd = Infinity;
+    for (const s of TR.stops) { const dd = Math.abs(tour.u - s.u); if (dd < nd) { nd = dd; near = s; } }
+    const show = nd < HOLD / 2 + 0.9;
+    if (show && near.n !== tour.stop) {
+      tour.stop = near.n;
+      tourN.textContent = String(near.n).padStart(2, "0");
+      tourTitle.textContent = near.p.title;
+      tourText.textContent = near.p.text || "";
+    }
+    tourCap.classList.toggle("is-on", show);
+    tourFill.style.transform = `scaleX(${(tour.u / TR.total).toFixed(4)})`;
+    return changed || scrolling;
+  }
+
   function stepWalk(dt, now) {
+    if (tour.on) { const m = stepTour(dt, now); if (m) afterMove(); return m; }
     let moved = false;
     if (me.glide) {
       const g = me.glide, t = clamp((now - g.t0) / g.dur, 0, 1), e = smooth(t);
@@ -948,7 +1182,7 @@ function main() {
 
   /* 9. Bucle: solo se dibuja cuando algo cambia ------------------------ */
   // Para inspeccionar desde la consola (y para las pruebas: mover a "me" y llamar a redraw)
-  App.gl = { scene, renderer, camera, sun, M, me, get mode() { return mode; }, redraw: () => { collide(); afterMove(); } };
+  App.gl = { scene, renderer, camera, sun, M, me, tour, TR, goStop, get mode() { return mode; }, redraw: () => { collide(); afterMove(); } };
   applySun();
   let last = performance.now(), ready = false;
   function frame(now) {

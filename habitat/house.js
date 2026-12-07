@@ -63,7 +63,8 @@ window.HOUSE = {
         // Fachada oeste
         [0, 0, 0, 5, "ext"], [0, 5, 0, 8.5, "glass"], [0, 8.5, 0, 10, "ext"],
         // Tabiques
-        [0, 3, 5, 3, "int"], [9, 0, 9, 4, "int"], [9, 4, 9, 5.5, "int"],
+        // El tramo x = 9 entre y = 3,1 y 4 queda libre: paso del recibidor al salón
+        [0, 3, 5, 3, "int"], [9, 0, 9, 3.1, "int"], [9, 4, 9, 5.5, "int"],
         [9, 4, 18, 4, "int"], [14, 0, 14, 4, "int"], [14, 4, 14, 10, "int"]
       ],
       overhangs: [
@@ -129,6 +130,29 @@ window.HOUSE = {
     [1, "rug", 1.2, 5.6, 4.6, 2.9], [1, "bed", 2.4, 4.1, 2.0, 2.15, "n"],
     [1, "bed", 9.6, 5.1, 1.6, 2.05, "n"], [1, "bed", 8.9, 1.6, 2.0, 1.4, "e"],
     [1, "bath", 0.3, 0.3, 1.75, 0.8], [1, "vanity", 4.4, 3.3, 1.6, 0.55, "s"], [1, "vanity", 13.3, 1.6, 0.55, 1.2, "e"]
+  ],
+
+  // Recorrido guiado de la vista Dentro: la rueda del ratón avanza por él (D-038).
+  // Puntos en orden. Con "title" es una parada (la cámara se detiene y aparece el texto);
+  // sin él, un punto de paso que solo dibuja la curva (por las puertas, rodeando muebles).
+  // look = rumbo de la mirada en grados (0 = norte, 90 = este, 180 = sur); pitch = inclinación.
+  // Si dos puntos seguidos están en plantas distintas, la cámara funde a papel y reaparece arriba.
+  // El camino no choca con nada: debe pasar por huecos (puertas y ventanales que llegan al suelo).
+  tour: [
+    { floor: 0, x: 11.5, y: -4.4, look: 180, pitch: 5, title: "Llegada", text: "El acceso, por el norte y entre cipreses: la fachada más cerrada de la casa." },
+    { floor: 0, x: 11.6, y: -0.6 },
+    { floor: 0, x: 12.9, y: 0.9, look: 238, pitch: -2, title: "Recibidor", text: "Una pieza recogida, en penumbra, antes de la luz del sur." },
+    { floor: 0, x: 9.9, y: 3.45 },
+    { floor: 0, x: 8.6, y: 3.65 },
+    { floor: 0, x: 8.2, y: 6.2, look: 105, pitch: -6, title: "Cocina", text: "Abierta al salón, con salida directa al porche." },
+    { floor: 0, x: 7.0, y: 8.5, look: 235, pitch: -4, title: "Salón-comedor", text: "Ventanal corrido al jardín y a la piscina; doble orientación, sur y oeste." },
+    { floor: 0, x: 5.0, y: 12.4, look: 168, pitch: -5, title: "Porche", text: "Bajo la pérgola de lamas: sombra en verano; en invierno el sol pasa y llega al fondo del salón." },
+    { floor: 1, x: 3.8, y: 9.5, look: 170, pitch: -12, title: "Balcón corrido", text: "Justo encima del porche, a lo largo de toda la fachada sur." },
+    { floor: 1, x: 5.0, y: 7.4, look: 300, pitch: -6, title: "Dormitorio principal", text: "Suite con salida al balcón y vistas al jardín; baño y vestidor detrás." },
+    { floor: 1, x: 5.4, y: 9.45 },
+    { floor: 1, x: 8.6, y: 9.55 },
+    { floor: 1, x: 11.7, y: 7.2, look: 88, pitch: -4, title: "Dormitorio 2", text: "Con acceso directo a la terraza este." },
+    { floor: 1, x: 16.3, y: 6.2, look: 150, pitch: -6, title: "Terraza este", text: "Cubierta transitable sobre el estudio y el aseo: el sol de la mañana." }
   ],
 
   // Exterior: porche con pérgola, terraza de madera, piscina y vegetación

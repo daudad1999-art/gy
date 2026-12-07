@@ -850,7 +850,7 @@
     $$("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
     // Dentro (solo con WebGL, D-029): las instrucciones cambian
     $("#view-hint").textContent = state.view === "dentro"
-      ? "Arrastra para mirar · toca el suelo para ir · flechas o WASD para andar · Esc para salir"
+      ? "Rueda del ratón para recorrer la casa · arrastra para mirar · toca el suelo para ir · WASD para andar · Esc para salir"
       : "Arrastra para girar · flechas del teclado con la maqueta enfocada · pulsa una estancia para verla";
     $$("[data-floor]").forEach((b) => {
       b.setAttribute("aria-pressed", String(!ext && !exploded && Number(b.dataset.floor) === state.floor));
@@ -1023,6 +1023,8 @@
     H, state, U, PERSP, LIFT, ROOF_LIFT, view, world, sunAt, roomById,
     onChange: (fn) => listeners.push(fn),
     setView,
+    // El recorrido guiado de Dentro cambia de planta: los botones de Nivel lo reflejan
+    setFloor: (fi) => { if (state.floor !== fi) { state.floor = fi; applyCamera(); } },
     // Al activarse WebGL deja de calcularse la luz CSS; si se desactiva, se recalcula
     setWebGL: (on) => { webgl = on; if (!on) applySun(); },
   };

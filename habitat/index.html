@@ -56,6 +56,16 @@
           <button type="button" class="inside-hud__exit" id="inside-exit">← Salir de la casa</button>
           <p class="inside-hud__room" id="inside-room" aria-live="polite"></p>
         </div>
+        <!-- Recorrido guiado (scene3d.js, D-038): la rueda avanza; los botones van de parada en parada -->
+        <div class="tour" id="tour" hidden>
+          <p class="tour__cap" id="tour-cap" aria-live="polite"><span class="tour__n" id="tour-n"></span><strong class="tour__title" id="tour-title"></strong><span class="tour__text" id="tour-text"></span></p>
+          <div class="tour__nav">
+            <button type="button" class="tour__btn" id="tour-prev" aria-label="Parada anterior">↑</button>
+            <span class="tour__bar" aria-hidden="true"><span id="tour-fill"></span></span>
+            <button type="button" class="tour__btn" id="tour-next" aria-label="Parada siguiente">↓</button>
+            <span class="tour__cue" aria-hidden="true"><span class="tour__cue-mouse">Rueda del ratón para recorrer</span><span class="tour__cue-touch">Pulsa ↓ para recorrer</span></span>
+          </div>
+        </div>
       </div>
       <div class="stage__sun">
         <label for="hour-stage">Hora <output id="hour-stage-out" for="hour-stage">11:00</output></label>
