@@ -460,7 +460,7 @@
 
   function armArrival() {
     if (!doors || arrival || !corridor) return;
-    if (window.scrollY > stage.offsetTop - 2) {
+    if (window.scrollY > stage.offsetTop + 2) {
       arrival = "done"; // ya está dentro (recarga a mitad de pasillo): sin ceremonia
       return;
     }
@@ -686,7 +686,7 @@
 
     // Mientras la cámara se desliza, pedimos otro fotograma
     // Al llegar al pasillo con la sala cerrada, se abren las puertas (2f)
-    if (arrival === "armed" && corridor && window.scrollY >= stage.offsetTop - window.innerHeight * 0.1) openDoors();
+    if (arrival === "armed" && corridor && !root.classList.contains("is-waiting") && window.scrollY >= stage.offsetTop - window.innerHeight * 0.1) openDoors();
     if (corridor && placeWorks(typeof now === "number" ? now : performance.now())) requestDay();
     // Cada obra tiñe un poco la luz cuando está cerca del centro de la pantalla
     const near = nearestWork();
@@ -1248,8 +1248,8 @@
 
   /* ---------- 7. Umbral: la puerta de la sala ---------- */
   /*
-    Antes de entrar, la sala está a oscuras. El visitante elige entrar con
-    sonido o en silencio: ese clic es el "gesto" que los navegadores exigen
+    La entrada: título, una frase y un botón "Entrar" (el sonido es una casilla,
+    marcada por defecto). Ese clic es el "gesto" que los navegadores exigen
     para el audio y para la inclinación en iPhone. No aparece si llega con un
     enlace directo a una obra o si ya entró en esta pestaña.
   */
@@ -1260,16 +1260,19 @@
     set: () => { try { sessionStorage.setItem(ENTERED, "1"); } catch (e) { /* sin almacenamiento */ } },
   };
 
+  // v0.13: un solo botón. Entrar = paseo (pasillo 3D si no se pide reducir movimiento);
+  // al apagarse la entrada quedan las puertas de la sala, que se abren solas (2f).
   function enter(withSound) {
     remember.set();
     if (withSound && Ambience.supported) setSound(true);
-    const walkChoice = threshold.querySelector("[data-enter-walk]");
-    if (walkChoice && walkChoice.checked) setWalking(true);
+    setWalking(true);
     startTilt();
     const open = () => {
       threshold.close();
       root.classList.remove("is-waiting");
       document.querySelector(".intro__title").focus({ preventScroll: true });
+      if (corridor) window.scrollTo({ top: stage.offsetTop, behavior: "instant" });
+      requestDay(); // ya sin la entrada delante: se abren las puertas
     };
     if (reduceMotion.matches) open();
     else {
@@ -1281,10 +1284,9 @@
   if (threshold && !location.hash && !remember.get()) {
     root.classList.add("is-waiting");
     threshold.showModal();
-    threshold.querySelectorAll("[data-enter]").forEach((button) => {
-      button.addEventListener("click", () => enter(button.dataset.enter === "sound"));
-    });
-    if (!Ambience.supported) threshold.querySelector('[data-enter="sound"]').hidden = true;
+    const soundChoice = threshold.querySelector("[data-enter-sound]");
+    threshold.querySelector("[data-enter]").addEventListener("click", () => enter(!!soundChoice && soundChoice.checked));
+    if (!Ambience.supported) threshold.querySelector("[data-enter-sound-label]").hidden = true;
     // Esc: entrar en silencio
     threshold.addEventListener("cancel", (event) => {
       event.preventDefault();

@@ -148,6 +148,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **chore:** texturas copiadas de HABITAT y recomprimidas (≈250 KB en total, carga solo en el pasillo).
 - **docs:** D-032, créditos en el README.
 
+## 2026-12-07 — ART SPACE · "Luz de tarde" v0.13 (entrada directa)
+- **feat:** portada de una pantalla (título, frase, "Entrar", casilla de sonido) que lleva sin scroll a las puertas y al pasillo; la portada con la imagen grande solo se ve en modo editorial.
+- **docs:** D-035, README, STATE.
+
 ## 2026-12-07 — ART SPACE · "Luz de tarde" v0.12 (llegada, capítulos y sala final)
 - **feat:** puertas que se abren al llegar al pasillo, lámparas que se encienden una a una con clic y travelling automático hasta la primera obra.
 - **feat:** tres capítulos pintados en la pared (`chapters` en `exhibition.js`).

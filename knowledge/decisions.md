@@ -260,6 +260,12 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Sin dependencias nuevas.** Reutiliza las texturas CC0 de D-032.
 - **Estado:** vigente.
 
+## D-035 · 2026-12-07 · ART SPACE: entrada directa al pasillo con un solo botón
+- **Decisión del fundador:** la página inicial debe ser una entrada inmersiva y fluida, con una explicación breve, y llevar directo al recorrido.
+- **Elección:** la pantalla de umbral pasa a ser la portada (título, una frase, "Entrar" y casilla de sonido). Entrar activa siempre el paseo; en el pasillo, la portada clásica queda oculta a la vista (no al lector de pantalla) y las puertas esperan a que se apague la entrada (`is-waiting`) para abrirse.
+- **Se mantiene:** la portada clásica para el modo editorial y para "reducir movimiento"; el botón "Modo paseo" para salir del pasillo.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

@@ -104,16 +104,15 @@
     <div class="threshold__inner">
       <p class="eyebrow threshold__eyebrow">ART SPACE · Sala 1</p>
       <h2 class="threshold__title" id="threshold-title">Luz de <em>tarde</em></h2>
-      <p class="threshold__text" id="threshold-text" data-hour="start">La sala está a oscuras. Son las 16:00 y la tarde empieza a caer.</p>
-      <label class="threshold__walk">
-        <input type="checkbox" data-enter-walk checked>
-        Recorrer la sala como un paseo
-      </label>
+      <!-- EDITAR: la explicación breve de la entrada (una o dos frases) -->
+      <p class="threshold__text" id="threshold-text">Ocho obras, de 1830 a 1906, sobre cómo se pinta la luz. Avanza con la rueda o deslizando; detente ante una obra y la sala te la mostrará.</p>
       <div class="threshold__actions">
-        <button type="button" class="button button--solid" data-enter="sound">Entrar con sonido</button>
-        <button type="button" class="button" data-enter="silent">Entrar en silencio</button>
+        <button type="button" class="button button--solid threshold__enter" data-enter>Entrar</button>
       </div>
-      <p class="threshold__note">El sonido es muy suave y puedes apagarlo cuando quieras.</p>
+      <label class="threshold__walk" data-enter-sound-label>
+        <input type="checkbox" data-enter-sound checked>
+        Con sonido <span class="threshold__hint">(muy suave; se apaga cuando quieras)</span>
+      </label>
     </div>
   </dialog>
 
