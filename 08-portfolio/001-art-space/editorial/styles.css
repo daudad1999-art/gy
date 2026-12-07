@@ -567,10 +567,12 @@ main:focus,
 .corridor__end { display: none; }
 .is-corridor .stage { height: calc((var(--works) + 1) * 100svh); }
 .is-corridor .stage__view {
-  --half: min(42vw, 560px);          /* media anchura del pasillo */
+  /* Pasillo compacto (v0.11): estrecho, de techo bajo y con las obras cerca, como una galería privada */
+  --half: min(30vw, 400px);          /* media anchura del pasillo */
   --eye: 30svh;                      /* de los ojos al suelo */
-  --wall-h: calc(var(--eye) + 62svh);
+  --wall-h: calc(var(--eye) + 46svh);
   --len: 5200px;                     /* largo visible de suelo y paredes */
+  --sp: 750px;                       /* distancia entre obras: = SPACING de app.js */
   position: sticky;
   top: 0;
   height: 100svh;
@@ -632,29 +634,70 @@ main:focus,
   -webkit-box-reflect: Chrome, Edge y Safari; en Firefox simplemente no hay reflejo.
 */
 .is-corridor .work__frame {
-  /* Discreto: la madera encerada es mate, así que el reflejo es tenue y se apaga pronto */
-  -webkit-box-reflect: below calc(var(--eye) * 2 - var(--work-w) * var(--r, 0.75))
-    linear-gradient(transparent 58%, rgb(0 0 0 / 0.13));
+  /* Alto del marco = alto de la imagen + 2 · grosor del marco (--fp) */
+  -webkit-box-reflect: below calc(var(--eye) * 2 - ((var(--work-w) - var(--fp) * 2) * var(--r, 0.75) + var(--fp) * 2))
+    linear-gradient(transparent 50%, rgb(0 0 0 / 0.22));
+  /*
+    Marco dorado: el grosor es el padding y el oro, un degradado con brillos
+    alternos (como la luz sobre una moldura). Dos filos interiores dan el
+    bisel: uno claro (la moldura) y uno oscuro (el rebaje donde entra el lienzo).
+  */
+  position: relative;
+  padding: var(--fp);
+  background: linear-gradient(145deg, #6d5122 0%, #c9a45a 18%, #f0d79a 30%, #a37c35 48%, #d8b469 66%, #7a5a26 100%);
   /*
     Sombras de contacto. La luz baja del lucernario, así que la sombra cae
     hacia abajo y pegada al cuadro: un canto oscuro (el grosor del bastidor),
     una sombra corta y nítida y otra larga y muy difusa.
   */
   box-shadow:
+    inset 0 0 0 1px rgb(255 236 190 / 0.4),
     0 0 0 1px rgb(45 30 18 / 0.32),
     0 3px 4px -1px rgb(35 22 12 / 0.3),
     0 28px 42px -24px rgb(35 22 12 / 0.5);
 }
+.is-corridor .work__image { box-shadow: 0 0 0 1px rgb(40 26 10 / 0.7), 0 0 0 3px rgb(90 66 28 / 0.6); }
+
+/*
+  Lámpara de cuadro: una barra de latón sobre el marco, sujeta por un
+  brazo (::before), y el cono de luz que cae sobre el lienzo (::after,
+  en modo screen: solo aclara). Gira con la obra porque está dentro de ella.
+*/
+.is-corridor .work__frame::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  width: 42%;
+  height: 24px;
+  translate: -50% 0;
+  background:
+    linear-gradient(to bottom, #f3dc9c, #b08a3e 55%, #6e5222) top / 100% 7px no-repeat,
+    linear-gradient(#8a6a2f, #8a6a2f) 50% 100% / 3px 17px no-repeat;
+  border-radius: 4px 4px 0 0;
+  filter: drop-shadow(0 2px 2px rgb(20 10 5 / 0.55));
+}
+.is-corridor .work__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 62% 58% at 50% 0, rgb(255 226 170 / 0.3), rgb(255 210 150 / 0.08) 60%, transparent 80%);
+  mix-blend-mode: screen;
+}
+.is-immersed .work.is-focus .work__frame::after,
+.is-immersed .work.is-focus .work__frame::before { opacity: 0; }
 
 /*
   Escala de las obras: el ancho real (size en exhibition.js) decide su tamaño,
   comprimido con una raíz cuadrada (app.js) para que la estampa de Hokusai
   (38 cm) siga siendo legible junto al lienzo de Seurat (3 m).
 */
-.is-corridor .work { --work-w: calc(var(--scale, 1) * min(30vw, 380px)); }
+.is-corridor .work { --work-w: calc(var(--scale, 1) * min(21vw, 270px)); --fp: 9px; }
 .is-corridor .work--portrait { --scale: 0.8; } /* si la obra no trae tamaño */
 @media (max-width: 48rem) {
-  .is-corridor .work { --work-w: clamp(42vw, calc(var(--scale, 1) * 62vw), 88vw); }
+  .is-corridor .stage__view { --half: 40vw; }
+  .is-corridor .work { --work-w: clamp(38vw, calc(var(--scale, 1) * 50vw), 72vw); --fp: 6px; }
 }
 .corridor > * { position: absolute; display: block; }
 
@@ -700,13 +743,14 @@ main:focus,
 */
 .corridor { --shade: linear-gradient(transparent, transparent); }
 .is-night .corridor { --shade: linear-gradient(rgb(24 12 8 / 0.66), rgb(24 12 8 / 0.66)); }
+/* La lámpara de cada cuadro baña la pared alrededor del marco, más fuerte justo encima */
 .is-night .corridor__wall {
-  --wash: radial-gradient(ellipse 17% 72% at 50% 0, rgb(255 196 138 / 0.8), rgb(240 160 105 / 0.2) 58%, transparent 80%);
+  --wash: radial-gradient(ellipse 15% 52% at 50% 44%, rgb(255 196 138 / 0.62), rgb(240 160 105 / 0.16) 60%, transparent 80%);
 }
 /* Charcos de luz de los focos en el suelo, uno bajo cada obra (izquierda / derecha) */
 .is-night .corridor__floor {
-  --pool-l: radial-gradient(ellipse 24% 360px at 19% 50%, rgb(255 190 128 / 0.46), rgb(240 150 95 / 0.14) 55%, transparent 75%);
-  --pool-r: radial-gradient(ellipse 24% 360px at 81% 50%, rgb(255 190 128 / 0.46), rgb(240 150 95 / 0.14) 55%, transparent 75%);
+  --pool-l: radial-gradient(ellipse 22% 300px at 11% 50%, rgb(255 190 128 / 0.46), rgb(240 150 95 / 0.14) 55%, transparent 75%);
+  --pool-r: radial-gradient(ellipse 22% 300px at 89% 50%, rgb(255 190 128 / 0.46), rgb(240 150 95 / 0.14) 55%, transparent 75%);
 }
 .is-night .corridor__end,
 .is-night .corridor__window { filter: brightness(0.4) saturate(1.15); }
@@ -726,7 +770,8 @@ main:focus,
 /* De noche, cada obra bajo su foco: canto iluminado y sombra más marcada */
 .is-night.is-corridor .work__frame {
   box-shadow:
-    0 0 0 1px rgb(255 226 186 / 0.25),
+    inset 0 0 0 1px rgb(255 236 190 / 0.45),
+    0 0 0 1px rgb(20 12 6 / 0.6),
     0 3px 5px -1px rgb(10 6 3 / 0.5),
     0 34px 46px -22px rgb(10 6 3 / 0.7);
 }
@@ -739,15 +784,17 @@ main:focus,
 .is-immersed .work.is-focus .work__frame { -webkit-box-reflect: none; }
 
 /*
-  Suelo de tablas. Capas, de arriba abajo:
+  Suelo: madera a los lados y una franja central de piedra oscura pulida,
+  enmarcada por dos filetes de latón. Capas, de arriba abajo:
   1. Resplandor de la obra más cercana (app.js: --glow-x/y/rgb/a).
-  2. Brillo de la ventana: una estela estrecha que viene del fondo, como el
-     reflejo de una ventana en un suelo encerado (mate, así que difuso).
-  3. Oclusión ambiental: el suelo se oscurece un poco junto a las paredes.
-  4. Tablas (SVG): siete tablas de tonos distintos con las juntas de los
-     extremos desfasadas, como un parquet real (avanzan con --cam).
-  5. Vetas de la madera: ruido SVG estirado a lo largo de las tablas.
-  6. Luz general de la tarde y color de la madera.
+  2. Charcos de luz de los focos (de noche), uno bajo cada obra.
+  3. Reflejo de la ventana en la piedra: una estela estrecha y nítida
+     (la piedra pulida refleja mucho más que la madera encerada).
+  4. Sombra de la noche (--shade).
+  5. Veta de la piedra: el estuco multiplicado sobre la franja oscura.
+  6. Franja de piedra con filetes de latón.
+  7. Oclusión ambiental junto a las paredes.
+  8. Parquet real (Poly Haven, CC0), que avanza con --cam.
 */
 .corridor__floor,
 .corridor__ceiling {
@@ -765,13 +812,17 @@ main:focus,
     radial-gradient(ellipse 34% 700px at var(--glow-x, 50%) var(--glow-y, -2000px), rgb(var(--glow-rgb, 255 255 255) / var(--glow-a, 0)), transparent 70%),
     var(--pool-l, linear-gradient(transparent, transparent)),
     var(--pool-r, linear-gradient(transparent, transparent)),
+    radial-gradient(ellipse 5% 3000px at 50% 5200px, rgb(var(--sky-low, 255 196 128) / 0.5), rgb(var(--sky-low, 255 196 128) / 0.12) 45%, transparent 72%),
     var(--shade),
-    radial-gradient(ellipse 9% 2600px at 50% 5200px, rgb(var(--sky-low, 255 196 128) / 0.42), transparent 72%),
-    linear-gradient(to right, rgb(50 30 15 / 0.26), transparent 7% 93%, rgb(50 30 15 / 0.26)),
+    url("textures/white_stucco.jpg"),
+    linear-gradient(to right, transparent 22%, rgb(176 138 74 / 0.75) 22% calc(22% + 3px), rgb(34 27 24) calc(22% + 3px) calc(78% - 3px), rgb(176 138 74 / 0.75) calc(78% - 3px) 78%, transparent 78%),
+    linear-gradient(to right, rgb(50 30 15 / 0.3), transparent 7% 93%, rgb(50 30 15 / 0.3)),
     url("textures/wood_floor.jpg"), /* Poly Haven, CC0: tablas largas a lo largo del pasillo */
     #6b4a2e;
-  background-size: auto, 100% 2000px, 100% 2000px, auto, auto, auto, 600px 600px, auto;
-  background-position: 0 0, 0 calc(700px - var(--cam, 0) * 1px), 0 calc(1700px - var(--cam, 0) * 1px), 0 0, 0 0, 0 0, 0 calc(var(--cam, 0) * -1px), 0 0;
+  background-size: auto, 100% calc(var(--sp) * 2), 100% calc(var(--sp) * 2), auto, auto, calc(56% - 6px) 520px, auto, auto, 520px 520px;
+  background-repeat: no-repeat, repeat, repeat, no-repeat, no-repeat, repeat-y, no-repeat, no-repeat, repeat;
+  background-position: 0 0, 0 calc(700px - var(--cam, 0) * 1px), 0 calc(var(--sp) + 700px - var(--cam, 0) * 1px), 0 0, 0 0, 50% calc(var(--cam, 0) * -1px), 0 0, 0 0, 0 calc(var(--cam, 0) * -1px);
+  background-blend-mode: normal, normal, normal, normal, normal, multiply, normal, normal, normal;
 }
 
 /*
@@ -785,7 +836,7 @@ main:focus,
     var(--shade),
     linear-gradient(to right, transparent calc(50% - 92px), rgb(255 251 242 / 0.9) calc(50% - 58px) calc(50% + 58px), transparent calc(50% + 92px)),
     linear-gradient(to right, transparent calc(50% - 150px), rgb(var(--sky-low, 238 230 212) / 0.45) 50%, transparent calc(50% + 150px)),
-    repeating-linear-gradient(to bottom, transparent 0 940px, rgb(60 45 30 / 0.1) 940px 1000px),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--sp) - 60px), rgb(60 45 30 / 0.1) calc(var(--sp) - 60px) var(--sp)),
     linear-gradient(to right, rgb(50 35 20 / 0.2), transparent 9% 91%, rgb(50 35 20 / 0.2)),
     url("textures/white_stucco.jpg"), /* Poly Haven, CC0; se multiplica sobre el color */
     rgb(var(--wall-rgb));
@@ -818,20 +869,20 @@ main:focus,
     var(--shade),
     linear-gradient(to bottom, rgb(50 35 20 / 0.16), transparent 70px),
     linear-gradient(to top, rgb(60 45 30 / 0.35) 0 12px, rgb(50 35 20 / 0.14) 12px, transparent 90px),
-    repeating-linear-gradient(to right, transparent 0 996px, rgb(40 25 10 / 0.1) 996px 1000px),
+    repeating-linear-gradient(to right, transparent 0 calc(var(--sp) - 4px), rgb(40 25 10 / 0.18) calc(var(--sp) - 4px) var(--sp)),
     linear-gradient(to right, rgb(60 40 20 / 0.16), rgb(60 40 20 / 0.03) 55%),
     url("textures/white_stucco.jpg"), /* Poly Haven, CC0; se multiplica sobre el color de la pared */
     rgb(var(--wall-rgb));
-  background-size: auto, 2000px 100%, auto, auto, auto, auto, auto, 640px 640px, auto;
+  background-size: auto, calc(var(--sp) * 2) 100%, auto, auto, auto, auto, auto, 640px 640px, auto;
   background-blend-mode: normal, normal, normal, normal, normal, normal, normal, multiply, normal;
   background-repeat: no-repeat, repeat-x, no-repeat, no-repeat, no-repeat, repeat, no-repeat, repeat, no-repeat;
   background-position: 0 0, calc(var(--wash-x) - var(--cam, 0) * 1px) 0, 0 0, 0 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0, calc(var(--cam, 0) * -1px) 0, 0 0;
   -webkit-mask-image: linear-gradient(to right, #000 8%, transparent 90%);
   mask-image: linear-gradient(to right, #000 8%, transparent 90%);
 }
-/* Centro del abanico = posición de las obras de esa pared: 1700 px − 1000 px (media baldosa) en la izquierda; 2700 − 1000 en la derecha */
+/* Centro del abanico = posición de las obras de esa pared menos media baldosa: (sp + 700) − sp en la izquierda; (2·sp + 700) − sp en la derecha */
 .corridor__wall--left { left: calc(50% - var(--half)); --wash-x: 700px; }
-.corridor__wall--right { left: calc(50% + var(--half)); --wash-x: 1700px; }
+.corridor__wall--right { left: calc(50% + var(--half)); --wash-x: calc(var(--sp) + 700px); }
 
 /* Las obras: app.js calcula su posición y giro en cada fotograma */
 .is-corridor .gallery {

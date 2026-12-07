@@ -148,6 +148,11 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **chore:** texturas copiadas de HABITAT y recomprimidas (≈250 KB en total, carga solo en el pasillo).
 - **docs:** D-032, créditos en el README.
 
+## 2026-12-07 — ART SPACE · "Luz de tarde" v0.11 (pasillo compacto)
+- **feat:** pasillo más estrecho y bajo, obras cada 750 px, marcos dorados con lámpara de latón y cono de luz, franja central de piedra pulida con cantos de latón.
+- **fix:** las obras que quedan atrás ya no cruzan la vista como "fantasmas" (vuelven antes a la pared y se desvanecen antes); se cachea el ancho del suelo para no forzar el layout en cada fotograma.
+- **docs:** D-033, README, componente `css-3d-corridor`, lección.
+
 ## 2026-12-07 — HABITAT · demo publicada actualizada
 - **publish:** `gh-pages` 0fd0f4b, copia de `demo/` desde `bootstrap/v1` 9351fe5 (vista Dentro y posprocesado, D-029 y D-030), con permiso del fundador. Solo se subió `gh-pages`; `bootstrap/v1` sigue sin subir.
 - **Comprobado:** la web publicada abre `?view=dentro&room=salon`, carga los 14 módulos de posprocesado y no da errores en la consola.

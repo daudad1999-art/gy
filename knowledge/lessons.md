@@ -161,3 +161,8 @@ El estuco de Poly Haven tiene una reflectancia de ≈ 0,3; con sol directo no se
 ## 2026-12-07 · 3D · Con posprocesado, lo transparente se mezcla en HDR
 Al pintar en un búfer intermedio (HalfFloat), el vidrio se mezcla antes de comprimir el rango: un vidrio al 12 % iluminado por el sol aportaba tanto brillo que velaba de gris todo el exterior. Pintando directo al lienzo se comprimía antes y no se notaba. Se encontró midiendo el color medio por zonas con y sin cada pase (el velo seguía con todos los pases apagados): no era el bloom, como parecía. Solución: menos opacidad dentro.
 **Aplicar:** al añadir posprocesado, comparar con números (color medio por zonas) y no solo a ojo, y revisar los materiales transparentes.
+
+## 2026-12-07 · CSS 3D · Al estrechar un espacio, revisa lo que pasa cerca de la cámara
+- Al compactar el pasillo de ART SPACE (v0.11), las obras que quedaban atrás pasaban junto a la cámara aún medio giradas hacia el visitante: grandes, semitransparentes, como fantasmas.
+- Con un pasillo ancho no se notaba porque quedaban fuera del encuadre. Cambiar una medida (ancho, separación) cambia qué entra en la vista cerca del ojo.
+- **Regla:** tras cambiar la escala de un espacio, haz una captura en el punto de paso entre dos objetos, no solo frente a uno.

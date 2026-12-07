@@ -60,3 +60,10 @@ Oscurece la sala con **una sola capa** (`.corridor__veil`) colocada por debajo d
 - **Entrar en la obra:** para que un plano se vea s veces mayor, ponlo en `z = P − P/s`, con `s = max(ancho de pantalla / w, 1,12 · alto de pantalla / h)`. Mientras está dentro, ignora el desvanecido por cercanía.
 - **Noche:** un velo con opacidad gradual (`--dusk`) y, a la hora, un cambio de clase que añade a los planos una capa oscura (`--shade`) con un foco cálido sobre cada obra (`--wash`). Se repinta una sola vez.
 - **Sonido 3D:** ver `ambience.js` (`field`, `listen`). Un `PannerNode` HRTF por obra cercana, con posiciones en metros (280 px = 1 m).
+
+## Ampliaciones de la v0.11 (pasillo compacto)
+- **Ritmo:** la separación entre obras vive en dos sitios que deben coincidir: `--sp` en CSS (paneles, vigas, bañados) y `SPACING` en JS (posición de las obras). 750 px da tres o cuatro obras a la vista.
+- **Marco dorado sin imágenes:** `padding` del grosor del marco + `linear-gradient(145deg, …)` con 5–6 paradas de oro + `box-shadow inset` claro arriba y oscuro abajo para el bisel.
+- **Lámpara de cuadro:** `::before` es la barra de latón (degradado + vástago de 3 px); `::after` es el cono, un `radial-gradient` con `mix-blend-mode: screen`. Ocúltalos al atravesar el cuadro.
+- **Franja de piedra:** una capa más del fondo del suelo, de borde a borde entre el 22 % y el 78 %, con cantos de latón; el reflejo de `box-reflect` la hace parecer pulida.
+- **Obras al pasar:** en un pasillo estrecho, devuélvelas a la pared pronto (`smoothstep(|u|·2)`) y desvanécelas antes de que lleguen a tu lado; si no, cruzan la vista grandes y medio giradas.

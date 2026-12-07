@@ -214,7 +214,7 @@
     una obra por pantalla, sin 3D (walking sin corridor).
   */
   const stage = document.querySelector("[data-stage]");
-  const SPACING = 1000; // px de pasillo entre obra y obra
+  const SPACING = 750;  // px de pasillo entre obra y obra (= --sp en styles.css 7d)
   const VIEW = 220;     // a cuántos px de la obra te paras a mirarla
   let walking = false;  // modo paseo activado
   let corridor = false; // paseo en 3D (solo sin "reducir movimiento")
@@ -264,6 +264,8 @@
   };
   const floor = document.querySelector(".corridor__floor");
   const WALL_START = 700; // los planos empiezan 700 px por delante de la cámara (styles.css 7d)
+  let halfWidth = 0; // se mide al colocar y se borra al cambiar el tamaño de la ventana
+  window.addEventListener("resize", () => (halfWidth = 0));
 
   // Devuelve true mientras la cámara (o el acercamiento) siga en movimiento
   function placeWorks(now) {
@@ -284,7 +286,9 @@
     root.style.setProperty("--cam", cam.toFixed(1));
     // Cuánto te has acercado al fondo: la ventana crece un poco
     root.style.setProperty("--approach", (cam / (works.length * SPACING)).toFixed(4));
-    const wall = Math.min(window.innerWidth * 0.42, 560); // media anchura del pasillo
+    // Media anchura del pasillo, medida en el suelo y guardada (leerla en cada fotograma forzaría un recálculo de diseño)
+    if (!halfWidth && floor) halfWidth = floor.offsetWidth / 2;
+    const wall = halfWidth || Math.min(window.innerWidth * 0.3, 400);
 
     /*
       Cada obra tiñe la pared en la que cuelga y el suelo bajo ella, como la
@@ -331,12 +335,12 @@
       }
       const u = workDistance(index);
       const side = index % 2 === 0 ? -1 : 1;     // pares a la izquierda
-      const onWall = smoothstep(clamp(Math.abs(u) * 1.3, 0, 1)) * (1 - near); // 0 = te mira, 1 = en la pared
+      const onWall = smoothstep(clamp(Math.abs(u) * 2, 0, 1)) * (1 - near); // 0 = te mira, 1 = en la pared (en el pasillo estrecho vuelve pronto)
       const x = side * (wall - 60) * onWall;
       const angle = -side * 78 * onWall;
       // Aparece desde la penumbra del fondo y desaparece al pasar a tu lado
       const fadeIn = clamp((z + 4 * SPACING) / SPACING, 0, 1);
-      const fadeOut = clamp(1 - (z + VIEW * 0.2) / (VIEW * 1.4), 0, 1);
+      const fadeOut = clamp(1 - (z + VIEW * 0.6) / (VIEW * 1.2), 0, 1); // se va antes de pasar a tu lado
       const opacity = inside > 0 ? 1 : Math.min(fadeIn, fadeOut);
       item.style.transform =
         "translate(-50%, -50%) translate3d(" + x.toFixed(1) + "px, 0, " + z.toFixed(1) + "px) rotateY(" + angle.toFixed(2) + "deg)";

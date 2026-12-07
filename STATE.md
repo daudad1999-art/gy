@@ -14,7 +14,7 @@
 - Sistema de memoria, estructura de carpetas, roadmap de 90 días, especificación de ART SPACE y Sesión 001.
 - SCOUT: tendencias de Higgsfield → `06-ai-workflows/higgsfield/TRENDS-2026-12.md` (2026-12-04).
 - SCOUT: benchmark del estudio de referencia dverso → `07-inspiration/studios/dverso/` (2026-12-05).
-- ART SPACE · modo editorial → `08-portfolio/001-art-space/editorial/`: v0.1, v0.2 ("el día pasa"), v0.3 (sonido y aura por obra, mirar de cerca, plantilla `exhibition.js`), v0.4 (umbral, luz que responde, modo paseo), v0.5 (pasillo 3D, contemplación, pasos y eco, entrar paseando), v0.6 (ventana al atardecer, paredes teñidas, haz de luz y polvo, materiales), v0.7 (refinamiento visual), v0.8 (sonido 3D, mirar alrededor, atravesar el cuadro, cae la noche), v0.9 (sala en penumbra) y v0.10 (materiales reales) (2026-12-07).
+- ART SPACE · modo editorial → `08-portfolio/001-art-space/editorial/`: v0.1, v0.2 ("el día pasa"), v0.3 (sonido y aura por obra, mirar de cerca, plantilla `exhibition.js`), v0.4 (umbral, luz que responde, modo paseo), v0.5 (pasillo 3D, contemplación, pasos y eco, entrar paseando), v0.6 (ventana al atardecer, paredes teñidas, haz de luz y polvo, materiales), v0.7 (refinamiento visual), v0.8 (sonido 3D, mirar alrededor, atravesar el cuadro, cae la noche), v0.9 (sala en penumbra), v0.10 (materiales reales) y v0.11 (pasillo compacto con marcos dorados y piedra pulida) (2026-12-07).
 
 - HABITAT · demo v0.1 "Casa Albar" → `08-portfolio/003-habitat/demo/`: maqueta CSS 3D, 3 vistas, sol por fecha y hora, sombras, horas de sol por estancia. Probada a 375/768/1280/1920 px, con teclado y formulario (2026-12-05).
 
@@ -31,7 +31,7 @@
 - [ ] ART SPACE: escuchar y ajustar los 8 ambientes (el fundador); NVDA; Lighthouse; Firefox/Safari.
 - [ ] ART SPACE v0.7: medir la fluidez real (60 fps) en el HP OMEN y en un móvil; comparar antes/después en la web publicada. Componente reutilizable en `02-ui-components/css-3d-corridor/`.
 - [ ] ART SPACE v0.8: escuchar con auriculares el sonido en el espacio, los clics y el zumbido de la noche (el fundador).
-- [ ] ART SPACE v0.10: comprobar la fluidez con las texturas reales en el HP OMEN y en un móvil.
+- [ ] ART SPACE v0.10–v0.11: comprobar la fluidez (texturas, marcos y lámparas) en el HP OMEN y en un móvil.
 - [ ] ART SPACE: imágenes locales en la plantilla (cuando haya un encargo real) y versión sin JavaScript (Fase 3, con build).
 - Herramienta nueva: `tools/serve.ps1` (servidor local sin instalar nada) y `.claude/launch.json` para la vista previa.
 - [ ] `origin/main` tiene un commit propio (`3f479d1 Initial commit`, solo `README.md`). Al fusionar `bootstrap/v1` en `main` habrá un **conflicto en README.md** → ejercicio de la Sesión 002.

@@ -240,6 +240,17 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
   - Si hiciera falta más realismo (relieve que responda a la luz), el siguiente paso sería una capa WebGL como la de HABITAT.
 - **Estado:** vigente.
 
+## D-033 · 2026-12-07 · ART SPACE: pasillo compacto con marcos dorados y piedra pulida
+- **Decisión del fundador:** acercarse al pasillo de 100yearsmonet.com (más compacto). Eligió: pasillo compacto, marcos con lámpara de cuadro y suelo de piedra pulida. No eligió paredes azul marino.
+- **Elección:**
+  - Pasillo más estrecho (`--half: min(30vw, 400px)`) y bajo; separación entre obras de 1000 a 750 px (`SPACING` en app.js = `--sp` en CSS, deben coincidir).
+  - Marco dorado con `padding` + degradado + bisel con `box-shadow inset`; lámpara de latón (`::before`) y cono de luz (`::after`, `mix-blend-mode: screen`). Sin imágenes nuevas.
+  - Franja central de piedra con cantos de latón sobre el parquet.
+  - Obras algo más pequeñas (`min(21vw, 270px)`) y que vuelven a la pared antes (`|u|·2`) y se desvanecen antes, para que no crucen la vista al pasar.
+- **Qué no copiamos:** el canal de agua con nenúfares y el arco de Monet son la firma de esa web; aquí se mantiene la sala cálida en penumbra.
+- **Sin dependencias nuevas.**
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).
