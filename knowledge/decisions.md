@@ -266,6 +266,13 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Se mantiene:** la portada clásica para el modo editorial y para "reducir movimiento"; el botón "Modo paseo" para salir del pasillo.
 - **Estado:** vigente.
 
+## D-036 · 2026-12-07 · ART SPACE: catálogo online oscuro, a lo casamomo.at
+- **Decisión del fundador:** mejorar el catálogo online, "simple y elegante" como casamomo.at, con fondo oscuro cálido.
+- **Elección:** el modo sin paseo pasa a ser el catálogo: paleta oscura (#14110d, crema #f1e4c6, acento #e3a46c), rótulo partido, frase grande, píldoras, rejilla de dos columnas desfasadas con ancho según el tamaño real, barra fija con "Entrar a la sala". Todo con CSS sobre el mismo HTML (`html:not(.is-walking)`).
+- **Licencias:** casamomo.at es solo referencia de estilo; no se usan sus imágenes, textos, logotipo ni su tipografía (EL PACRE). Seguimos con Fraunces y la fuente del sistema.
+- **Sin dependencias nuevas.**
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

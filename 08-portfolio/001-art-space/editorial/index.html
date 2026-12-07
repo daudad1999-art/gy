@@ -15,6 +15,13 @@
 <body>
   <a class="skip-link" href="#recorrido">Saltar al recorrido</a>
 
+  <!-- Barra del catálogo (v0.14): solo en el modo catálogo, fija arriba -->
+  <nav class="catalog-bar" aria-label="Exposición">
+    <a class="catalog-bar__mark" href="#top" data-back-to-top>Luz de <em>tarde</em></a>
+    <a class="catalog-bar__link" href="#recorrido">Obras</a>
+    <button type="button" class="catalog-bar__enter" data-enter-room>Entrar a la sala <span aria-hidden="true">↗</span></button>
+  </nav>
+
   <header class="intro">
     <!-- EDITAR: portada (antetítulo, título en dos líneas, entradilla y datos) -->
     <div class="intro__text">
@@ -25,7 +32,7 @@
       </h1>
       <p class="intro__lede">
         Ocho obras, de 1830 a 1906, sobre una misma pregunta: cómo se pinta la luz.
-        Mientras las recorres, cae la tarde.
+        <span class="intro__soft">Mientras las recorres, cae la tarde.</span>
       </p>
       <dl class="intro__facts">
         <div><dt>Obras</dt><dd>8</dd></div>
@@ -50,7 +57,11 @@
   </header>
 
   <main id="recorrido" tabindex="-1">
-    <h2 class="visually-hidden">Recorrido</h2>
+    <!-- Cabecera del catálogo: en el pasillo solo la oyen los lectores de pantalla -->
+    <div class="catalog-head">
+      <p class="pill"><span>8</span> Obras</p>
+      <h2 class="catalog-head__title">Catálogo</h2>
+    </div>
     <!-- Escenario del paseo: en el modo pasillo es una pista alta con una vista fija en 3D -->
     <div class="stage" data-stage>
       <div class="stage__view">
@@ -113,6 +124,7 @@
         <input type="checkbox" data-enter-sound checked>
         Con sonido <span class="threshold__hint">(muy suave; se apaga cuando quieras)</span>
       </label>
+      <button type="button" class="threshold__catalog" data-enter-catalog>o ver el catálogo</button>
     </div>
   </dialog>
 

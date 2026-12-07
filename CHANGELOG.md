@@ -148,6 +148,10 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **chore:** texturas copiadas de HABITAT y recomprimidas (≈250 KB en total, carga solo en el pasillo).
 - **docs:** D-032, créditos en el README.
 
+## 2026-12-07 — ART SPACE · "Luz de tarde" v0.14 (catálogo online)
+- **feat:** catálogo oscuro y cálido: rótulo grande, frase escalonada, píldoras, rejilla de dos columnas desfasadas, etiquetas de tamaño y capítulo, barra fija con "Entrar a la sala"; enlace "o ver el catálogo" en la entrada.
+- **docs:** D-036, README, STATE.
+
 ## 2026-12-07 — ART SPACE · "Luz de tarde" v0.13 (entrada directa)
 - **feat:** portada de una pantalla (título, frase, "Entrar", casilla de sonido) que lleva sin scroll a las puertas y al pasillo; la portada con la imagen grande solo se ve en modo editorial.
 - **docs:** D-035, README, STATE.

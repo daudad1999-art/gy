@@ -1363,3 +1363,268 @@ body::after {
 .threshold__walk { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.6rem; row-gap: 0.1rem; }
 .threshold__hint { flex-basis: 100%; text-align: center; font-size: var(--step--1); color: var(--room-muted); }
 .threshold__text { max-width: 34ch; }
+
+/*
+  10. Catálogo (v0.14, decisión del fundador: "simple y elegante", a lo casamomo.at).
+  Es el modo sin paseo (html:not(.is-walking)): fondo casi negro cálido, texto
+  crema, rótulo grande partido, una frase grande, rejilla de dos columnas
+  desfasadas, título pequeño y etiquetas en píldora. Mucho aire.
+  Contraste: crema #f1e4c6 sobre #14110d ≈ 15:1; atenuado #b8aa8e ≈ 8:1;
+  acento #e3a46c ≈ 8:1.
+*/
+html:not(.is-walking) {
+  color-scheme: dark;
+  --ink: #f1e4c6;
+  --muted: #b8aa8e;
+  --light: #e3a46c;
+  --cat-bg: #14110d;
+  --cat-line: rgb(241 228 198 / 0.18);
+}
+html:not(.is-walking) body {
+  /* La luz de la tarde sigue ahí, muy tenue */
+  background:
+    radial-gradient(ellipse 80% 60% at calc(var(--sun-x) + 20%) var(--sun-y), rgb(var(--light-rgb) / 0.07), transparent 70%) fixed,
+    var(--cat-bg);
+}
+html:not(.is-walking) body::before { opacity: 0.05; }
+html:not(.is-walking) .skip-link { background: var(--ink); color: var(--cat-bg); }
+html:not(.is-walking) .sound--page { color: #1d1b18; }
+
+/* Píldora: etiqueta pequeña con borde fino */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0;
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  background: rgb(241 228 198 / 0.07);
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Barra fija */
+.catalog-bar { display: none; }
+html:not(.is-walking) .catalog-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.9rem max(1.25rem, (100% - 80rem) / 2);
+  background: linear-gradient(rgb(20 17 13 / 0.92), rgb(20 17 13 / 0));
+}
+.catalog-bar__mark {
+  margin-right: auto;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  font-weight: 350;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.catalog-bar__link,
+.catalog-bar__enter {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.9rem;
+  border-radius: 3px;
+  font: inherit;
+  font-size: var(--step--1);
+  text-decoration: none;
+}
+.catalog-bar__link { background: rgb(241 228 198 / 0.07); }
+.catalog-bar__enter {
+  gap: 0.4rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--cat-bg);
+  cursor: pointer;
+}
+.catalog-bar__enter:hover { background: #fff8e6; }
+.catalog-bar a:hover { color: var(--light); }
+
+/* Portada: rótulo partido de lado a lado, frase grande y detalle de Monet */
+html:not(.is-walking) .intro {
+  display: block;
+  min-height: 0;
+  padding-block: 7rem var(--space-l);
+}
+html:not(.is-walking) .intro .eyebrow { color: var(--muted); }
+html:not(.is-walking) .intro__title {
+  margin-top: var(--space-m);
+  font-size: clamp(4.2rem, 1rem + 14vw, 15rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+}
+html:not(.is-walking) .intro__title .line:nth-child(2) { text-align: right; }
+html:not(.is-walking) .intro__lede {
+  max-width: 21ch;
+  margin: var(--space-l) 0 0 auto;
+  text-align: right;
+  font-size: clamp(1.7rem, 1rem + 2.6vw, 3.4rem);
+  font-weight: 330;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.intro__soft { color: var(--muted); }
+html:not(.is-walking) .intro__facts {
+  gap: 0.5rem;
+  margin-top: var(--space-l);
+  padding: 0;
+  border: 0;
+}
+html:not(.is-walking) .intro__facts > div {
+  display: inline-flex;
+  gap: 0.45em;
+  padding: 0.3em 0.85em;
+  border-radius: 999px;
+  background: rgb(241 228 198 / 0.07);
+}
+html:not(.is-walking) .intro__facts dt,
+html:not(.is-walking) .intro__facts dd {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1.4;
+}
+html:not(.is-walking) .intro__facts dt::after { content: ":"; }
+html:not(.is-walking) .intro__detail { position: relative; margin-top: var(--space-l); }
+html:not(.is-walking) .intro__detail img {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(1.5rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.5rem) 0 0;
+  box-shadow: none;
+}
+html:not(.is-walking) .intro__detail figcaption {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  margin: 0;
+  padding: 0.3em 0.85em;
+  border-radius: 999px;
+  background: rgb(20 17 13 / 0.78);
+  color: var(--ink);
+}
+
+/* Cabecera de la rejilla: contador a la izquierda, título grande a la derecha */
+.catalog-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not(.is-walking) .catalog-head {
+  position: static;
+  width: var(--page);
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  margin: var(--space-l) auto var(--space-l);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: var(--space-s);
+  border-bottom: 1px solid var(--cat-line);
+}
+.catalog-head .pill span { font-variant-numeric: tabular-nums; }
+.catalog-head__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2.4rem, 1.4rem + 4vw, 5.5rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+/* Rejilla: dos columnas desfasadas; el tamaño de cada obra sigue su tamaño real */
+html:not(.is-walking) .gallery { gap: var(--space-l) clamp(1.5rem, 4vw, 4rem); }
+html:not(.is-walking) .work { display: flex; flex-direction: column; align-items: stretch; gap: 0.9rem; }
+html:not(.is-walking) .work__frame {
+  width: 100%;
+  overflow: hidden;
+  background: #241f18;
+  box-shadow: none;
+}
+html:not(.is-walking) .work__caption {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0.2rem 1rem;
+  text-align: left !important;
+}
+html:not(.is-walking) .work__number {
+  grid-column: 1 / -1;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+html:not(.is-walking) .work__title {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+html:not(.is-walking) .work__meta { grid-column: 1; margin: 0; font-size: var(--step--1); }
+html:not(.is-walking) .work__tags {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.35rem;
+  margin: 0;
+}
+html:not(.is-walking) .work__cta,
+html:not(.is-walking) .work__note { display: none; }
+.work__tags { display: none; }
+html:not(.is-walking) .work:has(.work__open:focus-visible) .work__frame { outline-color: var(--light); }
+
+@media (min-width: 48rem) {
+  html:not(.is-walking) .gallery { grid-template-columns: 1fr 1fr; align-items: start; }
+  /* La columna derecha baja: el desfase de Casa Momo */
+  html:not(.is-walking) .work:nth-child(even) { margin-top: var(--space-xl); }
+  html:not(.is-walking) .work:nth-child(odd):not(:first-child) { margin-top: calc(var(--space-l) * -1); }
+  /* Ancho según el tamaño real (--scale de app.js): lo pequeño ocupa menos */
+  html:not(.is-walking) .work__frame { width: clamp(62%, calc(var(--scale, 1) * 64%), 100%); }
+  html:not(.is-walking) .work__frame { align-self: start; }
+  html:not(.is-walking) .work:nth-child(even) .work__frame { align-self: end; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.is-walking) .work__image { transition: transform 1.2s var(--ease-out); }
+  html:not(.is-walking) .work:hover .work__image { transform: scale(1.03); }
+}
+
+html:not(.is-walking) .footer,
+html:not(.is-walking) .intro__facts { border-color: var(--cat-line); }
+
+/* Entrada: el enlace discreto al catálogo */
+.threshold__catalog {
+  display: block;
+  margin: 0.4rem auto 0;
+  padding: 0.6rem 1rem;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--step--1);
+  color: var(--room-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.threshold__catalog:hover { color: var(--room-ink); }
+/* En el catálogo, "Entrar a la sala" (barra) sustituye al botón de paseo de abajo */
+html:not(.is-walking) .controls [data-walk] { display: none; }
+@media (max-width: 30rem) {
+  html:not(.is-walking) .catalog-bar__link { display: none; }
+  html:not(.is-walking) .catalog-bar__mark { font-size: var(--step-0); }
+}

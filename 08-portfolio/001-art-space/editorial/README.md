@@ -1,8 +1,13 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.13)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.14)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.14 — catálogo online**
+- **Catálogo oscuro, simple y elegante** (referencia de estilo: casamomo.at; no se copia nada suyo, solo el tono). Fondo casi negro cálido y texto crema, un rótulo grande partido de lado a lado ("Luz de" / "tarde"), una frase grande alineada a la derecha y los datos en píldoras.
+- **Rejilla de dos columnas desfasadas.** Cada obra ocupa un ancho según su tamaño real; debajo, el título pequeño, autor y fecha, y etiquetas con el tamaño en cm y el capítulo. Al pasar el ratón la imagen se acerca un poco.
+- **Barra fija** con "Luz de tarde", "Obras" y un botón crema "Entrar a la sala", que lleva por las puertas al pasillo. En la entrada hay un enlace discreto: "o ver el catálogo".
 
 **Novedades de la v0.13 — entrada directa**
 - **Un clic y estás dentro.** La portada es una sola pantalla oscura: el título aparece suave, una frase explica cómo se recorre y un botón dice "Entrar". El sonido es una casilla (marcada; Esc entra en silencio).
@@ -152,6 +157,7 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - [x] v0.11 · Pasillo compacto probado a 1280 y 375 px: marcos, lámparas y franja de piedra visibles; las obras que pasan ya no cruzan la vista como "fantasmas"; el visor abre y cierra; sin desbordamiento a 375 px; sin errores en la consola. **Pendiente:** fluidez real en el HP OMEN y en un móvil; repasar la contemplación y la inmersión profunda con calma (en el panel de pruebas solo se comprobó el visor).
 - [x] v0.12 · Probado a 1280 y 375 px: las puertas se abren al llegar, las lámparas se encienden en orden y la cámara llega sola a la primera obra (cam 530) y empieza a contemplarla; capítulos legibles en la pared; sala final con nicho, banco (más estrecho que el pasillo en móvil) y última obra de frente; contemplación e inmersión profunda en la última obra; sin desbordamiento a 375 px; sin errores en la consola. **Pendiente de verificar:** los clics de las lámparas con sonido (de oído) y la fluidez del travelling en el HP OMEN y en un móvil.
 - [x] v0.13 · Entrada probada a 1280 y 375 px: "Entrar" lleva sin scroll a las puertas, se abren, la cámara llega a la primera obra (cam 530) y la contempla; Esc entra en silencio con el mismo recorrido; el foco queda en el h1 (oculto a la vista); sin desbordamiento ni errores. **Pendiente:** probarlo con lector de pantalla (NVDA).
+- [x] v0.14 · Catálogo probado a 375, 768 y 1280 px: "o ver el catálogo" entra sin paseo; rejilla desfasada en 2 columnas (1 en móvil); el visor abre y cierra desde el catálogo; "Entrar a la sala" lleva a las puertas y a la primera obra (cam 530); el botón de paseo del pasillo vuelve al catálogo; sin desbordamiento ni errores. Contraste calculado: crema ≈ 15:1, atenuado ≈ 8:1, acento ≈ 8:1 (**estimado**, pendiente de medir con una herramienta).
 - [ ] Pendiente: fluidez real del pasillo en el equipo de referencia y en un móvil modesto (el panel de pruebas va a 1 fps, ver E-009). Escuchar los pasos y el eco.
 - [ ] Pendiente: probar en un móvil real la inclinación (Android sin permiso; iPhone pide permiso al entrar).
 - [ ] Mejora posible: en móvil los botones de abajo quedan como iconos (el nombre sigue disponible para lectores de pantalla); valorar si se entienden.

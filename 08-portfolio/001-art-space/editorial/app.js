@@ -114,6 +114,12 @@
     caption.append(heading);
 
     caption.append(el("p", "work__meta", work.artist + " · " + work.date));
+    // Etiquetas del catálogo (v0.14): tamaño real y capítulo
+    const tags = el("p", "work__tags");
+    if (work.size) tags.append(el("span", "pill", work.size.map((cm) => Math.round(cm)).join(" × ") + " cm"));
+    const inChapter = (config.chapters || []).filter((c) => c.from <= index).pop();
+    if (inChapter) tags.append(el("span", "pill", "Cap. " + inChapter.number));
+    if (tags.childElementCount) caption.append(tags);
     const cta = el("span", "work__cta", "Ver de cerca");
     cta.setAttribute("aria-hidden", "true");
     caption.append(cta);
@@ -1262,10 +1268,10 @@
 
   // v0.13: un solo botón. Entrar = paseo (pasillo 3D si no se pide reducir movimiento);
   // al apagarse la entrada quedan las puertas de la sala, que se abren solas (2f).
-  function enter(withSound) {
+  function enter(withSound, toRoom = true) {
     remember.set();
     if (withSound && Ambience.supported) setSound(true);
-    setWalking(true);
+    setWalking(toRoom); // "o ver el catálogo": sin paseo (v0.14)
     startTilt();
     const open = () => {
       threshold.close();
@@ -1286,6 +1292,8 @@
     threshold.showModal();
     const soundChoice = threshold.querySelector("[data-enter-sound]");
     threshold.querySelector("[data-enter]").addEventListener("click", () => enter(!!soundChoice && soundChoice.checked));
+    const toCatalog = threshold.querySelector("[data-enter-catalog]");
+    if (toCatalog) toCatalog.addEventListener("click", () => enter(!!soundChoice && soundChoice.checked, false));
     if (!Ambience.supported) threshold.querySelector("[data-enter-sound-label]").hidden = true;
     // Esc: entrar en silencio
     threshold.addEventListener("cancel", (event) => {
@@ -1304,12 +1312,26 @@
   openFromHash();
   window.addEventListener("hashchange", openFromHash);
 
-  const back = document.querySelector("[data-back-to-top]");
-  if (back) {
+  document.querySelectorAll("[data-back-to-top]").forEach((back) => {
     back.addEventListener("click", (event) => {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
       document.querySelector(".skip-link").focus({ preventScroll: true });
     });
+  });
+
+  /* ---------- 9. Catálogo (v0.14) ---------- */
+  // "Entrar a la sala": del catálogo al pasillo, por las puertas (2f)
+  const enterRoom = document.querySelector("[data-enter-room]");
+  if (enterRoom) {
+    enterRoom.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      setWalking(true);
+      startTilt();
+      if (corridor) window.scrollTo({ top: stage.offsetTop, behavior: "instant" });
+      requestDay();
+    });
   }
+  const count = document.querySelector(".catalog-head .pill span");
+  if (count) count.textContent = works.length;
 })();
