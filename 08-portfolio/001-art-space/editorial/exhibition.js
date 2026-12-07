@@ -41,6 +41,19 @@ window.EXHIBITION = {
   ],
 
   /*
+    Capítulos (v0.12): textos pintados en la pared del pasillo, como el
+    vinilo de un museo. Cada uno empieza en la obra "from" (0 = la primera)
+    y se lee en la pared de esa obra, justo antes de ella.
+      number  numeral del capítulo; title  título; text  una frase (texto propio)
+    La última obra no va en la pared: cuelga sola al fondo, en la sala final.
+  */
+  chapters: [
+    { from: 0, number: "I", title: "El tiempo que hace", text: "Una ola, una playa, una calle mojada: pintar la luz empieza por mirar el cielo." },
+    { from: 3, number: "II", title: "La luz en pedazos", text: "Puntos y pinceladas: el color se separa para que el ojo vuelva a juntarlo." },
+    { from: 6, number: "III", title: "La última luz", text: "Final del verano, final del día. Al fondo, una sala para quedarse." },
+  ],
+
+  /*
     Obras, en el orden del recorrido. Campos de cada obra:
       slug          identificador para el enlace directo (#slug), sin espacios
       title, originalTitle, artist, date, medium, origin, credit

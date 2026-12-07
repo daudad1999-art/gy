@@ -251,6 +251,15 @@ Formato: ID · fecha · decisión · motivo · alternativas · estado. Las decis
 - **Sin dependencias nuevas.**
 - **Estado:** vigente.
 
+## D-034 · 2026-12-07 · ART SPACE: llegada de cine, capítulos en la pared y sala final
+- **Decisión del fundador:** llevar el pasillo "un pelín más lejos". Eligió: entrada de cine, textos en la pared y sala final. Descartó la luz que sigue a la mirada.
+- **Elección:**
+  - Llegada: puertas en 2D con perspectiva propia, encima de todo; lámparas encendidas con `transition-delay = --i · 260 ms` (un `filter` en el marco, barato); travelling de scroll de 2,8 s que se cancela con cualquier gesto. Solo si el paseo se activa antes de llegar al pasillo y una vez por carga.
+  - Capítulos: datos en `exhibition.js` (`chapters`), dibujados en un segundo espacio 3D (`.room`) que gira con la mirada; texto oculto para lectores de pantalla en la primera obra de cada capítulo.
+  - Sala final: una pared del tamaño exacto de la sección del pasillo, a `(n)·SPACING + 12` px; la cámara se detiene ante la última obra (`END = n·SPACING − VIEW`); sustituye a la ventana y al haz.
+- **Sin dependencias nuevas.** Reutiliza las texturas CC0 de D-032.
+- **Estado:** vigente.
+
 ## D-006 · 2026-12-04 · IA generativa: empezar por Higgsfield, solo tendencias de "dirección controlada"
 - **Decisión del fundador:** empezar la investigación de IA por las tendencias de Higgsfield.
 - **Elegimos:** referencias (T2), keyframes inicio/fin (T3), dirección cinematográfica (T4) y borradores baratos (T9). Descartadas las plantillas virales de meme (T8).

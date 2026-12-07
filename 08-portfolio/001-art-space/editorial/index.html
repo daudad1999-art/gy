@@ -68,9 +68,22 @@
         <span class="corridor__veil" aria-hidden="true"></span>
         <span class="corridor__beam" aria-hidden="true"></span>
         <canvas class="corridor__dust" aria-hidden="true"></canvas>
+        <!-- Lo fijo de la sala, en 3D: textos de capítulo, pared y banco de la sala final (app.js 2e) -->
+        <div class="room" data-room aria-hidden="true">
+          <div class="room__end">
+            <p class="room__end-line">Fin del recorrido</p>
+          </div>
+          <span class="room__bench"><span class="room__seat"></span></span>
+        </div>
         <ol class="gallery" data-gallery>
           <!-- app.js genera aquí una ficha por obra a partir de exhibition.js -->
         </ol>
+        <!-- Puertas de la sala: se abren al llegar al pasillo (app.js 2f) -->
+        <div class="doors" aria-hidden="true">
+          <span class="doors__leaf doors__leaf--left"></span>
+          <span class="doors__leaf doors__leaf--right"></span>
+          <p class="doors__plaque">Sala 1 · Luz de <em>tarde</em></p>
+        </div>
       </div>
     </div>
     <noscript>

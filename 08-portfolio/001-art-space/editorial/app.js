@@ -19,7 +19,7 @@
   if (!gallery || !viewer || works.length === 0) return;
 
   // Si ambience.js no carga, la exposición sigue funcionando en silencio
-  const Ambience = window.Ambience || { play() {}, field() {}, listen() {}, setNight() {}, step() {}, setEnabled() {}, isEnabled: () => false, supported: false };
+  const Ambience = window.Ambience || { play() {}, field() {}, listen() {}, setNight() {}, lightsOn() {}, step() {}, setEnabled() {}, isEnabled: () => false, supported: false };
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -80,6 +80,10 @@
 
     const item = el("li", "work" + (isPortrait ? " work--portrait" : ""));
     item.id = work.slug;
+    item.style.setProperty("--i", index); // orden de encendido de su lámpara (2f)
+    // Capítulo que empieza en esta obra: en el pasillo se lee en la pared; aquí, para lectores de pantalla
+    const chapter = (config.chapters || []).find((c) => c.from === index);
+    if (chapter) item.append(el("p", "visually-hidden", "Capítulo " + chapter.number + ": " + chapter.title + ". " + chapter.text));
 
     const frame = el("figure", "work__frame");
     const img = el("img", "work__image");
@@ -216,6 +220,13 @@
   const stage = document.querySelector("[data-stage]");
   const SPACING = 750;  // px de pasillo entre obra y obra (= --sp en styles.css 7d)
   const VIEW = 220;     // a cuántos px de la obra te paras a mirarla
+  // La cámara termina delante de la última obra, que cuelga sola en la sala final (v0.12)
+  const END = works.length * SPACING - VIEW;
+  const LAST = works.length - 1;
+  // Niebla del fondo: lo que está más lejos de FOG_FAR no se ve; a FOG_NEAR ya se ve entero
+  const FOG_FAR = 4600;
+  const FOG_NEAR = 3600;
+  const fog = (z) => clamp((z + FOG_FAR) / (FOG_FAR - FOG_NEAR), 0, 1);
   let walking = false;  // modo paseo activado
   let corridor = false; // paseo en 3D (solo sin "reducir movimiento")
   let cam = 0;
@@ -269,7 +280,7 @@
 
   // Devuelve true mientras la cámara (o el acercamiento) siga en movimiento
   function placeWorks(now) {
-    camTarget = corridorProgress() * works.length * SPACING;
+    camTarget = corridorProgress() * END;
     const dt = camTime ? Math.min(now - camTime, 100) : 16.7;
     camTime = now;
     cam += (camTarget - cam) * (1 - Math.exp(-dt / CAM_TAU));
@@ -285,7 +296,7 @@
 
     root.style.setProperty("--cam", cam.toFixed(1));
     // Cuánto te has acercado al fondo: la ventana crece un poco
-    root.style.setProperty("--approach", (cam / (works.length * SPACING)).toFixed(4));
+    root.style.setProperty("--approach", (cam / END).toFixed(4));
     // Media anchura del pasillo, medida en el suelo y guardada (leerla en cada fotograma forzaría un recálculo de diseño)
     if (!halfWidth && floor) halfWidth = floor.offsetWidth / 2;
     const wall = halfWidth || Math.min(window.innerWidth * 0.3, 400);
@@ -298,6 +309,7 @@
     */
     const nearest = { "-1": -1, "1": -1 };
     works.forEach((work, index) => {
+      if (index === LAST) return; // la última cuelga al fondo, no en una pared
       const side = index % 2 === 0 ? -1 : 1;
       const best = nearest[side];
       if (best < 0 || Math.abs(workDistance(index)) < Math.abs(workDistance(best))) nearest[side] = index;
@@ -335,11 +347,12 @@
       }
       const u = workDistance(index);
       const side = index % 2 === 0 ? -1 : 1;     // pares a la izquierda
-      const onWall = smoothstep(clamp(Math.abs(u) * 2, 0, 1)) * (1 - near); // 0 = te mira, 1 = en la pared (en el pasillo estrecho vuelve pronto)
+      const last = index === LAST; // sala final: siempre de frente, en la pared del fondo
+      const onWall = last ? 0 : smoothstep(clamp(Math.abs(u) * 2, 0, 1)) * (1 - near); // 0 = te mira, 1 = en la pared (en el pasillo estrecho vuelve pronto)
       const x = side * (wall - 60) * onWall;
       const angle = -side * 78 * onWall;
       // Aparece desde la penumbra del fondo y desaparece al pasar a tu lado
-      const fadeIn = clamp((z + 4 * SPACING) / SPACING, 0, 1);
+      const fadeIn = last ? fog(z) : clamp((z + 4 * SPACING) / SPACING, 0, 1);
       const fadeOut = clamp(1 - (z + VIEW * 0.6) / (VIEW * 1.2), 0, 1); // se va antes de pasar a tu lado
       const opacity = inside > 0 ? 1 : Math.min(fadeIn, fadeOut);
       item.style.transform =
@@ -353,7 +366,7 @@
         sounds.push({
           id: index,
           name: works[index].ambience,
-          x: (side * wall * (1 - focus)) / PX_PER_M,
+          x: last ? 0 : (side * wall * (1 - focus)) / PX_PER_M,
           y: 0.3,
           z: Math.min(z, -40) / PX_PER_M,
           // Dentro del cuadro, su ambiente crece y los demás se apagan
@@ -361,6 +374,7 @@
         });
       }
     });
+    placeRoom(wall);
     if (!viewer.open) Ambience.field(sounds);
 
     // Pasos: uno cada ~140 px de pasillo recorridos
@@ -379,6 +393,118 @@
       item.style.opacity = "";
       item.style.pointerEvents = "";
     });
+  }
+
+  /* ---------- 2e. La sala: textos de capítulo y sala final (v0.12) ---------- */
+  /*
+    Lo que no se mueve de la sala vive en .room, otro espacio 3D que gira con
+    la mirada igual que las obras (styles.css 7g):
+    - Textos de capítulo (config.chapters) pintados en la pared, girados 90°,
+      un poco antes de la primera obra del capítulo.
+    - La pared del fondo, perpendicular al pasillo: ocupa justo su sección
+      (2 · media anchura × alto), así que encaja con suelo, techo y paredes.
+      En ella cuelga sola la última obra (placeWorks, LAST).
+    - Un banco delante de esa última obra.
+    Lo lejano aparece desde la niebla del fondo (fog), donde se pierden los planos.
+  */
+  const room = document.querySelector("[data-room]");
+  const roomEnd = room && room.querySelector(".room__end");
+  const bench = room && room.querySelector(".room__bench");
+  const END_WALL = (LAST + 1) * SPACING + 12; // px desde la entrada hasta la pared del fondo
+  const BENCH_AT = END_WALL - 330;           // el banco, 3,3 m antes de la pared
+  const CHAPTER_AT = 0.38;                   // tramos antes de su primera obra
+  const chapterTexts = (config.chapters || []).map((chapter) => {
+    const text = el("div", "room__chapter");
+    text.append(
+      el("p", "room__number", chapter.number),
+      el("p", "room__title", chapter.title),
+      el("p", "room__text", chapter.text)
+    );
+    if (room) room.prepend(text);
+    return { chapter, text };
+  });
+
+  function placeRoom(wall) {
+    if (!room) return;
+    chapterTexts.forEach(({ chapter, text }) => {
+      const side = chapter.from % 2 === 0 ? -1 : 1; // la pared de su primera obra
+      const z = cam - (chapter.from + 1 - CHAPTER_AT) * SPACING;
+      const opacity = Math.min(clamp((z + 4 * SPACING) / SPACING, 0, 1), clamp(1 - (z + 60) / 200, 0, 1));
+      text.style.transform =
+        "translate(-50%, -50%) translate3d(" + (side * (wall - 3)).toFixed(1) + "px, -20px, " + z.toFixed(1) + "px) rotateY(" + -side * 90 + "deg)";
+      text.style.opacity = opacity.toFixed(3);
+    });
+    const zEnd = cam - END_WALL;
+    roomEnd.style.transform = "translateZ(" + zEnd.toFixed(1) + "px)";
+    roomEnd.style.opacity = fog(zEnd).toFixed(3);
+    const zBench = cam - BENCH_AT;
+    bench.style.transform = "translateZ(" + zBench.toFixed(1) + "px)";
+    bench.style.opacity = fog(zBench).toFixed(3);
+  }
+
+  /* ---------- 2f. Llegada: se abren las puertas y se encienden las lámparas (v0.12) ---------- */
+  /*
+    Si el visitante activa el paseo antes de llegar al pasillo, la sala lo
+    espera cerrada y a oscuras (.is-closed, .is-unlit). Al llegar:
+    1. Las puertas se abren hacia dentro (CSS, 1,9 s).
+    2. Las lámparas se encienden una a una, de la más cercana a la más
+       lejana (transition-delay = --i · 260 ms), con un clic cada una.
+    3. La cámara avanza sola hasta la primera obra, como un travelling.
+       Cualquier gesto del visitante (rueda, toque, tecla) lo detiene.
+    Una vez por visita a la página. Sin "reducir movimiento" (no hay pasillo).
+  */
+  const doors = document.querySelector(".doors");
+  const LAMP_GAP = 260; // ms entre lámpara y lámpara (= styles.css 7h)
+  let arrival = "";     // "" | "armed" (esperando) | "done"
+  let dolly = 0;
+
+  function armArrival() {
+    if (!doors || arrival || !corridor) return;
+    if (window.scrollY > stage.offsetTop - 2) {
+      arrival = "done"; // ya está dentro (recarga a mitad de pasillo): sin ceremonia
+      return;
+    }
+    arrival = "armed";
+    root.classList.add("is-closed", "is-unlit");
+  }
+
+  function disarmArrival() {
+    if (arrival !== "armed") return;
+    arrival = "";
+    root.classList.remove("is-closed", "is-unlit");
+  }
+
+  function openDoors() {
+    arrival = "done";
+    root.classList.remove("is-closed");
+    root.classList.add("is-lighting");
+    setTimeout(() => {
+      root.classList.remove("is-unlit");
+      Ambience.lightsOn(works.length, LAMP_GAP / 1000);
+    }, 900);
+    setTimeout(() => root.classList.remove("is-lighting"), 900 + works.length * LAMP_GAP + 900);
+
+    // Travelling hasta el punto de mirar la primera obra
+    const from = window.scrollY;
+    const to = stage.offsetTop + ((SPACING - VIEW) / END) * (stage.offsetHeight - window.innerHeight);
+    if (to <= from + 4) return;
+    const GESTURES = ["wheel", "touchstart", "keydown", "pointerdown"];
+    const stop = () => {
+      cancelAnimationFrame(dolly);
+      dolly = 0;
+      GESTURES.forEach((type) => window.removeEventListener(type, stop));
+    };
+    GESTURES.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+    const t0 = performance.now() + 500;
+    const DURATION = 2800;
+    const frame = (now) => {
+      const k = clamp((now - t0) / DURATION, 0, 1);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; // suave al salir y al llegar
+      window.scrollTo({ top: from + (to - from) * e, behavior: "instant" });
+      if (k < 1) dolly = requestAnimationFrame(frame);
+      else stop();
+    };
+    dolly = requestAnimationFrame(frame);
   }
 
   /* ---------- 2d. Atmósfera: polvo en el haz de luz ---------- */
@@ -534,10 +660,10 @@
   // Lleva el scroll al punto desde el que se mira la obra `index`
   function scrollToWork(index) {
     if (corridor) {
-      const target = ((index + 1) * SPACING - VIEW) / (works.length * SPACING);
+      const target = ((index + 1) * SPACING - VIEW) / END;
       const range = stage.offsetHeight - window.innerHeight;
       window.scrollTo({ top: stage.offsetTop + target * range, behavior: "auto" });
-      lastCam = cam = camTarget = target * works.length * SPACING; // saltar: sin pasos ni inercia
+      lastCam = cam = camTarget = target * END; // saltar: sin pasos ni inercia
       camTime = 0;
     } else {
       gallery.children[index].scrollIntoView({ block: "center" });
@@ -559,6 +685,8 @@
     let light = mix(a.light, b.light, t);
 
     // Mientras la cámara se desliza, pedimos otro fotograma
+    // Al llegar al pasillo con la sala cerrada, se abren las puertas (2f)
+    if (arrival === "armed" && corridor && window.scrollY >= stage.offsetTop - window.innerHeight * 0.1) openDoors();
     if (corridor && placeWorks(typeof now === "number" ? now : performance.now())) requestDay();
     // Cada obra tiñe un poco la luz cuando está cerca del centro de la pantalla
     const near = nearestWork();
@@ -1001,6 +1129,8 @@
     if (corridor) items.forEach((item) => item.classList.add("is-lit"));
     if (corridor) startDust();
     else stopDust();
+    if (corridor) armArrival();
+    else disarmArrival();
     try { sessionStorage.setItem(WALK_KEY, on ? "1" : ""); } catch (e) { /* sin almacenamiento */ }
 
     if (keep) scrollToWork(anchor);

@@ -166,3 +166,9 @@ Al pintar en un búfer intermedio (HalfFloat), el vidrio se mezcla antes de comp
 - Al compactar el pasillo de ART SPACE (v0.11), las obras que quedaban atrás pasaban junto a la cámara aún medio giradas hacia el visitante: grandes, semitransparentes, como fantasmas.
 - Con un pasillo ancho no se notaba porque quedaban fuera del encuadre. Cambiar una medida (ancho, separación) cambia qué entra en la vista cerca del ojo.
 - **Regla:** tras cambiar la escala de un espacio, haz una captura en el punto de paso entre dos objetos, no solo frente a uno.
+
+## 2026-12-07 · CSS 3D · Un objeto con la sección exacta del pasillo encaja solo
+- La pared del fondo de ART SPACE (v0.12) tiene el mismo ancho, alto y `top` que el corte del pasillo y solo se mueve en z.
+- Como suelo, techo y paredes salen de esa misma sección, la proyección encaja a cualquier distancia, sin calcular nada.
+- Lo que hay detrás queda tapado por orden de pintado: va en otro contexto 3D, después en el HTML.
+- **Aplicar:** para añadir arquitectura a un espacio CSS 3D, define cada pieza con las mismas variables (`--half`, `--eye`, `--wall-h`) que los planos existentes.

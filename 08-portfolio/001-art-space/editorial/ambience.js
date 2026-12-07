@@ -371,6 +371,12 @@ window.Ambience = (function () {
     src.stop(t + 0.1);
   }
 
+  // Llegada (v0.12): un clic por lámpara, de la más cercana a la más lejana
+  function lightsOn(count, gap) {
+    if (!ctx || !enabled) return;
+    for (let i = 0; i < count; i++) click(i * gap, 0.15 - i * 0.008);
+  }
+
   function startHum() {
     if (hum) return;
     hum = { out: gain(0), oscs: [] };
@@ -492,6 +498,7 @@ window.Ambience = (function () {
     field: setField,
     listen,
     setNight,
+    lightsOn,
     step,
     setEnabled,
     isEnabled: () => enabled,

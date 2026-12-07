@@ -67,3 +67,11 @@ Oscurece la sala con **una sola capa** (`.corridor__veil`) colocada por debajo d
 - **Lámpara de cuadro:** `::before` es la barra de latón (degradado + vástago de 3 px); `::after` es el cono, un `radial-gradient` con `mix-blend-mode: screen`. Ocúltalos al atravesar el cuadro.
 - **Franja de piedra:** una capa más del fondo del suelo, de borde a borde entre el 22 % y el 78 %, con cantos de latón; el reflejo de `box-reflect` la hace parecer pulida.
 - **Obras al pasar:** en un pasillo estrecho, devuélvelas a la pared pronto (`smoothstep(|u|·2)`) y desvanécelas antes de que lleguen a tu lado; si no, cruzan la vista grandes y medio giradas.
+
+## Ampliaciones de la v0.12 (llegada, capítulos y sala final)
+- **Segundo espacio 3D para lo fijo:** `.room` (hermano de `.gallery`, antes en el HTML) lleva la misma transformación de mirada. Lo que va antes en el HTML se pinta detrás: los textos de pared nunca tapan una obra.
+- **Texto en la pared:** `translate3d(lado · (media anchura − 3px), y, z) rotateY(−lado · 90deg)`.
+- **Pared del fondo que encaja:** un plano con el mismo ancho, alto y `top` que la sección del pasillo, movido solo con `translateZ`. Como las paredes, el suelo y el techo son planos de la misma sección, encaja a cualquier distancia. Aparece desde la niebla: opacidad de 0 a 1 entre 4600 y 3600 px.
+- **Cámara que se detiene:** `camTarget = progreso · (n · SPACING − VIEW)`. Así el final del scroll es el punto de mirar la última obra.
+- **Encendido en cadena:** `--i` en cada obra y `transition-delay: calc(var(--i) * 260ms)` activos solo durante la clase `.is-lighting`. Si no, el retraso afectaría también a la contemplación.
+- **Travelling:** anima `scrollY` (no la cámara) con un easing cúbico; la cámara con inercia hace el resto. Cancélalo con `wheel`, `touchstart`, `keydown` y `pointerdown`.

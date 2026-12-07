@@ -1,8 +1,13 @@
-# ART SPACE · Modo editorial — "Luz de tarde" (v0.11)
+# ART SPACE · Modo editorial — "Luz de tarde" (v0.12)
 
 Exposición online de PROJECT 001. Galería web **sin 3D y sin dependencias**: solo HTML, CSS, JavaScript y una tipografía libre alojada en el propio repositorio.
 
 **Idea firma: el día pasa mientras recorres la exposición.** Al hacer scroll, la hora avanza de 16:00 a 20:30: la luz de la sala se desplaza y se vuelve más cálida, la pared cambia de tono, las sombras de los cuadros se alargan hacia el otro lado y un pequeño reloj marca la hora. El recorrido termina con la sala a oscuras a las 20:30.
+
+**Novedades de la v0.12 — llegada, capítulos y sala final**
+- **Entrada de cine.** Con el paseo activado, la sala te espera cerrada: dos puertas de madera con tiradores de latón y una placa. Al llegar se abren hacia dentro, las lámparas se encienden una a una con su clic (de la más cercana a la más lejana) y la cámara avanza sola hasta la primera obra. Cualquier gesto (rueda, toque, tecla) detiene el avance.
+- **Textos en la pared.** Tres capítulos pintados en la pared como el vinilo de un museo: *I. El tiempo que hace*, *II. La luz en pedazos*, *III. La última luz*. Se configuran en `exhibition.js` (`chapters`). Los lectores de pantalla los oyen al llegar a la primera obra de cada capítulo.
+- **Sala final.** El pasillo ya no acaba en una ventana: termina en una pared con un nicho de arco, donde cuelga sola la última obra (*Nenúfares*), con un banco delante y la línea "Fin del recorrido".
 
 **Novedades de la v0.11 — pasillo compacto**
 - **Más íntimo.** El pasillo es más estrecho y bajo, y las obras están más juntas (750 px en lugar de 1000): se ven tres o cuatro a la vez, como en un pasillo de museo. Inspirado en el ritmo de 100yearsmonet.com, sin copiar su firma (canal de agua, arco): la identidad cálida de la sala se mantiene.
@@ -140,6 +145,7 @@ La imagen se mueve con `translate(x, y) scale(s)` dentro de un marco que la reco
 - [x] v0.9 · Penumbra desde el inicio probada a 1280 y 375 px: focos en las paredes, charcos en el suelo, sin desbordamiento y sin errores. Las cartelas mantienen su fondo claro, así que el contraste AA no cambia.
 - [x] v0.10 · Texturas reales probadas a 1280 y 375 px: cargan solo en el pasillo (119 KB + 129 KB), sin desbordamiento y sin errores. **Pendiente:** fluidez real en el HP OMEN y en un móvil (ahora los planos repintan una imagen al avanzar).
 - [x] v0.11 · Pasillo compacto probado a 1280 y 375 px: marcos, lámparas y franja de piedra visibles; las obras que pasan ya no cruzan la vista como "fantasmas"; el visor abre y cierra; sin desbordamiento a 375 px; sin errores en la consola. **Pendiente:** fluidez real en el HP OMEN y en un móvil; repasar la contemplación y la inmersión profunda con calma (en el panel de pruebas solo se comprobó el visor).
+- [x] v0.12 · Probado a 1280 y 375 px: las puertas se abren al llegar, las lámparas se encienden en orden y la cámara llega sola a la primera obra (cam 530) y empieza a contemplarla; capítulos legibles en la pared; sala final con nicho, banco (más estrecho que el pasillo en móvil) y última obra de frente; contemplación e inmersión profunda en la última obra; sin desbordamiento a 375 px; sin errores en la consola. **Pendiente de verificar:** los clics de las lámparas con sonido (de oído) y la fluidez del travelling en el HP OMEN y en un móvil.
 - [ ] Pendiente: fluidez real del pasillo en el equipo de referencia y en un móvil modesto (el panel de pruebas va a 1 fps, ver E-009). Escuchar los pasos y el eco.
 - [ ] Pendiente: probar en un móvil real la inclinación (Android sin permiso; iPhone pide permiso al entrar).
 - [ ] Mejora posible: en móvil los botones de abajo quedan como iconos (el nombre sigue disponible para lectores de pantalla); valorar si se entienden.

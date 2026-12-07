@@ -148,6 +148,12 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **chore:** texturas copiadas de HABITAT y recomprimidas (≈250 KB en total, carga solo en el pasillo).
 - **docs:** D-032, créditos en el README.
 
+## 2026-12-07 — ART SPACE · "Luz de tarde" v0.12 (llegada, capítulos y sala final)
+- **feat:** puertas que se abren al llegar al pasillo, lámparas que se encienden una a una con clic y travelling automático hasta la primera obra.
+- **feat:** tres capítulos pintados en la pared (`chapters` en `exhibition.js`).
+- **feat:** sala final: pared con nicho de arco, última obra sola y de frente, banco y "Fin del recorrido"; la cámara se detiene ante ella.
+- **docs:** D-034, README, TEMPLATE, componente `css-3d-corridor`, lección.
+
 ## 2026-12-07 — ART SPACE · "Luz de tarde" v0.11 (pasillo compacto)
 - **feat:** pasillo más estrecho y bajo, obras cada 750 px, marcos dorados con lámpara de latón y cono de luz, franja central de piedra pulida con cantos de latón.
 - **fix:** las obras que quedan atrás ya no cruzan la vista como "fantasmas" (vuelven antes a la pared y se desvanecen antes); se cachea el ancho del suelo para no forzar el layout en cada fotograma.
