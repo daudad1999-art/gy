@@ -52,6 +52,10 @@
         </svg>
         <p class="stage__label" id="stage-label" aria-hidden="true"></p>
         <p class="stage__moment" id="stage-moment" aria-hidden="true"></p>
+        <div class="inside-hud" id="inside-hud" hidden>
+          <button type="button" class="inside-hud__exit" id="inside-exit">← Salir de la casa</button>
+          <p class="inside-hud__room" id="inside-room" aria-live="polite"></p>
+        </div>
       </div>
       <div class="stage__sun">
         <label for="hour-stage">Hora <output id="hour-stage-out" for="hour-stage">11:00</output></label>
@@ -67,6 +71,7 @@
           <button type="button" data-view="despiece" aria-pressed="false">Despiece</button>
           <button type="button" data-view="exterior" aria-pressed="false">Exterior</button>
           <button type="button" data-view="planta" aria-pressed="false">Planta</button>
+          <button type="button" data-view="dentro" aria-pressed="false" class="btn-inside">Dentro</button>
         </fieldset>
         <fieldset class="seg" id="floor-seg">
           <legend>Nivel</legend>

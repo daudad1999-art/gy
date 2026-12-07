@@ -848,6 +848,10 @@
     guides.classList.toggle("is-on", exploded);
 
     $$("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+    // Dentro (solo con WebGL, D-029): las instrucciones cambian
+    $("#view-hint").textContent = state.view === "dentro"
+      ? "Arrastra para mirar · toca el suelo para ir · flechas o WASD para andar · Esc para salir"
+      : "Arrastra para girar · flechas del teclado con la maqueta enfocada · pulsa una estancia para verla";
     $$("[data-floor]").forEach((b) => {
       b.setAttribute("aria-pressed", String(!ext && !exploded && Number(b.dataset.floor) === state.floor));
       b.disabled = ext || exploded;
@@ -883,8 +887,10 @@
   /* ------------------------------------------------------------------ */
   // Arrastrar para girar (ratón, lápiz y dedo); un toque sin arrastre selecciona
   let drag = null;
+  // Dentro de la casa los controles son de scene3d.js (mirar y andar)
+  const insideGL = () => state.view === "dentro" && webgl;
   view.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || insideGL()) return;
     cancelIntro();
     drag = { x: e.clientX, y: e.clientY, rot: state.rot, tilt: state.tilt, moved: 0, target: e.target };
     view.setPointerCapture(e.pointerId);
@@ -913,7 +919,7 @@
 
   view.addEventListener("keydown", (e) => {
     const step = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key];
-    if (!step) return;
+    if (!step || insideGL()) return;
     e.preventDefault();
     state.rot += step[0];
     state.tilt = clamp(state.tilt + step[1], 0, 80);
@@ -1016,6 +1022,7 @@
   window.Habitat = {
     H, state, U, PERSP, LIFT, ROOF_LIFT, view, world, sunAt, roomById,
     onChange: (fn) => listeners.push(fn),
+    setView,
     // Al activarse WebGL deja de calcularse la luz CSS; si se desactiva, se recalcula
     setWebGL: (on) => { webgl = on; if (!on) applySun(); },
   };
@@ -1025,7 +1032,9 @@
   const deep = ["view", "hour", "date", "rot"].some((k) => q.has(k));
   if (q.has("date")) setDate(`${YEAR}-${q.get("date")}`);
   if (q.has("hour")) state.hour = clamp(Number(q.get("hour")) || state.hour, 6, 23);
-  if (["maqueta", "despiece", "exterior", "planta"].includes(q.get("view"))) setView(q.get("view"));
+  if (["maqueta", "despiece", "exterior", "planta", "dentro"].includes(q.get("view"))) setView(q.get("view"));
+  // ?view=dentro&room=cocina: entra en esa estancia (scene3d.js entra al cargar las texturas)
+  if (q.has("room") && roomById[q.get("room")]) select(q.get("room"));
   if (q.has("rot")) { state.rot = Number(q.get("rot")) || state.rot; applyCamera(); }
   if (deep) applySun();
   renderStory(); // también llama a observeReveal()
