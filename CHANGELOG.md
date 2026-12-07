@@ -147,3 +147,7 @@ Formato: fecha · tipo · descripción. Solo cambios relevantes.
 - **feat:** parquet de roble y estuco reales (Poly Haven, CC0) en suelo, paredes y techo, en lugar del ruido SVG; el estuco se multiplica sobre el color de la pared.
 - **chore:** texturas copiadas de HABITAT y recomprimidas (≈250 KB en total, carga solo en el pasillo).
 - **docs:** D-032, créditos en el README.
+
+## 2026-12-07 — HABITAT · demo publicada actualizada
+- **publish:** `gh-pages` 0fd0f4b, copia de `demo/` desde `bootstrap/v1` 9351fe5 (vista Dentro y posprocesado, D-029 y D-030), con permiso del fundador. Solo se subió `gh-pages`; `bootstrap/v1` sigue sin subir.
+- **Comprobado:** la web publicada abre `?view=dentro&room=salon`, carga los 14 módulos de posprocesado y no da errores en la consola.
